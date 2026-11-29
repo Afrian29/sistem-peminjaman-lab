@@ -9,6 +9,8 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RoleSwitchController;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\JadwalTetapController;
+
 Route::get('/', [LoginController::class, 'form'])->name('login');
 //ADMIN
 // Route::get('/akun-admin', [AdminController::class, 'akun'])->name('akun-admin');
@@ -35,6 +37,8 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
     // CRUD Lab
     route::resource('lab', LabController::class);
     Route::patch('/labs/{lab}/toggle', [LabController::class, 'toggle'])->name('labs.toggle');
+
+    Route::resource('jadwal-tetap', JadwalTetapController::class);
 });
 
 
@@ -45,6 +49,10 @@ Route::middleware(['auth', 'role:Mahasiswa'])->prefix("mahasiswa")->name('mahasi
     Route::get('/status-lab', [MahasiswaController::class, 'statusLab'])->name('status-lab');
     Route::get('/notifikasi', [MahasiswaController::class, 'notifikasi'])->name('notifikasi');
     Route::get('/akun', [MahasiswaController::class, 'akun'])->name('akun');
+
+    //bagian pengajuan peminjaman
+    Route::get('/ajukan-peminjaman', [MahasiswaController::class, 'ajukan'])->name('ajukan');
+    Route::post('/ajukan-peminjaman', [MahasiswaController::class, 'storeAjukan'])->name('ajukan.store');
 });
 
 //AUTH
