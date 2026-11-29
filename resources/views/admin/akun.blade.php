@@ -23,6 +23,9 @@
             <!-- Card Body -->
             <div class="card-body">
                 <div class="border rounded-3 overflow-auto">
+                    @if (isset($editUser))
+                        @include('admin.edit-akun')
+                    @endif
                     <table border="0" class="table table-bordered text-center align-middle mb-0">
                         <thead style="font-weight: bold;">
                             <tr>
@@ -63,9 +66,9 @@
                                     @csrf
                                     <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i></button>
                                     </form>
-                                    <form method="post" action="{{ route('admin.akun.edit', ['nim_nip'=>$user->nim_nip]) }}">
-                                    <button type="button" class="btn btn-info"><i class="bi bi-pencil-square"></i></button></a>
-                                    </form>    
+                                    <a href="{{ route('admin.akun.edit', ['nim_nip' => $user->nim_nip]) }}" class="btn btn-info">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>    
                                 </div>
                                 </td>
                             </tr>
