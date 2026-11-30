@@ -24,7 +24,7 @@ class AdminController extends Controller
             return redirect ('admin.akun')->route('admin.akun')->with('error', 'Gagal Menghapus Akun');
         }else{
             $dataUser->delete();
-            return redirect()->route('admin.akun')->with('success','Akun berhasil dihapus');
+            return redirect()->route('admin.akun')->with('success',"Akun {$dataUser->name} berhasil dihapus");
         }
     }
     public function riwayat(){
@@ -39,10 +39,10 @@ class AdminController extends Controller
     public function restore($nim_nip){
         $user = User::onlyTrashed()->where('nim_nip', $nim_nip)->first();
         if(!$user){
-            return redirect()->route('admin.akun')->with('error','Gagal Melakukan Pemulihan Akun');
+            return redirect()->route('admin.akun')->with('error',"Gagal Melakukan Pemulihan Akun {$user->name}");
         }
         $user->restore();
-        return redirect()->route('admin.akun')->with('success','Berhasil Memulihkan akun');
+        return redirect()->route('admin.akun')->with('success',"Berhasil Memulihkan akun {$user->name}");
     }
     public function edit($nim_nip){
         $akun = User::get();
@@ -87,6 +87,6 @@ class AdminController extends Controller
 
         $user->update($data);
         
-        return redirect()->route('admin.akun')->with('success','Akun berhasil diperbarui');
+        return redirect()->route('admin.akun')->with('success',"Akun {$user->name} berhasil diperbarui");
     }
 }
