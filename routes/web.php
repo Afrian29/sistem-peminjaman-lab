@@ -13,9 +13,6 @@ use App\Http\Controllers\JadwalTetapController;
 
 Route::get('/', [LoginController::class, 'form'])->name('login');
 //ADMIN
-// Route::get('/akun-admin', [AdminController::class, 'akun'])->name('akun-admin');
-
-
 Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/akun', [AdminController::class, 'semuaAkun'])->name('akun');
     Route::post('/delete/{nim_nip}', [AdminController::class, 'delete'])->name('delete');
@@ -54,7 +51,7 @@ Route::middleware(['auth', 'role:Mahasiswa'])->prefix("mahasiswa")->name('mahasi
     Route::get('/ajukan-peminjaman', [MahasiswaController::class, 'ajukan'])->name('ajukan');
     Route::post('/ajukan-peminjaman', [MahasiswaController::class, 'storeAjukan'])->name('ajukan.store');
 });
-
+// Global //
 //AUTH
 // Register
 Route::get('/register', [RegisterController::class, 'form']);
@@ -66,29 +63,5 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 //lupa password
 Route::get('/lupa-password', [LoginController::class, 'lupaForm']);
 Route::post('/lupa-password', [LoginController::class, 'lupaSubmit']);
-
-// Global
 //Ganti role    
 Route::post('/switch-role', [RoleSwitchController::class, 'switch'])->middleware('auth')->name('role.switch');
-
-
-// // Route tes pergantian role tanpa login
-// Route::get('/test-login/{email?}', function ($email = 'ikhsan@gmail.com') {
-//     // 1. Cari user berdasarkan email
-//     $user = \App\Models\User::where('email', $email)->firstOrFail();
-
-//     // 2. Login-kan user secara langsung
-//     \Illuminate\Support\Facades\Auth::login($user);
-
-//     // 3. Tentukan role aktif pertama
-//     $roleAwal = $user->roles->first()?->nama_role ?? 'Mahasiswa';
-//     session(['active_role' => $roleAwal]);
-
-//     // 4. Langsung redirect ke dashboard role tersebut
-//     return match ($roleAwal) {
-//         'Admin'       => redirect()->route('admin.akun'),
-//         'Asisten Lab' => redirect()->route('aslab.pengajuan'),
-//         default       => redirect()->route('mahasiswa.beranda'),
-//     };
-// });
-//masukkan http://sistem-peminjaman-lab.test/test-login di url browser

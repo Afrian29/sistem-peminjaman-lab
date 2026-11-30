@@ -23,9 +23,11 @@
             <!-- Card Body -->
             <div class="card-body">
                 <div class="border rounded-3 overflow-auto">
+                    <!-- tabel edit -->
                     @if (isset($editUser))
                         @include('admin.edit-akun')
                     @endif
+                    <!-- ================= -->
                     <table border="0" class="table table-bordered text-center align-middle mb-0">
                         <thead style="font-weight: bold;">
                             <tr>
@@ -61,11 +63,15 @@
                                 <td>{{$user->kelas_jurusan}}</td>
                                 <td>{{$user->no_wa}}</td>
                                 <td><div class="d-flex justify-content-center gap-2">
-                                    <form method="POST" action="{{ route('admin.delete', ['nim_nip'=>$user->nim_nip])}}"
-                                    onsubmit="return confirm(@js('Yakin Ingin menghapus akun atas nama '.$user->name.'?'))">
-                                    @csrf
-                                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i></button>
-                                    </form>
+                                    <!-- delete -->
+                                     @if (!$user->roles->contains('nama_role', 'Admin'))
+                                        <form method="POST" action="{{ route('admin.delete', ['nim_nip'=>$user->nim_nip])}}"
+                                        onsubmit="return confirm(@js('Yakin Ingin menghapus akun atas nama '.$user->name.'?'))">
+                                        @csrf
+                                        <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i></button>
+                                        </form>
+                                    @endif
+                                    <!-- edit -->
                                     <a href="{{ route('admin.akun.edit', ['nim_nip' => $user->nim_nip]) }}" class="btn btn-info">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>    
@@ -141,6 +147,35 @@
           </div>
 
       </div>
+    @if (session('success'))
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: @json(session('success')),
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar:true
+
+        });
+    </script>
+    @endif
+        @if (session('error'))
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'error',
+            title: @json(session('error')),
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar:true
+        });
+    </script>
+    @endif
 
     </main>
 @endsection
