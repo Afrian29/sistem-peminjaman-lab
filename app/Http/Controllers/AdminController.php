@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -47,7 +48,8 @@ class AdminController extends Controller
         $akun = User::get();
         $akundeleted = User::onlyTrashed()->get();
         $editUser = User::where('nim_nip', $nim_nip)->first();
-        return view('admin.akun', compact('akun', 'akundeleted', 'editUser'));
+        $roles = Role::select('nama_role')->get();
+        return view('admin.akun', compact('akun', 'akundeleted', 'editUser','roles'));
     }
     public function update(Request $request, $nim_nip){
         $user = User::where('nim_nip', $nim_nip)->first();
@@ -70,7 +72,21 @@ class AdminController extends Controller
             'no_wa'=> 'required|numeric|digits_between:10,15',
             'kelas_jurusan' => 'required|string|max:100',
         ]);
+        $roleAslab = Role::where('nama_role', 'Asisten Lab')->first();
+        if($roleAslab !== null){
+            if($request->has('roles')){
+                $sudahPunyaRole = $user->roles()->where('roles.id', $roleAslab->id)->exists();
+                if(!$sudahPunyaRole){
+                    $user->roles()->attach($roleAslab->id);
+                }
+            }else
+            {
+            $user->roles()->detach($roleAslab->id);
+            }
+        }
+
         $user->update($data);
+        
         return redirect()->route('admin.akun')->with('success','Akun berhasil diperbarui');
     }
 }

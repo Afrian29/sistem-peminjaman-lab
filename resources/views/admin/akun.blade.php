@@ -23,9 +23,11 @@
             <!-- Card Body -->
             <div class="card-body">
                 <div class="border rounded-3 overflow-auto">
+                    <!-- tabel edit -->
                     @if (isset($editUser))
                         @include('admin.edit-akun')
                     @endif
+                    <!-- ================= -->
                     <table border="0" class="table table-bordered text-center align-middle mb-0">
                         <thead style="font-weight: bold;">
                             <tr>
@@ -61,11 +63,13 @@
                                 <td>{{$user->kelas_jurusan}}</td>
                                 <td>{{$user->no_wa}}</td>
                                 <td><div class="d-flex justify-content-center gap-2">
+                                    <!-- delete -->
                                     <form method="POST" action="{{ route('admin.delete', ['nim_nip'=>$user->nim_nip])}}"
                                     onsubmit="return confirm(@js('Yakin Ingin menghapus akun atas nama '.$user->name.'?'))">
                                     @csrf
                                     <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i></button>
                                     </form>
+                                    <!-- edit -->
                                     <a href="{{ route('admin.akun.edit', ['nim_nip' => $user->nim_nip]) }}" class="btn btn-info">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>    

@@ -16,7 +16,7 @@
                 <div class="text-danger">{{ $message }}</div>
             @enderror
         </div>
-                <div>
+        <div>
             <label for="nim_nip" class="form-label">NIM</label>
             <input type="text" id="nim_nip" name="nim_nip" class="form-control"
             value="{{ old('nim_nip', $editUser->nim_nip) }}" required>
@@ -24,6 +24,26 @@
                 <div class="text-danger">{{ $message }}</div>
             @enderror
         </div>
+        <!-- checkbox -->
+        <div>
+            <!-- 'if' untuk ngambil role lama berdasarkan  -->
+            @php
+                $selectedRoles = old('roles');
+
+                if($selectedRoles === null){
+                $selectedRoles = [];
+                foreach ($editUser->roles as $userRole){
+                    $selectedRoles[] = $userRole->nama_role;
+                    }
+                }
+            @endphp
+            <label class="form-label">Role</label>
+            <div>
+            <label for="aslab">Asisten Lab</label>
+            <input type="checkbox" name="roles[]" value="Asisten Lab" id="aslab" @checked(in_array('Asisten Lab',$selectedRoles))>
+            </div>  
+        </div>
+        <!--  -->
         <div>
             <label for="email" class="form-label">Email</label>
             <input type="text" id="email" name="email" class="form-control"
