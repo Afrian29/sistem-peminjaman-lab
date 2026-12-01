@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Peminjaman;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -28,7 +29,8 @@ class AdminController extends Controller
         }
     }
     public function riwayat(){
-        return view('admin.riwayat');
+        $data = Peminjaman::with('user','lab')->get();
+        return view('admin.riwayat',compact('data'));
     }
     public function statuslab(){
         return view('admin.statuslab');
