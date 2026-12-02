@@ -195,7 +195,7 @@
         <script>
             Swal.fire({
                 toast: true,
-                position: 'top-end',
+                position: 'bottom-end',
                 icon: 'success',
                 title: @json(session('success')),
                 showConfirmButton: false,
