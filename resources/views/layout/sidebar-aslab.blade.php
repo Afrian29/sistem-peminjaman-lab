@@ -1,9 +1,9 @@
-<li class="nav-item">
+{{-- <li class="nav-item">
     <a href="{{ route('aslab.status-lab') }}" class="nav-link {{ request()->routeIs('aslab.status-lab') ? 'active' : '' }}">
         <i class="nav-icon bi bi-hdd-stack"></i>
         <p>Status Lab</p>
     </a>
-</li>
+</li> --}}
 <li class="nav-item">
     <a href="{{ route('aslab.jadwal-tetap.index') }}" class="nav-link {{ request()->routeIs('aslab.jadwal-tetap.index') ? 'active' : '' }}">
         <i class="nav-icon bi bi-calendar-check-fill"></i>

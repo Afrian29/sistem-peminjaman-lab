@@ -36,6 +36,9 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
     Route::patch('/labs/{lab}/toggle', [LabController::class, 'toggle'])->name('labs.toggle');
 
     Route::resource('jadwal-tetap', JadwalTetapController::class);
+
+    Route::patch('/pengajuan/{peminjaman}/setujui', [AslabController::class, 'setujui'])->name('pengajuan.setujui');
+    Route::patch('/pengajuan/{peminjaman}/tolak', [AslabController::class, 'tolak'])->name('pengajuan.tolak');
 });
 
 
