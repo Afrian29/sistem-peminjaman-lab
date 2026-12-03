@@ -61,15 +61,77 @@ class AslabController extends Controller
         return view('aslab.jadwal-tetap');
     }
 
-    public function RiwayatPeminjaman(){
-        return view('aslab.rekap-peminjaman');
-    }
+    // public function RiwayatPeminjaman(){
+    //     $riwayats = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
+    //         ->whereIn('status', ['disetujui', 'ditolak'])
+    //         ->orderBy('tanggal_peminjaman', 'desc')
+    //         ->orderBy('jam_mulai', 'desc')
+    //         ->get();
+    //     return view('aslab.rekap-peminjaman', compact('riwayats'));
+    // }
+    public function riwayatPeminjaman(Request $request)
+    {
+        // hitung jumlah per status
+        $counts = [
+            'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak'])->count(),
+            'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
+            'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
+        ];
 
-    public function akun(){
-        return view('aslab.akun');
+        // filter berdasarkan status
+        $status = $request->status;
+        $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
+            ->whereIn('status', ['disetujui', 'ditolak'])
+            ->orderBy('tanggal_peminjaman', 'desc')
+            ->orderBy('jam_mulai', 'desc');
+
+        if ($status === 'disetujui') {
+            $query->where('status', 'disetujui');
+        } elseif ($status === 'ditolak') {
+            $query->where('status', 'ditolak');
+        }
+
+        $riwayats = $query->get();
+
+        return view('aslab.rekap-peminjaman', compact('riwayats', 'status', 'counts'));
     }
 
     public function lab(){
         return view('aslab.lab');
+    }
+    public function akun()
+    {
+        $user = auth()->user();
+        return view('aslab.akun', compact('user'));
+    }
+    public function updateProfil(Request $request)
+    {
+        $user = auth()->user();
+        $validated = $request->validate([
+            'name'          => 'required|string|max:255',
+            'email'         => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'no_wa'         => 'nullable|string|max:20',
+            'kelas_jurusan' => 'nullable|string|max:100',
+        ]);
+        $user->update($validated);
+        return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'password'         => 'required|min:8|confirmed',
+        ], [
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+        $user = auth()->user();
+        if (!Hash::check($request->current_password, $user->password)) {
+            return back()->withErrors(['current_password' => 'Password lama tidak sesuai.']);
+        }
+        // Di model User sudah ada cast 'password' => 'hashed', jadi otomatis ter-hash
+        $user->update([
+            'password' => $request->password,
+        ]);
+        return back()->with('success', 'Password berhasil diubah.');
     }
 }
