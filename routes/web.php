@@ -39,6 +39,10 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
 
     Route::patch('/pengajuan/{peminjaman}/setujui', [AslabController::class, 'setujui'])->name('pengajuan.setujui');
     Route::patch('/pengajuan/{peminjaman}/tolak', [AslabController::class, 'tolak'])->name('pengajuan.tolak');
+    
+    Route::get('/akun', [AslabController::class, 'akun'])->name('akun');
+    Route::put('/akun/profil', [AslabController::class, 'updateProfil'])->name('akun.profil');
+    Route::put('/akun/password', [AslabController::class, 'updatePassword'])->name('akun.password');
 });
 
 

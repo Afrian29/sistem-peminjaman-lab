@@ -19,7 +19,7 @@
 
 @section('card-body')
    
-    <table class="table table-bordered text-center align-middle">
+    <table class="table table-bordered text-center table-hover align-middle">
         <thead>
             <tr>
                 <th>No</th>
