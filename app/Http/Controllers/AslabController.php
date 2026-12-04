@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Peminjaman;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Hash;
 
 class AslabController extends Controller
 {
@@ -61,14 +63,6 @@ class AslabController extends Controller
         return view('aslab.jadwal-tetap');
     }
 
-    // public function RiwayatPeminjaman(){
-    //     $riwayats = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
-    //         ->whereIn('status', ['disetujui', 'ditolak'])
-    //         ->orderBy('tanggal_peminjaman', 'desc')
-    //         ->orderBy('jam_mulai', 'desc')
-    //         ->get();
-    //     return view('aslab.rekap-peminjaman', compact('riwayats'));
-    // }
     public function riwayatPeminjaman(Request $request)
     {
         // hitung jumlah per status

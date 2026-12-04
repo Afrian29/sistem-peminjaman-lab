@@ -65,11 +65,11 @@
                     </td>
                     <td>
                         @if ($item->status === 'disetujui')
-                            <h5><span class="badge bg-success">Disetujui</span></h5>
+                            <span class="badge bg-success">Disetujui</span>
                         @elseif ($item->status === 'ditolak')
-                            <h5><span class="badge bg-danger">Ditolak</span></h5>
+                            <span class="badge bg-danger">Ditolak</span>
                         @else
-                            <h5><span class="badge bg-warning text-dark">Pending</span></h5>
+                            <span class="badge bg-warning text-dark">Pending</span>
                         @endif
                     </td>
                     <td>
@@ -169,23 +169,23 @@
     </div>
 
     <script>
-    document.getElementById('DetailModal').addEventListener('show.bs.modal', function (event) {
-        const btn = event.relatedTarget;
-        if (!btn) return;
+        document.getElementById('DetailModal').addEventListener('show.bs.modal', function (event) {
+            const btn = event.relatedTarget;
+            if (!btn) return;
 
-        document.getElementById('d_nama').textContent        = btn.dataset.nama;
-        document.getElementById('d_nim').textContent         = btn.dataset.nim;
-        document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
-        document.getElementById('d_lab').textContent         = btn.dataset.lab;
-        document.getElementById('d_lab_alt').textContent     = btn.dataset.labAlt;
-        document.getElementById('d_tipe').textContent        = btn.dataset.tipe;
-        document.getElementById('d_tanggal').textContent     = btn.dataset.tanggal;
-        document.getElementById('d_jam').textContent         = btn.dataset.jam;
-        document.getElementById('d_keperluan').textContent   = btn.dataset.keperluan;
-        document.getElementById('d_status').textContent      = btn.dataset.status;
-        document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;
-        document.getElementById('d_verified_at').textContent = btn.dataset.verifiedAt;
-        document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
-    });
-</script>
+            document.getElementById('d_nama').textContent        = btn.dataset.nama;
+            document.getElementById('d_nim').textContent         = btn.dataset.nim;
+            document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
+            document.getElementById('d_lab').textContent         = btn.dataset.lab;
+            document.getElementById('d_lab_alt').textContent     = btn.dataset.labAlt;
+            document.getElementById('d_tipe').textContent        = btn.dataset.tipe;
+            document.getElementById('d_tanggal').textContent     = btn.dataset.tanggal;
+            document.getElementById('d_jam').textContent         = btn.dataset.jam;
+            document.getElementById('d_keperluan').textContent   = btn.dataset.keperluan;
+            document.getElementById('d_status').textContent      = btn.dataset.status;
+            document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;
+            document.getElementById('d_verified_at').textContent = btn.dataset.verifiedAt;
+            document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
+        });
+    </script>
 @endsection
