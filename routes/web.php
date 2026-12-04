@@ -53,10 +53,19 @@ Route::middleware(['auth', 'role:Mahasiswa'])->prefix("mahasiswa")->name('mahasi
     Route::get('/status-lab', [MahasiswaController::class, 'statusLab'])->name('status-lab');
     Route::get('/notifikasi', [MahasiswaController::class, 'notifikasi'])->name('notifikasi');
     Route::get('/akun', [MahasiswaController::class, 'akun'])->name('akun');
+    Route::put('/akun/profil', [MahasiswaController::class, 'updateProfil'])->name('akun.profil');
+    Route::put('/akun/password', [MahasiswaController::class, 'updatePassword'])->name('akun.password');
 
     //bagian pengajuan peminjaman
     Route::get('/ajukan-peminjaman', [MahasiswaController::class, 'ajukan'])->name('ajukan');
     Route::post('/ajukan-peminjaman', [MahasiswaController::class, 'storeAjukan'])->name('ajukan.store');
+
+    //konfirmasi & batalkan jadwal tetap / peminjaman
+    Route::post('/jadwal-tetap/{jadwal}/konfirmasi', [MahasiswaController::class, 'konfirmasiJadwal'])->name('jadwal.konfirmasi');
+    Route::post('/jadwal-tetap/{jadwal}/batalkan', [MahasiswaController::class, 'batalkanJadwal'])->name('jadwal.batalkan');
+    Route::post('/peminjaman/{peminjaman}/batalkan', [MahasiswaController::class, 'batalkanPeminjaman'])->name('peminjaman.batalkan');
+    Route::post('/peminjaman/{peminjaman}/ambil-kunci', [MahasiswaController::class, 'ambilKunci'])->name('peminjaman.ambil-kunci');
+    Route::post('/peminjaman/{peminjaman}/kembalikan-kunci', [MahasiswaController::class, 'kembalikanKunci'])->name('peminjaman.kembalikan-kunci');
 });
 // Global //
 //AUTH

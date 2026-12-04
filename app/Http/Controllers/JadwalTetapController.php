@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use App\Models\JadwalTetap;
 use App\Models\Lab;
 
@@ -38,8 +39,8 @@ class JadwalTetapController extends Controller
             'jam_selesai'    => 'required|after:jam_mulai',
             'mata_kuliah'    => 'required|string',
             'dosen_pengampu' => 'required|string',
-            'kelas_prodi'    => 'required|string',
-            'angkatan'       => 'required|string',
+            'kelas_prodi'    => ['required', Rule::in(config('akademik.kelas'))],
+            'angkatan'       => ['required', Rule::in(config('akademik.angkatan'))],
         ]);
         
         JadwalTetap::create($request->all());
@@ -75,8 +76,8 @@ class JadwalTetapController extends Controller
         'jam_selesai'    => 'required|after:jam_mulai',
         'mata_kuliah'    => 'required|string',
         'dosen_pengampu' => 'required|string',
-        'kelas_prodi'    => 'required|string',
-        'angkatan'       => 'required|string',
+        'kelas_prodi'    => ['required', Rule::in(config('akademik.kelas'))],
+        'angkatan'       => ['required', Rule::in(config('akademik.angkatan'))],
         ]);
 
         $jadwalTetap->update($request->all());
