@@ -22,7 +22,8 @@ class UserSeeder extends Seeder
                 'name'          => 'Ikhsan',
                 'password'      => Hash::make('password'),
                 'no_wa'         => '081234567891',
-                'kelas_jurusan' => 'SI A / Informatika',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
             ]
         );
         $ikhsan->roles()->sync([$adminRole->id, $aslabRole->id, $mahasiswaRole->id]);
@@ -34,7 +35,8 @@ class UserSeeder extends Seeder
                 'name'          => 'Saif',
                 'password'      => Hash::make('password'),
                 'no_wa'         => '081234567892',
-                'kelas_jurusan' => 'SI A / Informatika',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
             ]
         );
         $saif->roles()->sync([$aslabRole->id, $mahasiswaRole->id]);
@@ -47,7 +49,8 @@ class UserSeeder extends Seeder
                 'name'          => 'Rian',
                 'password'      => Hash::make('password'),
                 'no_wa'         => '081234567893',
-                'kelas_jurusan' => 'SI A / Informatika',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
             ]
         );
         $rian->roles()->sync([$mahasiswaRole->id]);

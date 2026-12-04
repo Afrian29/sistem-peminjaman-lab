@@ -157,11 +157,21 @@
                         <div class="row">
                             <div class="col mb-3">
                                 <label class="form-label fw-semibold">Kelas / Prodi</label>
-                                <input type="text" name="kelas_prodi" class="form-control" placeholder="cth: TI-A" required>
+                                <select name="kelas_prodi" class="form-select" required>
+                                    <option value="">-- Pilih Kelas / Prodi --</option>
+                                    @foreach (config('akademik.kelas') as $kelas)
+                                        <option value="{{ $kelas }}">{{ $kelas }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="col mb-3">
                                 <label class="form-label fw-semibold">Angkatan</label>
-                                <input type="text" name="angkatan" class="form-control" placeholder="cth: 2023" required>
+                                <select name="angkatan" class="form-select" required>
+                                    <option value="">-- Pilih Angkatan --</option>
+                                    @foreach (config('akademik.angkatan') as $angkatan)
+                                        <option value="{{ $angkatan }}">{{ $angkatan }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
 
@@ -235,11 +245,21 @@
                         <div class="row">
                             <div class="col mb-3">
                                 <label class="form-label fw-semibold">Kelas / Prodi</label>
-                                <input type="text" name="kelas_prodi" id="edit_kelas_prodi" class="form-control" required>
+                                <select name="kelas_prodi" id="edit_kelas_prodi" class="form-select" required>
+                                    <option value="">-- Pilih Kelas / Prodi --</option>
+                                    @foreach (config('akademik.kelas') as $kelas)
+                                        <option value="{{ $kelas }}">{{ $kelas }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="col mb-3">
                                 <label class="form-label fw-semibold">Angkatan</label>
-                                <input type="text" name="angkatan" id="edit_angkatan" class="form-control" required>
+                                <select name="angkatan" id="edit_angkatan" class="form-select" required>
+                                    <option value="">-- Pilih Angkatan --</option>
+                                    @foreach (config('akademik.angkatan') as $angkatan)
+                                        <option value="{{ $angkatan }}">{{ $angkatan }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
 

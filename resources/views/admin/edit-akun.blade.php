@@ -61,10 +61,30 @@
             @enderror
         </div>
         <div>
-            <label for="kelas_jurusan" class="form-label">Kelas dan Prodi</label>
-            <input type="text" id="kelas_jurusan" name="kelas_jurusan" class="form-control"
-            value="{{ old('kelas_jurusan', $editUser->kelas_jurusan) }}" required>
+            <label for="kelas_jurusan" class="form-label">Kelas / Prodi</label>
+            <select id="kelas_jurusan" name="kelas_jurusan" class="form-select" required>
+                <option value="">-- Pilih Kelas / Prodi --</option>
+                @foreach (config('akademik.kelas') as $kelas)
+                    <option value="{{ $kelas }}" {{ old('kelas_jurusan', $editUser->kelas_jurusan) === $kelas ? 'selected' : '' }}>
+                        {{ $kelas }}
+                    </option>
+                @endforeach
+            </select>
             @error('kelas_jurusan')
+                <div class="text-danger">{{ $message }}</div>
+            @enderror
+        </div>
+        <div>
+            <label for="angkatan" class="form-label">Angkatan</label>
+            <select id="angkatan" name="angkatan" class="form-select">
+                <option value="">-- Pilih Angkatan --</option>
+                @foreach (config('akademik.angkatan') as $angkatan)
+                    <option value="{{ $angkatan }}" {{ old('angkatan', $editUser->angkatan) === $angkatan ? 'selected' : '' }}>
+                        {{ $angkatan }}
+                    </option>
+                @endforeach
+            </select>
+            @error('angkatan')
                 <div class="text-danger">{{ $message }}</div>
             @enderror
         </div>

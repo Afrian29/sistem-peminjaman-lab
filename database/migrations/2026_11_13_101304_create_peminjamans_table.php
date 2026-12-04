@@ -22,7 +22,7 @@ return new class extends Migration
             $table->time('jam_mulai');
             $table->time('jam_selesai');
             $table->text('keperluan');
-            $table->enum('status', ['pending', 'disetujui', 'ditolak'])->default('pending');
+            $table->enum('status', ['pending', 'disetujui', 'ditolak', 'selesai', 'dibatalkan'])->default('pending');
             $table->text('catatan_aslab')->nullable();
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();

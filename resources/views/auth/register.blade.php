@@ -51,10 +51,31 @@
             </div>
 
             <div class="field">
-                <label for="kelas_jurusan">Kelas dan Jurusan</label>
-                <input class="input" type="text" id="kelas_jurusan" name="kelas_jurusan"
-                    value="{{ old('kelas_jurusan') }}" placeholder="Contoh: SI A / Sistem Informasi" required>
+                <label for="kelas_jurusan">Kelas / Prodi</label>
+                <select class="input" id="kelas_jurusan" name="kelas_jurusan" required>
+                    <option value="">-- Pilih Kelas / Prodi --</option>
+                    @foreach (config('akademik.kelas') as $kelas)
+                        <option value="{{ $kelas }}" {{ old('kelas_jurusan') === $kelas ? 'selected' : '' }}>
+                            {{ $kelas }}
+                        </option>
+                    @endforeach
+                </select>
                 @error('kelas_jurusan')
+                    <p class="field-error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="field">
+                <label for="angkatan">Angkatan</label>
+                <select class="input" id="angkatan" name="angkatan" required>
+                    <option value="">-- Pilih Angkatan --</option>
+                    @foreach (config('akademik.angkatan') as $angkatan)
+                        <option value="{{ $angkatan }}" {{ old('angkatan') === $angkatan ? 'selected' : '' }}>
+                            {{ $angkatan }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('angkatan')
                     <p class="field-error">{{ $message }}</p>
                 @enderror
             </div>

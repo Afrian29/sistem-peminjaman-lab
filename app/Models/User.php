@@ -19,6 +19,7 @@ class User extends Authenticatable
         'password',
         'no_wa',
         'kelas_jurusan',
+        'angkatan',
     ];
 
     protected $hidden = [
