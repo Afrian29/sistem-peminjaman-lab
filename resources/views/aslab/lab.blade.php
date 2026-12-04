@@ -1,18 +1,17 @@
 @extends('layout.master')
 
-@section('header')
-    <h2>Daftar Lab</h2>
-@endsection
 
 @section('title')
 
 @section('card-header')
-    <div class="d-flex align-items-center">
-        <h6 class="p-1 flex-grow-1 mb-0">Daftar Laboratorium Komputer Jurusan Informatika</h6>
-
-        <div class="p-2">
+    <div class="d-flex align-items-center justify-content-between w-100">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-pc-display me-2"></i>Daftar Laboratorium Komputer
+        </h5>
+        <div>
             <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">
-                <i class="bi bi-plus-circle"></i> Tambah</a>
+                <i class="bi bi-plus-circle"></i> Tambah
+            </a>
         </div>
     </div>
 @endsection
