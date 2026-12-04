@@ -70,12 +70,13 @@ class AslabController extends Controller
             'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak'])->count(),
             'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
             'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
+            'selesai'   => Peminjaman::where('status', 'selesai')->count(),
         ];
 
         // filter berdasarkan status
         $status = $request->status;
-        $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
-            ->whereIn('status', ['disetujui', 'ditolak'])
+        $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator','logKunci'])
+            ->whereIn('status', ['disetujui', 'ditolak', 'selesai'])
             ->orderBy('tanggal_peminjaman', 'desc')
             ->orderBy('jam_mulai', 'desc');
 
@@ -83,6 +84,8 @@ class AslabController extends Controller
             $query->where('status', 'disetujui');
         } elseif ($status === 'ditolak') {
             $query->where('status', 'ditolak');
+        } elseif ($status === 'selesai') {
+            $query->where('status', 'selesai');
         }
 
         $riwayats = $query->get();

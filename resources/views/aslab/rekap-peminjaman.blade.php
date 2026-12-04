@@ -31,6 +31,12 @@
                     Ditolak ({{ $counts['ditolak'] }})
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link py-1 px-3 {{ $status === 'selesai' ? 'active' : '' }}"
+                href="{{ route('aslab.riwayat-peminjaman', ['status' => 'selesai']) }}">
+                    Selesai ({{ $counts['selesai'] }})
+                </a>
+            </li>
         </ul>
     </div>
 @endsection
@@ -67,7 +73,13 @@
                         @if ($item->status === 'disetujui')
                             <span class="badge bg-success">Disetujui</span>
                         @elseif ($item->status === 'ditolak')
+<<<<<<< Updated upstream
                             <span class="badge bg-danger">Ditolak</span>
+=======
+                            <h5><span class="badge bg-danger">Ditolak</span></h5>
+                        @elseif ($item->status === 'selesai')
+                            <h5><span class="badge bg-primary">Selesai</span></h5>
+>>>>>>> Stashed changes
                         @else
                             <span class="badge bg-warning text-dark">Pending</span>
                         @endif
@@ -89,7 +101,12 @@
                             data-status="{{ ucfirst($item->status) }}"
                             data-verifikator="{{ $item->verifikator->name ?? '-' }}"
                             data-verified-at="{{ $item->verified_at ? $item->verified_at->format('d M Y H:i') : '-' }}"
-                            data-catatan="{{ $item->catatan_aslab ?? '-' }}">
+                            data-catatan="{{ $item->catatan_aslab ?? '-' }}"
+                            data-status-kunci="{{ $item->logKunci ? ucwords(str_replace('_', ' ', $item->logKunci->status_kunci)) : '-' }}"
+                            data-penitip="{{ $item->logKunci ? $item->logKunci->nama_penitip . ' (' . $item->logKunci->nomor_identitas_ktm . ')' : '-' }}"
+                            data-waktu-ambil="{{ $item->logKunci?->waktu_diambil ? \Carbon\Carbon::parse($item->logKunci->waktu_diambil)->format('d M Y H:i') : '-' }}"
+                            data-waktu-kembali="{{ $item->logKunci?->waktu_dikembalikan ? \Carbon\Carbon::parse($item->logKunci->waktu_dikembalikan)->format('d M Y H:i') : '-' }}"
+                            data-kondisi="{{ $item->logKunci?->catatan_kondisi ?? '-' }}">
                             <i class="bi bi-eye"></i>
                         </button>
                     </td>
@@ -158,6 +175,31 @@
                             <th>Catatan Aslab</th>
                             <td>: <span id="d_catatan"></span></td>
                         </tr>
+                            <tbody id="section_log_kunci" class="d-none">
+                                <tr>
+                                    <td colspan="2"><hr class="my-2"></td>
+                                </tr>
+                                <tr>
+                                    <th style="width: 35%">Status Kunci</th>
+                                    <td>: <span id="d_status_kunci" class="fw-semibold"></span></td>
+                                </tr>
+                                <tr>
+                                    <th>Penitip KTM</th>
+                                    <td>: <span id="d_penitip"></span></td>
+                                </tr>
+                                <tr>
+                                    <th>Waktu Ambil Kunci</th>
+                                    <td>: <span id="d_waktu_ambil"></span></td>
+                                </tr>
+                                <tr>
+                                    <th>Waktu Kembali Kunci</th>
+                                    <td>: <span id="d_waktu_kembali"></span></td>
+                                </tr>
+                                <tr>
+                                    <th>Catatan Kondisi</th>
+                                    <td>: <span id="d_kondisi"></span></td>
+                                </tr>
+                            </tbody>
                     </table>
                 </div>
 
@@ -173,6 +215,7 @@
             const btn = event.relatedTarget;
             if (!btn) return;
 
+<<<<<<< Updated upstream
             document.getElementById('d_nama').textContent        = btn.dataset.nama;
             document.getElementById('d_nim').textContent         = btn.dataset.nim;
             document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
@@ -188,4 +231,34 @@
             document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
         });
     </script>
+=======
+        document.getElementById('d_nama').textContent        = btn.dataset.nama;
+        document.getElementById('d_nim').textContent         = btn.dataset.nim;
+        document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
+        document.getElementById('d_lab').textContent         = btn.dataset.lab;
+        document.getElementById('d_lab_alt').textContent     = btn.dataset.labAlt;
+        document.getElementById('d_tipe').textContent        = btn.dataset.tipe;
+        document.getElementById('d_tanggal').textContent     = btn.dataset.tanggal;
+        document.getElementById('d_jam').textContent         = btn.dataset.jam;
+        document.getElementById('d_keperluan').textContent   = btn.dataset.keperluan;
+        document.getElementById('d_status').textContent      = btn.dataset.status;
+        document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;
+        document.getElementById('d_verified_at').textContent = btn.dataset.verifiedAt;
+        document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
+
+        const sectionLogKunci = document.getElementById('section_log_kunci');
+
+        if (btn.dataset.status.toLowerCase() === 'selesai') {
+            sectionLogKunci.classList.remove('d-none');
+            document.getElementById('d_status_kunci').textContent  = btn.dataset.statusKunci;
+            document.getElementById('d_penitip').textContent       = btn.dataset.penitip;
+            document.getElementById('d_waktu_ambil').textContent   = btn.dataset.waktuAmbil;
+            document.getElementById('d_waktu_kembali').textContent = btn.dataset.waktuKembali;
+            document.getElementById('d_kondisi').textContent       = btn.dataset.kondisi;
+        } else {
+            sectionLogKunci.classList.add('d-none');
+        }
+    });
+</script>
+>>>>>>> Stashed changes
 @endsection
