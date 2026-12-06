@@ -17,11 +17,12 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/akun', [AdminController::class, 'semuaAkun'])->name('akun');
     Route::post('/delete/{nim_nip}', [AdminController::class, 'delete'])->name('delete');
     Route::get('/riwayat', [AdminController::class, 'riwayat'])->name('riwayat');
-    Route::get('/statuslab', [AdminController::class, 'statuslab'])->name('statuslab');
     Route::get('/notifikasi', [AdminController::class, 'notifikasi'])->name('notifikasi');
     Route::post('/restore/{nim_nip}',[AdminController::class, 'restore'])->name('restore');
     Route::get('/akun/edit/{nim_nip}',[AdminController::class, 'edit'])->name('akun.edit');
     Route::put('/akun/{nim_nip}',[AdminController::class, 'update'])->name('akun.update');
+    route::resource('lab', LabController::class);
+    Route::patch('/labs/{lab}/toggle', [LabController::class, 'toggle'])->name('labs.toggle');
 });
 
 //ASLAB
@@ -30,7 +31,6 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
     Route::get('/status-lab', [AslabController::class, 'statuslab'])->name('status-lab');
     Route::get('/jadwal-tetap', [AslabController::class, 'jadwaltetap'])->name('jadwal-tetap');
     Route::get('/riwayat-peminjaman', [AslabController::class, 'RiwayatPeminjaman'])->name('riwayat-peminjaman');
-    Route::get('/akun', [AslabController::class, 'akun'])->name('akun');
     // CRUD Lab
     route::resource('lab', LabController::class);
     Route::patch('/labs/{lab}/toggle', [LabController::class, 'toggle'])->name('labs.toggle');

@@ -28,15 +28,35 @@ class AdminController extends Controller
             return redirect()->route('admin.akun')->with('success',"Akun {$dataUser->name} berhasil dihapus");
         }
     }
-    public function riwayat(){
-        $data = Peminjaman::with('user','lab')->get();
-        return view('admin.riwayat',compact('data'));
-    }
-    public function statuslab(){
-        return view('admin.statuslab');
+    public function riwayat(Request $request, ){
+        // hitung jumlah per status
+        $counts = [
+            'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak'])->count(),
+            'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
+            'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
+        ];
+
+        // filter berdasarkan status
+        $status = $request->status;
+        $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
+            ->whereIn('status', ['disetujui', 'ditolak'])
+            ->orderBy('tanggal_peminjaman', 'desc')
+            ->orderBy('jam_mulai', 'desc');
+
+        if ($status === 'disetujui') {
+            $query->where('status', 'disetujui');
+        } elseif ($status === 'ditolak') {
+            $query->where('status', 'ditolak');
+        }
+
+        $riwayats = $query->get();
+
+        return view('admin.riwayat', compact('riwayats', 'status', 'counts'));
     }
     public function notifikasi(){
-        return view('admin.notifikasi');
+        $riwayatPeminjaman = Peminjaman::with(['user', 'lab'])->orderBy('created_at', 'desc')->get();
+        $penggunaBaru = User::orderBy('created_at','desc')->get();
+        return view('admin.notifikasi', compact('riwayatPeminjaman', 'penggunaBaru'));
     }
     public function restore($nim_nip){
         $user = User::onlyTrashed()->where('nim_nip', $nim_nip)->first();
@@ -81,9 +101,8 @@ class AdminController extends Controller
                 if(!$sudahPunyaRole){
                     $user->roles()->attach($roleAslab->id);
                 }
-            }else
-            {
-            $user->roles()->detach($roleAslab->id);
+            }else{
+                $user->roles()->detach($roleAslab->id);
             }
         }
 

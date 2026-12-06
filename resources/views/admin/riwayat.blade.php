@@ -9,59 +9,185 @@
 @endsection
 
 @section('card-header')
-    <h3>Riwayat Peminjaman</h3>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-clock-history me-2"></i>Riwayat Peminjaman Lab
+        </h5>
+
+        <ul class="nav nav-pills gap-1">
+            <li class="nav-item">
+                <a class="nav-link py-1 px-3 {{ empty($status) ? 'active' : '' }}"
+                   href="{{ route('admin.riwayat') }}">
+                    Semua ({{ $counts['semua'] }})
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link py-1 px-3 {{ $status === 'disetujui' ? 'active' : '' }}"
+                   href="{{ route('admin.riwayat', ['status' => 'disetujui']) }}">
+                    Disetujui ({{ $counts['disetujui'] }})
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link py-1 px-3 {{ $status === 'ditolak' ? 'active' : '' }}"
+                   href="{{ route('admin.riwayat', ['status' => 'ditolak']) }}">
+                    Ditolak ({{ $counts['ditolak'] }})
+                </a>
+            </li>
+        </ul>
+    </div>
 @endsection
 
 @section('card-body')
-    <main class="app-main">
-        <div class="app-content">
-            <div class="container-fluid">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="border rounded-3 overflow-auto">
-                            <table border="0" class="table table-bordered text-center align-middle mb-0">
-                                <thead style="font-weight: bold;">
-                                    <tr>
-                                        <th>Mahasiswa</th>
-                                        <th>Lab</th>
-                                        <th>Keperluan</th>
-                                        <th>Waktu</th>
-                                        <th>Status</th>
-                                        <th>Diproses Oleh</th>
-                                        <th>Waktu Verifikasi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($data as $d)
-                                    <tr>
-                                        <td><strong>{{ $d->user->name }}</strong><br><p>{{ $d->user->kelas_jurusan }} - {{ $d->user->nim_nip }}</p></td>
-                                        <td>{{ $d->lab->nama_lab }}</td>
-                                        <td>{{ $d->keperluan }}</td>
-                                        <td>
-                                            <strong>{{ $d->tanggal_peminjaman }}</strong><br>
-                                            <p>{{ $d->jam_mulai }} - {{ $d->jam_selesai }}</p>
-                                        </td>
-                                        <td>
-                                            @if ($d->status === 'disetujui')
-                                                <span class="badge bg-success">Disetujui</span>
-                                            @elseif ($d->status === 'pending')
-                                                <span class="badge bg-warning">Menunggu</span>
-                                            @elseif ($d->status === 'ditolak')
-                                                <span class="badge bg-danger">Ditolak</span>
-                                            @else
-                                                <span class="badge bg-secondary">Belum diajukan</span>
-                                            @endif
-                                        </td>
-                                        <td>{{ $d->verified_by }}</td>
-                                        <td>{{ $d->verified_at }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+    <table class="table table-bordered table-hover text-center align-middle mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>No</th>
+                <th>Peminjam</th>
+                <th>Lab</th>
+                <th>Tanggal</th>
+                <th>Jam</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($riwayats as $item)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td class="text-start">
+                        <div class="fw-semibold">{{ $item->user->name ?? '-' }}</div>
+                        <small class="text-muted">{{ $item->user->nim_nip ?? '' }}</small>
+                    </td>
+                    <td>{{ $item->lab->nama_lab ?? '-' }}</td>
+                    <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
+                    <td>
+                        {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
+                        -
+                        {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
+                    </td>
+                    <td>
+                        @if ($item->status === 'disetujui')
+                            <h5><span class="badge bg-success">Disetujui</span></h5>
+                        @elseif ($item->status === 'ditolak')
+                            <h5><span class="badge bg-danger">Ditolak</span></h5>
+                        @else
+                            <h5><span class="badge bg-warning text-dark">Pending</span></h5>
+                        @endif
+                    </td>
+                    <td>
+                        <button type="button"
+                            class="btn btn-sm btn-outline-primary"
+                            data-bs-toggle="modal"
+                            data-bs-target="#DetailModal"
+                            data-nama="{{ $item->user->name ?? '-' }}"
+                            data-nim="{{ $item->user->nim_nip ?? '-' }}"
+                            data-kelas="{{ $item->user->kelas_jurusan ?? '-' }}"
+                            data-lab="{{ $item->lab->nama_lab ?? '-' }}"
+                            data-lab-alt="{{ $item->labAlternatif->nama_lab ?? '-' }}"
+                            data-tipe="{{ $item->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non Jadwal' }}"
+                            data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
+                            data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                            data-keperluan="{{ $item->keperluan }}"
+                            data-status="{{ ucfirst($item->status) }}"
+                            data-verifikator="{{ $item->verifikator->name ?? '-' }}"
+                            data-verified-at="{{ $item->verified_at ? $item->verified_at->format('d M Y H:i') : '-' }}"
+                            data-catatan="{{ $item->catatan_aslab ?? '-' }}">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                        Belum ada riwayat peminjaman lab.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <!-- Form detail data peminjaman -->
+     <div class="modal fade" id="DetailModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-info-circle me-2"></i>Detail Peminjaman Lab
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr>
+                            <th style="width: 35%">Peminjam</th>
+                            <td>: <span id="d_nama"></span> (<span id="d_nim"></span>)</td>
+                        </tr>
+                        <tr>
+                            <th>Prodi / Kelas</th>
+                            <td>: <span id="d_kelas"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Lab</th>
+                            <td>: <span id="d_lab"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Lab Alternatif</th>
+                            <td>: <span id="d_lab_alt"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Tipe Peminjaman</th>
+                            <td>: <span id="d_tipe"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Tanggal & Jam</th>
+                            <td>: <span id="d_tanggal"></span> | <span id="d_jam"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Keperluan</th>
+                            <td>: <span id="d_keperluan"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>: <span id="d_status" class="fw-bold"></span></td>
+                        </tr>
+                        <tr>
+                            <th>Diverifikasi Oleh</th>
+                            <td>: <span id="d_verifikator"></span> (<span id="d_verified_at"></span>)</td>
+                        </tr>
+                        <tr>
+                            <th>Catatan Aslab</th>
+                            <td>: <span id="d_catatan"></span></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
-    </main>
+    </div>
+
+    <script>
+    document.getElementById('DetailModal').addEventListener('show.bs.modal', function (event) {
+        const btn = event.relatedTarget;
+        if (!btn) return;
+
+        document.getElementById('d_nama').textContent        = btn.dataset.nama;
+        document.getElementById('d_nim').textContent         = btn.dataset.nim;
+        document.getElementById('d_kelas').textContent       = btn.dataset.kelas;
+        document.getElementById('d_lab').textContent         = btn.dataset.lab;
+        document.getElementById('d_lab_alt').textContent     = btn.dataset.labAlt;
+        document.getElementById('d_tipe').textContent        = btn.dataset.tipe;
+        document.getElementById('d_tanggal').textContent     = btn.dataset.tanggal;
+        document.getElementById('d_jam').textContent         = btn.dataset.jam;
+        document.getElementById('d_keperluan').textContent   = btn.dataset.keperluan;
+        document.getElementById('d_status').textContent      = btn.dataset.status;
+        document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;
+        document.getElementById('d_verified_at').textContent = btn.dataset.verifiedAt;
+        document.getElementById('d_catatan').textContent     = btn.dataset.catatan;
+    });
+</script>
 @endsection 

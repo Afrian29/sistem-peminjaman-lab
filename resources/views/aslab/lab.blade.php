@@ -60,7 +60,7 @@
                             data-kapasitas="{{ $lab->kapasitas }}"
                             data-fasilitas="{{ $lab->fasilitas }}">
                             <i class="bi bi-pencil-square"></i>
-                    </button>
+                        </button>
                         <button type="button"
                             class="btn btn-sm btn-outline-danger"
                             data-bs-toggle="modal"

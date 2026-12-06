@@ -11,7 +11,7 @@
     </a>
 </li>
 <li class="nav-item">
-<a href="{{ route('admin.statuslab') }}" class="nav-link {{ request()->routeIs('admin.statuslab') ? 'active' : '' }}">
+<a href="{{ route('admin.lab.index') }}" class="nav-link {{ request()->routeIs('admin.lab.*') ? 'active' : '' }}">
         <i class="nav-icon bi bi-hdd-stack-fill"></i>
         <p>Status Lab</p>
     </a>

@@ -13,7 +13,13 @@ class LabController extends Controller
     public function index()
     {
         $labs = Lab::all();
-        return view('aslab.lab', compact('labs'));
+        if(session('active_role') === 'Admin'){
+            return view('admin.statuslab', compact('labs'));
+        } else if(session('active_role') === 'Asisten Lab'){
+            return view('aslab.lab', compact('labs'));
+        }else{
+            return back()->with('error', 'delete unsuccessfully');
+        }
     }
 
     public function toggle(Lab $lab)
@@ -42,12 +48,16 @@ class LabController extends Controller
             'kapasitas' => 'required|integer|min:1',
             'lokasi' => 'required|string|max:255',
             'fasilitas' => 'required|string|max:255',
-            
         ]);
 
         Lab::create($validated);
-
-        return redirect()->route('aslab.lab.index')->with('success', 'Lab berhasil ditambahkan.');
+        if(session('active_role') === 'Admin'){
+            return redirect()->route('admin.lab.index')->with('success', 'Lab berhasil ditambahkan.');
+        }else if(session('active_role') === 'Asisten Lab'){
+            return redirect()->route('aslab.lab.index')->with('success', 'Lab berhasil ditambahkan.');
+        }else{
+            return back()->with('error', 'delete unsuccessfully');
+        }
     }
 
     /**
@@ -64,8 +74,14 @@ class LabController extends Controller
     public function edit(string $id)
     {
         $lab = Lab::findOrFail($id);
-        $roleAktif = 'aslab';
-        return view('aslab.lab', compact('lab', 'roleAktif'));
+        $labs = Lab::all();
+        if(session('active_role') === 'Admin'){
+            return view('admin.statuslab', compact('labs', 'lab'));
+        }else if(session('active_role') === 'Asisten Lab'){
+            return view('aslab.lab', compact('labs', 'lab'));
+        }else{
+            return back()->with('error', 'delete unsuccessfully');
+        }
     }
 
     /**
@@ -74,11 +90,11 @@ class LabController extends Controller
     public function update(Request $request, Lab $lab)
     {
         $validated = $request->validate([
-            'kode_lab'  => ['required', 'string', 'max:50'],
-            'nama_lab'  => ['required', 'string', 'max:255'],
-            'lokasi'    => ['required', 'string', 'max:255'],
-            'kapasitas' => ['required', 'integer', 'min:1'],
-            'fasilitas' => ['required', 'string'],
+            'kode_lab' => 'required|string|max:255',
+            'nama_lab' => 'required|string|max:255',
+            'kapasitas' => 'required|integer|min:1',
+            'lokasi' => 'required|string|max:255',
+            'fasilitas' => 'required|string|max:255',
         ]);
 
         $lab->update($validated);
@@ -91,8 +107,14 @@ class LabController extends Controller
      */
     public function destroy(string $id)
     {
-        $lab = Lab::find($id);
+        $lab = Lab::findOrFail($id);
         $lab->delete();
-        return redirect() ->route('aslab.lab.index')->with('success', 'deleted successfully');
+        if(session('active_role') === 'Admin'){
+            return redirect()->route('admin.lab.index')->with('success', 'deleted successfully');
+        }else if(session('active_role') === 'Asisten Lab'){
+            return redirect()->route('aslab.lab.index')->with('success', 'deleted successfully');
+        }else{
+            return back()->with('error', 'delete unsuccessfully');
+        }
     }
 }

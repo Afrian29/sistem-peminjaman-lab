@@ -22,7 +22,7 @@
 </li>
 
 <li class="nav-item">
-    <a href="{{ route("aslab.lab.index") }}" class="nav-link {{ request()->is('aslab.lab.*') ? 'active' : '' }}">
+    <a href="{{ route("aslab.lab.index") }}" class="nav-link {{ request()->routeIs('aslab.lab.*') ? 'active' : '' }}">
         <i class="nav-icon bi bi-hdd-stack-fill"></i>
         <p>Data Lab</p>
     </a>
