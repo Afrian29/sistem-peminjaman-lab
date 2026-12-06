@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h5 class="mb-0 fw-bold">Pengajuan Peminjaman Lab</h5>
+    <!-- <h5 class="mb-0 fw-bold">Pengajuan Peminjaman Lab</h5> -->
 @endsection
 
 @section('custom-content')

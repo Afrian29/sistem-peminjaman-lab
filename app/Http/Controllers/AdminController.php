@@ -92,7 +92,8 @@ class AdminController extends Controller
                 Rule::unique('users', 'email',)->ignore($user->id),
             ],
             'no_wa'=> 'required|numeric|digits_between:10,15',
-            'kelas_jurusan' => 'required|string|max:100',
+            'kelas_jurusan' => ['required', Rule::in(config('akademik.kelas'))],
+            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
         ]);
         $roleAslab = Role::where('nama_role', 'Asisten Lab')->first();
         if($roleAslab !== null){
