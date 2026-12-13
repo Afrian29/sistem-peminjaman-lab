@@ -44,11 +44,12 @@ class MahasiswaController extends Controller
     {
         $mahasiswa = auth()->user();
         $labs = Lab::all();
-        $peminjamanAktif = Peminjaman::with(['lab', 'logKunci'])
+        $peminjamanAktifs = Peminjaman::with(['lab', 'logKunci'])
             ->where('user_id', auth()->id())
             ->whereIn('status', ['pending', 'disetujui'])
-            ->latest()
-            ->first();
+            ->orderBy('tanggal_peminjaman')
+            ->orderBy('jam_mulai')
+            ->get();
 
         $hariIni = $this->hariIni();
         $tanggalIni = now()->toDateString();
@@ -96,18 +97,31 @@ class MahasiswaController extends Controller
             }
         }
 
-        // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini
+        // Cek lab yang sedang dipakai pada jam sekarang (yang bukan jadwal tetap) 
+        $labDipinjam = Peminjaman::where('tipe_peminjaman', 'non_jadwal')
+            ->whereDate('tanggal_peminjaman', $tanggalIni)
+            ->where('status', 'disetujui')
+            ->where('jam_mulai', '<=', $jamSekarang)
+            ->where('jam_selesai', '>', $jamSekarang)
+            ->pluck('lab_id')
+            ->flip()
+            ->map(fn() => true)
+            ->toArray();
+
+        // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini dan jamnya belum lewat
         $jadwalHariIni = $jadwalHariIni->filter(
             fn($jadwal) => ($statusJadwalSaya[$jadwal->id] ?? null) === null
+                && $jadwal->jam_selesai > $jamSekarang
         )->values();
 
         return view('mahasiswa.beranda', compact(
             'mahasiswa',
             'labs',
-            'peminjamanAktif',
+            'peminjamanAktifs',
             'jadwalHariIni',
             'statusJadwalSaya',
-            'labTerjadwal'
+            'labTerjadwal',
+            'labDipinjam'
         ));
     }
 
@@ -153,6 +167,10 @@ class MahasiswaController extends Controller
 
         if ($peminjaman->status !== 'disetujui') {
             return back()->with('error', 'Kunci hanya dapat diambil jika peminjaman sudah disetujui.');
+        }
+
+        if (!$peminjaman->tanggal_peminjaman->isToday()) {
+            return back()->with('error', 'Kunci hanya dapat diambil pada tanggal peminjaman.');
         }
 
         LogKunci::updateOrCreate(
@@ -238,13 +256,46 @@ class MahasiswaController extends Controller
 
     public function storeAjukan(Request $request)
     {
+        $hariIni = now()->toDateString();
+        $batasMaksimal = now()->addDays(7)->toDateString();
+
         $validated = $request->validate([
             'lab_id' => 'required|exists:labs,id',
-            'tanggal_peminjaman' => 'required|date',
+            'tanggal_peminjaman' => [
+                'required',
+                'date',
+                "after_or_equal:{$hariIni}",
+                "before_or_equal:{$batasMaksimal}",
+            ],
             'jam_mulai' => 'required',
             'jam_selesai' => 'required|after:jam_mulai',
             'keperluan' => 'required|string|max:200',
+        ], [
+            'tanggal_peminjaman.after_or_equal'  => 'Tanggal peminjaman tidak boleh sebelum hari ini.',
+            'tanggal_peminjaman.before_or_equal' => 'Tanggal peminjaman maksimal 7 hari ke depan.',
         ]);
+
+        $jumlahPengajuan24Jam = Peminjaman::where('user_id', auth()->id())
+            ->where('tipe_peminjaman', 'non_jadwal')
+            ->where('created_at', '>=', now()->subHours(24))
+            ->count();
+
+        if ($jumlahPengajuan24Jam >= 2) {
+            return back()->withErrors([
+                'lab_id' => 'Anda sudah mencapai batas maksimal 2 kali pengajuan dalam 24 jam terakhir.',
+            ])->withInput();
+        }
+
+        $jumlahAktifNonJadwal = Peminjaman::where('user_id', auth()->id())
+            ->where('tipe_peminjaman', 'non_jadwal')
+            ->whereIn('status', ['pending', 'disetujui'])
+            ->count();
+
+        if ($jumlahAktifNonJadwal >= 2) {
+            return back()->withErrors([
+                'lab_id' => 'Anda sudah memiliki 2 pengajuan aktif. Selesaikan atau batalkan pengajuan sebelumnya terlebih dahulu.',
+            ])->withInput();
+        }
 
         $lab = Lab::findOrFail($validated['lab_id']);
         if ($lab->status === LabStatus::Maintenance) {
@@ -276,6 +327,20 @@ class MahasiswaController extends Controller
                     'jam_mulai' => "Lab ini sedang terjadwal pada jam {$rentang} dan tidak dapat dipinjam.",
                 ])->withInput();
             }
+        }
+
+        $peminjamanBentrok = Peminjaman::where('lab_id', $validated['lab_id'])
+            ->whereDate('tanggal_peminjaman', $validated['tanggal_peminjaman'])
+            ->whereIn('status', ['pending', 'disetujui'])
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->first();
+
+        if ($peminjamanBentrok) {
+            $rentang = substr($peminjamanBentrok->jam_mulai, 0, 5) . '-' . substr($peminjamanBentrok->jam_selesai, 0, 5);
+            return back()->withErrors([
+                'jam_mulai' => "Lab ini sudah memiliki pengajuan pada jam {$rentang} dan tidak dapat diajukan.",
+            ])->withInput();
         }
 
         Peminjaman::create([

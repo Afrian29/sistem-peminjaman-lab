@@ -35,80 +35,103 @@
                 </div>
             @endif
 
-              <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Status Peminjaman</h5>
-                </div>
-                <div class="card-body">
-                    @if ($peminjamanAktif)
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <small class="text-secondary d-block">Mata kuliah</small>
-                                <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->keperluan }}</h5>
-                            </div>
-                            <div>
-                                @if ($peminjamanAktif->status === 'disetujui')
-                                    <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-2">
-                                        Disetujui
-                                    </span>
-                                @elseif ($peminjamanAktif->status === 'pending')
-                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-2">
-                                        Pending
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <small class="text-secondary d-block">Lab</small>
-                            <div class="fw-bold text-dark">{{ $peminjamanAktif->lab->nama_lab }}</div>
-                        </div>
-
-                        @if ($peminjamanAktif->status === 'disetujui')
-                            @if ($peminjamanAktif->logKunci?->status_kunci === 'sedang_dipinjam')
-                                <div>
-                                    <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
-                                        data-bs-toggle="modal" data-bs-target="#kembalikanKunciModal">
-                                        Kembalikan Kunci
-                                    </button>
-                                </div>
-                            @else
-                                <div class="row g-2">
+            @if ($peminjamanAktifs->isNotEmpty())
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Status Peminjaman</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach ($peminjamanAktifs as $peminjamanAktif)
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <div class="row flex-grow-1 me-3 g-3">
                                     <div class="col-md-6">
-                                        <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
-                                            data-bs-toggle="modal" data-bs-target="#ambilKunciModal">
-                                            Ambil Kunci
-                                        </button>
+                                        <small class="text-secondary d-block">Mata kuliah</small>
+                                        <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->keperluan }}</h5>
                                     </div>
                                     <div class="col-md-6">
+                                        <small class="text-secondary d-block">Tanggal</small>
+                                        <div class="fw-bold text-dark">
+                                            {{ $peminjamanAktif->tanggal_peminjaman->locale('id')->translatedFormat('l, d M Y') }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-secondary d-block">Lab</small>
+                                        <div class="fw-bold text-dark">{{ $peminjamanAktif->lab->nama_lab }}</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-secondary d-block">Jam</small>
+                                        <div class="fw-bold text-dark">
+                                            {{ substr($peminjamanAktif->jam_mulai, 0, 5) }}-{{ substr($peminjamanAktif->jam_selesai, 0, 5) }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    @if ($peminjamanAktif->status === 'disetujui')
+                                        <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-2">
+                                            Disetujui
+                                        </span>
+                                    @elseif ($peminjamanAktif->status === 'pending')
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-2">
+                                            Pending
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if ($peminjamanAktif->status === 'disetujui')
+                                @if ($peminjamanAktif->logKunci?->status_kunci === 'sedang_dipinjam')
+                                    <div>
+                                        <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
+                                            data-bs-toggle="modal" data-bs-target="#kembalikanKunciModal-{{ $peminjamanAktif->id }}">
+                                            Kembalikan Kunci
+                                        </button>
+                                    </div>
+                                @elseif ($peminjamanAktif->tanggal_peminjaman->isToday())
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
+                                                data-bs-toggle="modal" data-bs-target="#ambilKunciModal-{{ $peminjamanAktif->id }}">
+                                                Ambil Kunci
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                                    Batalkan
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div>
+                                        <small class="text-secondary d-block mb-2">Kunci baru dapat diambil pada tanggal peminjaman.</small>
                                         <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="btn btn-outline-danger w-100 py-2 fw-medium">
+                                            <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
                                                 Batalkan
                                             </button>
                                         </form>
                                     </div>
+                                @endif
+                            @else
+                                <div>
+                                    <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                            Batalkan
+                                        </button>
+                                    </form>
                                 </div>
                             @endif
-                        @else
-                            <div>
-                                <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn btn-outline-danger w-100 py-2 fw-medium">
-                                        Batalkan
-                                    </button>
-                                </form>
-                            </div>
-                        @endif
-                    @else
-                        <div class="text-center py-4">
-                            <i class="bi bi-inbox fs-1 text-secondary mb-2 d-block"></i>
-                            <h5 class="fw-bold">Belum ada peminjaman aktif</h5>
-                            <p class="text-secondary mb-0">Konfirmasi jadwal tetap di bawah untuk mulai meminjam lab.</p>
-                        </div>
-                    @endif
+
+                            @if (!$loop->last)
+                                <hr class="my-4">
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
 
             <div class="card mb-4">
                 <div class="card-header">
@@ -133,7 +156,7 @@
                                 </form>
                                 <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <button type="submit" class="btn btn-danger btn-sm">
                                         Batalkan
                                     </button>
                                 </form>
@@ -148,7 +171,7 @@
                         <p class="text-muted text-center my-3">Belum ada jadwal tetap untuk hari ini.</p>
                     @endforelse
 
-                    <a href="{{ route('mahasiswa.ajukan') }}" class="btn btn-outline-secondary w-100">
+                    <a href="{{ route('mahasiswa.ajukan') }}" class="btn btn-success w-100 fw-medium">
                         Ajukan Baru
                     </a>
                 </div>
@@ -168,6 +191,10 @@
                             @if ($lab->status === \App\Enums\LabStatus::Maintenance)
                                 <span class="badge bg-warning text-dark px-3 py-2">
                                     {{ $lab->status->label() }}
+                                </span>
+                            @elseif (!empty($labDipinjam[$lab->id]))
+                                <span class="badge bg-danger-subtle text-danger-emphasis px-3 py-2">
+                                    Dipinjam
                                 </span>
                             @elseif (!empty($labTerjadwal[$lab->id]))
                                 <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
@@ -191,9 +218,9 @@
         </div>
     </div>
 
-    @if ($peminjamanAktif && $peminjamanAktif->status === 'disetujui')
+    @foreach ($peminjamanAktifs->where('status', 'disetujui') as $peminjamanAktif)
         {{-- Modal Konfirmasi Pengambilan Kunci --}}
-        <div class="modal fade" id="ambilKunciModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal fade" id="ambilKunciModal-{{ $peminjamanAktif->id }}" tabindex="-1" data-bs-backdrop="static">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-body p-4">
@@ -222,7 +249,7 @@
         </div>
 
         {{-- Modal Kembalikan Kunci --}}
-        <div class="modal fade" id="kembalikanKunciModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal fade" id="kembalikanKunciModal-{{ $peminjamanAktif->id }}" tabindex="-1" data-bs-backdrop="static">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header d-block">
@@ -261,10 +288,10 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="catatan_kondisi" class="form-label fw-semibold">
+                                <label for="catatan_kondisi_{{ $peminjamanAktif->id }}" class="form-label fw-semibold">
                                     Catatan kondisi lab <span class="text-danger">*</span>
                                 </label>
-                                <textarea id="catatan_kondisi" name="catatan_kondisi" rows="3" class="form-control"
+                                <textarea id="catatan_kondisi_{{ $peminjamanAktif->id }}" name="catatan_kondisi" rows="3" class="form-control"
                                     placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci" required></textarea>
                             </div>
 
@@ -283,6 +310,6 @@
                 </div>
             </div>
         </div>
-    @endif
+    @endforeach
 </main>
 @endsection
