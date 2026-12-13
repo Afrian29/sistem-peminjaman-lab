@@ -109,7 +109,7 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn text-white fw-medium px-4 py-2" style="background-color: #001F3F;">
+                            <button type="submit" class="btn text-white fw-medium px-4 py-2" style="background-color: #D31F28;">
                                 Simpan perubahan
                             </button>
                             <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-outline-secondary px-4 py-2">

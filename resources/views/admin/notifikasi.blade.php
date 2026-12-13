@@ -48,7 +48,7 @@
                             <h5 class="card-title"></h5>
                         </div>
 
-            <!-- Card Body -->
+                        <!-- Card Body -->
                         <div class="card-body">
                             <div class="border rounded-3 overflow-auto">
                                 @forelse ($penggunaBaru as $user)

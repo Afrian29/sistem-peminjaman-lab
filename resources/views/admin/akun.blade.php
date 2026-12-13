@@ -1,4 +1,5 @@
 @extends('layout.master')
+
 @section('header')
     <h2>Kelola Akun dan Akses</h2>
 @endsection
@@ -86,7 +87,7 @@
           </div><br>
 
             <!-- Card 2 Untuk Yang menampilkan akun yang sudah dihapus-->
-          <div class="card" style="background-color: #001F3F; !important">
+          <div class="card" style="background-color: #541920; !important">
             <!-- Card Header -->
             <div class="card-header">
                 <h1 style="color: white; !important;">Akun yang sudah dihapus</h1>
@@ -96,7 +97,7 @@
             <!-- Card Body -->
             <div class="card-body">
                 <div class="border rounded-3 overflow-auto">
-                    <table class="table table-dark table-bordered text-center align-middle mb-0">
+                    <table class="table table-bordered text-center align-middle mb-0 table-terhapus">
                         <thead style="font-weight: bold;">
                             <tr >
                                 <th scope="row">Nama</th>
@@ -176,6 +177,17 @@
         });
     </script>
     @endif
-
-    </main>
+</main>
+<style>
+    .table-terhapus {
+        --bs-table-bg: #541920;
+        --bs-table-color: #FFFFFF;
+        --bs-table-border-color: #6E242C;
+    }
+    .table-terhapus thead th{
+        --bs-table-bg: #380F14 !important;
+        --bs-table-color: white !important;
+    }
+    
+</style>
 @endsection

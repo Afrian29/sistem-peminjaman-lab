@@ -29,17 +29,22 @@ class AdminController extends Controller
         }
     }
     public function riwayat(Request $request, ){
+        $riwayatPeminjaman = Peminjaman::with(['user', 'lab'])->orderBy('created_at', 'desc')->get();
+        $penggunaBaru = User::orderBy('created_at','desc')->get();
         // hitung jumlah per status
         $counts = [
-            'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak'])->count(),
+            'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak', 'pending'])->count(),
             'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
             'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
+            'pending'   => Peminjaman::where('status', 'pending')->count(),
+
+
         ];
 
         // filter berdasarkan status
         $status = $request->status;
         $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
-            ->whereIn('status', ['disetujui', 'ditolak'])
+            ->whereIn('status', ['disetujui', 'ditolak', 'pending'])
             ->orderBy('tanggal_peminjaman', 'desc')
             ->orderBy('jam_mulai', 'desc');
 
@@ -47,17 +52,13 @@ class AdminController extends Controller
             $query->where('status', 'disetujui');
         } elseif ($status === 'ditolak') {
             $query->where('status', 'ditolak');
+        }elseif($status === 'pending') {
+            $query->where('status', 'pending');
         }
-
         $riwayats = $query->get();
+        return view('admin.riwayat', compact('riwayats', 'status', 'counts','riwayatPeminjaman', 'penggunaBaru'));
+    }
 
-        return view('admin.riwayat', compact('riwayats', 'status', 'counts'));
-    }
-    public function notifikasi(){
-        $riwayatPeminjaman = Peminjaman::with(['user', 'lab'])->orderBy('created_at', 'desc')->get();
-        $penggunaBaru = User::orderBy('created_at','desc')->get();
-        return view('admin.notifikasi', compact('riwayatPeminjaman', 'penggunaBaru'));
-    }
     public function restore($nim_nip){
         $user = User::onlyTrashed()->where('nim_nip', $nim_nip)->first();
         if(!$user){

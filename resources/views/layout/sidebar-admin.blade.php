@@ -13,12 +13,6 @@
 <li class="nav-item">
 <a href="{{ route('admin.lab.index') }}" class="nav-link {{ request()->routeIs('admin.lab.*') ? 'active' : '' }}">
         <i class="nav-icon bi bi-hdd-stack-fill"></i>
-        <p>Status Lab</p>
-    </a>
-</li>
-<li class="nav-item">
-<a href="{{ route('admin.notifikasi') }}" class="nav-link {{ request()->routeIs('admin.notifikasi') ? 'active' : '' }}">
-        <i class="nav-icon bi bi-bell"></i>
-        <p>Notifikasi</p>
+        <p>Data Lab</p>
     </a>
 </li>

@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h2>Status Lab</h2>
+    <h2>Data Lab</h2>
 @endsection
 
 @section('title')
