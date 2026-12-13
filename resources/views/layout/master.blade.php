@@ -18,17 +18,28 @@
             overflow-x: hidden;
             font-family: "Lato", sans-serif;
         }
-        .app-sidebar[data-bs-theme="dark"]{
-            background-color: #001F3F !important;
+        .app-sidebar {
+          --lte-sidebar-bg: #FFFFFF;
+          --lte-sidebar-color: #475569;
+          --lte-sidebar-menu-active-bg: #D31F28;
+          --lte-sidebar-menu-active-color: #FFFFFF;
         }
-        .sidebar-wrapper .nav-item .nav-link:hover{
-            background-color: cornflowerblue !important;
-            color: #001F3F !important;
+        
+        .sidebar-menu .nav-link:not(.active):hover {
+          background-color: #FEF2F2 !important;
+          color: #D31F28 !important;
         }
         .nav-link.active{
-            background-color: rgba(0, 110, 255, 0.44) !important;
-            color: white !important;
             font-weight:bold !important;
+        }
+
+        .dropdown-item.active,
+        .dropdown-item:active{
+          background-color: maroon  !important;
+        }
+
+        .dropdown-item:not(.active):hover{
+          background-color: #FEF2F2 !important;
         }
         .sidebar-brand{
             display: flex !important;
@@ -36,17 +47,15 @@
             align-items: center!important;
             justify-content: left!important;
         }
-        .sidebar-wrapper{
-            padding-right: ;
-        }
         .brand-text{
-            font-weight: 400 !important;
+          color: #D31F28 !important;
+          font-weight: bolder !important;
         }
         .avatar { 
             width: 35px; 
             height: 35px; 
             border-radius: 50%; 
-            background: #001F3F; 
+            background: maroon; 
             color: #fff; display: 
             grid; place-items: center; 
             font-weight: bold; }

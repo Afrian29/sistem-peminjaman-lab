@@ -17,7 +17,6 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/akun', [AdminController::class, 'semuaAkun'])->name('akun');
     Route::post('/delete/{nim_nip}', [AdminController::class, 'delete'])->name('delete');
     Route::get('/riwayat', [AdminController::class, 'riwayat'])->name('riwayat');
-    Route::get('/notifikasi', [AdminController::class, 'notifikasi'])->name('notifikasi');
     Route::post('/restore/{nim_nip}',[AdminController::class, 'restore'])->name('restore');
     Route::get('/akun/edit/{nim_nip}',[AdminController::class, 'edit'])->name('akun.edit');
     Route::put('/akun/{nim_nip}',[AdminController::class, 'update'])->name('akun.update');

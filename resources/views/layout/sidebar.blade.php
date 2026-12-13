@@ -1,4 +1,4 @@
-<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+<aside class="app-sidebar shadow">
   <div class="sidebar-brand">
     <a href="#" class="brand-link">
       <span class="brand-text">Peminjaman Lab</span>
@@ -21,7 +21,7 @@
         <li class="nav-item">
           <form action="{{ route('logout') }}" method="POST">
             @csrf
-            <button type="submit" class="nav-link w-100 text-start border-0 ">
+            <button type="submit" class="nav-link w-100 text-start border-0" style="color: #D31F28 !important">
               <i class="nav-icon bi bi-box-arrow-right"></i>
               <p>Keluar</p>
             </button>
