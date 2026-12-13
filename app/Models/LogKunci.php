@@ -16,7 +16,9 @@ class LogKunci extends Model
         'nama_penitip',
         'status_kunci',
         'waktu_diambil',
+        'foto_ambil',
         'waktu_dikembalikan',
+        'foto_kembali',
         'catatan_kondisi',
     ];
 
