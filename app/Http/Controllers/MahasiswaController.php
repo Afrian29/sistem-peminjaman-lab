@@ -93,20 +93,37 @@ class MahasiswaController extends Controller
                 ->isNotEmpty();
 
             if (!$dibatalkan) {
-                $labTerjadwal[$jadwal->lab_id] = true;
+                $kelas = trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? ''));
+                $labTerjadwal[$jadwal->lab_id] = [
+                    'kelas' => $kelas !== '' ? $kelas : '-',
+                    'jam'   => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
+                ];
             }
         }
 
-        // Cek lab yang sedang dipakai pada jam sekarang (yang bukan jadwal tetap) 
-        $labDipinjam = Peminjaman::where('tipe_peminjaman', 'non_jadwal')
-            ->whereDate('tanggal_peminjaman', $tanggalIni)
+        // Cek lab yang sedang dipakai pada jam sekarang atau kuncinya masih dipinjam (non-jadwal)
+        $peminjamanAktifSekarang = Peminjaman::with('user')
+            ->where('tipe_peminjaman', 'non_jadwal')
             ->where('status', 'disetujui')
-            ->where('jam_mulai', '<=', $jamSekarang)
-            ->where('jam_selesai', '>', $jamSekarang)
-            ->pluck('lab_id')
-            ->flip()
-            ->map(fn() => true)
-            ->toArray();
+            ->where(function ($query) use ($tanggalIni, $jamSekarang) {
+                $query->where(function ($q) use ($tanggalIni, $jamSekarang) {
+                    $q->whereDate('tanggal_peminjaman', $tanggalIni)
+                        ->where('jam_mulai', '<=', $jamSekarang)
+                        ->where('jam_selesai', '>', $jamSekarang);
+                })->orWhereHas('logKunci', function ($q) {
+                    $q->where('status_kunci', 'sedang_dipinjam');
+                });
+            })
+            ->get();
+
+        $labDipinjam = [];
+        foreach ($peminjamanAktifSekarang as $pinjam) {
+            $kelas = trim(($pinjam->user->kelas_jurusan ?? '') . ' ' . ($pinjam->user->angkatan ?? ''));
+            $labDipinjam[$pinjam->lab_id] = [
+                'kelas' => $kelas !== '' ? $kelas : ($pinjam->user->name ?? '-'),
+                'jam'   => substr($pinjam->jam_mulai, 0, 5) . '-' . substr($pinjam->jam_selesai, 0, 5),
+            ];
+        }
 
         // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini dan jamnya belum lewat
         $jadwalHariIni = $jadwalHariIni->filter(
@@ -417,7 +434,11 @@ class MahasiswaController extends Controller
                 ->isNotEmpty();
 
             if (!$dibatalkan) {
-                $labTerjadwal[$jadwal->lab_id] = true;
+                $kelas = trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? ''));
+                $labTerjadwal[$jadwal->lab_id] = [
+                    'kelas' => $kelas !== '' ? $kelas : '-',
+                    'jam'   => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
+                ];
             }
         }
 
