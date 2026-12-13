@@ -35,6 +35,58 @@
                 </div>
             @endif
 
+            <h6 class="fw-bold text-secondary mb-3">Lab tersedia hari ini</h6>
+            <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+                @forelse ($labs as $lab)
+                    <div class="col">
+                        <div class="card h-100">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ $lab->nama_lab }}</div>
+                                        <small class="text-secondary">{{ $lab->kapasitas }} kursi, {{ $lab->lokasi }}</small>
+                                    </div>
+                                    @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                        <span class="badge bg-warning text-dark px-3 py-2 flex-shrink-0">
+                                            {{ $lab->status->label() }}
+                                        </span>
+                                    @elseif (!empty($labDipinjam[$lab->id]))
+                                        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 flex-shrink-0">
+                                            Dipinjam
+                                        </span>
+                                    @elseif (!empty($labTerjadwal[$lab->id]))
+                                        <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 flex-shrink-0">
+                                            Terjadwal
+                                        </span>
+                                    @else
+                                        <span class="badge bg-success px-3 py-2 flex-shrink-0">
+                                            {{ $lab->status->label() }}
+                                        </span>
+                                    @endif
+                                </div>
+                                @php
+                                    $infoLab = $labDipinjam[$lab->id] ?? $labTerjadwal[$lab->id] ?? null;
+                                @endphp
+                                @if ($infoLab && $lab->status !== \App\Enums\LabStatus::Maintenance)
+                                    <div class="border-top pt-2 mt-2 small text-secondary">
+                                        <i class="bi bi-people me-1"></i>
+                                        Kelas <strong class="text-dark">{{ $infoLab['kelas'] }}</strong> &middot; {{ $infoLab['jam'] }}
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body text-center text-muted py-4">
+                                Belum ada data laboratorium yang terdaftar.
+                            </div>
+                        </div>
+                    </div>
+                @endforelse
+            </div>
+
             @if ($peminjamanAktifs->isNotEmpty())
                 <div class="card mb-4">
                     <div class="card-header">
@@ -174,44 +226,6 @@
                     <a href="{{ route('mahasiswa.ajukan') }}" class="btn btn-success w-100 fw-medium">
                         Ajukan Baru
                     </a>
-                </div>
-            </div>
-
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Lab tersedia hari ini</h5>
-                </div>
-                <div class="card-body">
-                    @forelse ($labs as $lab)
-                        <div class="d-flex justify-content-between align-items-center py-2">
-                            <div>
-                                <div class="fw-bold">{{ $lab->nama_lab }}</div>
-                                <small class="text-secondary">{{ $lab->kapasitas }} kursi, {{ $lab->lokasi }}</small>
-                            </div>
-                            @if ($lab->status === \App\Enums\LabStatus::Maintenance)
-                                <span class="badge bg-warning text-dark px-3 py-2">
-                                    {{ $lab->status->label() }}
-                                </span>
-                            @elseif (!empty($labDipinjam[$lab->id]))
-                                <span class="badge bg-danger-subtle text-danger-emphasis px-3 py-2">
-                                    Dipinjam
-                                </span>
-                            @elseif (!empty($labTerjadwal[$lab->id]))
-                                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
-                                    Terjadwal
-                                </span>
-                            @else
-                                <span class="badge bg-success px-3 py-2">
-                                    {{ $lab->status->label() }}
-                                </span>
-                            @endif
-                        </div>
-                        @if (!$loop->last)
-                            <hr class="my-2">
-                        @endif
-                    @empty
-                        <p class="text-muted text-center my-3">Belum ada data laboratorium yang terdaftar.</p>
-                    @endforelse
                 </div>
             </div>
 
