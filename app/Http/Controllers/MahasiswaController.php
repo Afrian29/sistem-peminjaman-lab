@@ -96,7 +96,7 @@ class MahasiswaController extends Controller
                 $kelas = trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? ''));
                 $labTerjadwal[$jadwal->lab_id] = [
                     'kelas' => $kelas !== '' ? $kelas : '-',
-                    'jam'   => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
+                    'jam' => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
                 ];
             }
         }
@@ -121,7 +121,7 @@ class MahasiswaController extends Controller
             $kelas = trim(($pinjam->user->kelas_jurusan ?? '') . ' ' . ($pinjam->user->angkatan ?? ''));
             $labDipinjam[$pinjam->lab_id] = [
                 'kelas' => $kelas !== '' ? $kelas : ($pinjam->user->name ?? '-'),
-                'jam'   => substr($pinjam->jam_mulai, 0, 5) . '-' . substr($pinjam->jam_selesai, 0, 5),
+                'jam' => substr($pinjam->jam_mulai, 0, 5) . '-' . substr($pinjam->jam_selesai, 0, 5),
             ];
         }
 
@@ -176,7 +176,7 @@ class MahasiswaController extends Controller
         return redirect()->route('mahasiswa.beranda')->with('success', 'Peminjaman berhasil dibatalkan.');
     }
 
-    public function ambilKunci(Peminjaman $peminjaman)
+    public function ambilKunci(Request $request, Peminjaman $peminjaman)
     {
         if ($peminjaman->user_id !== auth()->id()) {
             abort(403);
@@ -190,6 +190,12 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Kunci hanya dapat diambil pada tanggal peminjaman.');
         }
 
+        $request->validate([
+            'foto_ambil' => 'required|image|mimes:jpg,jpeg,png,web|max:2048',
+        ]);
+
+        $path = $request->file('foto_ambil')->store('bukti-kunci/ambil', 'public');
+
         LogKunci::updateOrCreate(
             ['peminjaman_id' => $peminjaman->id],
             [
@@ -197,6 +203,7 @@ class MahasiswaController extends Controller
                 'nama_penitip' => auth()->user()->name,
                 'status_kunci' => 'sedang_dipinjam',
                 'waktu_diambil' => now(),
+                'foto_ambil' => $path,
             ]
         );
 
@@ -215,7 +222,10 @@ class MahasiswaController extends Controller
 
         $validated = $request->validate([
             'catatan_kondisi' => 'required|string|max:500',
+            'foto_kembali' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        $path = $request->file('foto_kembali')->store('bukti-kunci/kembali', 'public');
 
         LogKunci::updateOrCreate(
             ['peminjaman_id' => $peminjaman->id],
@@ -225,6 +235,7 @@ class MahasiswaController extends Controller
                 'status_kunci' => 'sudah_dikembalikan',
                 'waktu_dikembalikan' => now(),
                 'catatan_kondisi' => $validated['catatan_kondisi'],
+                'foto_kembali' => $path,
             ]
         );
 
@@ -288,7 +299,7 @@ class MahasiswaController extends Controller
             'jam_selesai' => 'required|after:jam_mulai',
             'keperluan' => 'required|string|max:200',
         ], [
-            'tanggal_peminjaman.after_or_equal'  => 'Tanggal peminjaman tidak boleh sebelum hari ini.',
+            'tanggal_peminjaman.after_or_equal' => 'Tanggal peminjaman tidak boleh sebelum hari ini.',
             'tanggal_peminjaman.before_or_equal' => 'Tanggal peminjaman maksimal 7 hari ke depan.',
         ]);
 
@@ -409,7 +420,7 @@ class MahasiswaController extends Controller
         $hariIni = $this->hariIni();
         $tanggalIni = now()->toDateString();
 
-         $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
+        $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
             ->whereDate('tanggal_peminjaman', $tanggalIni)
             ->get();
 
@@ -437,13 +448,13 @@ class MahasiswaController extends Controller
                 $kelas = trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? ''));
                 $labTerjadwal[$jadwal->lab_id] = [
                     'kelas' => $kelas !== '' ? $kelas : '-',
-                    'jam'   => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
+                    'jam' => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
                 ];
             }
         }
 
         return view('mahasiswa.status-lab', compact('labs', 'labTerjadwal'));
-        
+
     }
 
     // ==================== HALAMAN NOTIFIKASI (mahasiswa/notifikasi) ====================

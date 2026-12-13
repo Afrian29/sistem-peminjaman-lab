@@ -1,152 +1,171 @@
 @extends('layout.master')
 
 @section('header')
-        <h4 class="mb-0 fw-bold">Beranda</h4>
+    <h4 class="mb-0 fw-bold">Beranda</h4>
 @endsection
 
 @section('custom-content')
-<main class="app-main">
-    <div class="app-content-header">
-        <div class="container-fluid">
-            <h3 class="mb-0"></h3>
+    <main class="app-main">
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <h3 class="mb-0"></h3>
+            </div>
         </div>
-    </div>
 
-     <div class="app-content">
-        <div class="container-fluid">
+         <div class="app-content">
+            <div class="container-fluid">
 
-            <div class="alert alert-info alert-dismissible" role="alert">
-                <i class="bi bi-info-circle me-2"></i>
-                Status lab diperbarui Aslab. Lab berstatus maintenance tidak bisa dipinjam.
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-
-            @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
+                <div class="alert alert-info alert-dismissible" role="alert">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Status lab diperbarui Aslab. Lab berstatus maintenance tidak bisa dipinjam.
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-            @endif
 
-            @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    {{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
+                @if (session('success'))
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
 
-            <h6 class="fw-bold text-secondary mb-3">Lab tersedia hari ini</h6>
-            <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
-                @forelse ($labs as $lab)
-                    <div class="col">
-                        <div class="card h-100">
-                            <div class="card-body p-3">
-                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                    <div>
-                                        <div class="fw-bold text-dark">{{ $lab->nama_lab }}</div>
-                                        <small class="text-secondary">{{ $lab->kapasitas }} kursi, {{ $lab->lokasi }}</small>
-                                    </div>
-                                    @if ($lab->status === \App\Enums\LabStatus::Maintenance)
-                                        <span class="badge bg-warning text-dark px-3 py-2 flex-shrink-0">
-                                            {{ $lab->status->label() }}
-                                        </span>
-                                    @elseif (!empty($labDipinjam[$lab->id]))
-                                        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 flex-shrink-0">
-                                            Dipinjam
-                                        </span>
-                                    @elseif (!empty($labTerjadwal[$lab->id]))
-                                        <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 flex-shrink-0">
-                                            Terjadwal
-                                        </span>
-                                    @else
-                                        <span class="badge bg-success px-3 py-2 flex-shrink-0">
-                                            {{ $lab->status->label() }}
-                                        </span>
-                                    @endif
-                                </div>
-                                @php
-                                    $infoLab = $labDipinjam[$lab->id] ?? $labTerjadwal[$lab->id] ?? null;
-                                @endphp
-                                @if ($infoLab && $lab->status !== \App\Enums\LabStatus::Maintenance)
-                                    <div class="border-top pt-2 mt-2 small text-secondary">
-                                        <i class="bi bi-people me-1"></i>
-                                        Kelas <strong class="text-dark">{{ $infoLab['kelas'] }}</strong> &middot; {{ $infoLab['jam'] }}
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
+                @if (session('error'))
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
-                @empty
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body text-center text-muted py-4">
-                                Belum ada data laboratorium yang terdaftar.
-                            </div>
-                        </div>
-                    </div>
-                @endforelse
-            </div>
+                @endif
 
-            @if ($peminjamanAktifs->isNotEmpty())
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">Status Peminjaman</h5>
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" >
+                        {{$errors->first()}}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
-                    <div class="card-body">
-                        @foreach ($peminjamanAktifs as $peminjamanAktif)
-                            <div class="d-flex justify-content-between align-items-start mb-4">
-                                <div class="row flex-grow-1 me-3 g-3">
-                                    <div class="col-md-6">
-                                        <small class="text-secondary d-block">Mata kuliah</small>
-                                        <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->keperluan }}</h5>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <small class="text-secondary d-block">Tanggal</small>
-                                        <div class="fw-bold text-dark">
-                                            {{ $peminjamanAktif->tanggal_peminjaman->locale('id')->translatedFormat('l, d M Y') }}
+                @endif
+
+                <h6 class="fw-bold text-secondary mb-3">Lab tersedia hari ini</h6>
+                <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+                    @forelse ($labs as $lab)
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-body p-3">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ $lab->nama_lab }}</div>
+                                            <small class="text-secondary">{{ $lab->kapasitas }} kursi, {{ $lab->lokasi }}</small>
                                         </div>
+                                        @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                            <span class="badge bg-warning text-dark px-3 py-2 flex-shrink-0">
+                                                {{ $lab->status->label() }}
+                                            </span>
+                                        @elseif (!empty($labDipinjam[$lab->id]))
+                                            <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 flex-shrink-0">
+                                                Dipinjam
+                                            </span>
+                                        @elseif (!empty($labTerjadwal[$lab->id]))
+                                            <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 flex-shrink-0">
+                                                Terjadwal
+                                            </span>
+                                        @else
+                                            <span class="badge bg-success px-3 py-2 flex-shrink-0">
+                                                {{ $lab->status->label() }}
+                                            </span>
+                                        @endif
                                     </div>
-                                    <div class="col-md-6">
-                                        <small class="text-secondary d-block">Lab</small>
-                                        <div class="fw-bold text-dark">{{ $peminjamanAktif->lab->nama_lab }}</div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <small class="text-secondary d-block">Jam</small>
-                                        <div class="fw-bold text-dark">
-                                            {{ substr($peminjamanAktif->jam_mulai, 0, 5) }}-{{ substr($peminjamanAktif->jam_selesai, 0, 5) }}
+                                    @php
+
+                                        $infoLab = $labDipinjam[$lab->id] ?? $labTerjadwal[$lab->id] ?? null;
+                                    @endphp
+                                    @if ($infoLab && $lab->status !== \App\Enums\LabStatus::Maintenance)
+                                        <div class="border-top pt-2 mt-2 small text-secondary">
+                                            <i class="bi bi-people me-1"></i>
+                                            Kelas <strong class="text-dark">{{ $infoLab['kelas'] }}</strong> &middot; {{ $infoLab['jam'] }}
                                         </div>
-                                    </div>
-                                </div>
-                                <div class="flex-shrink-0">
-                                    @if ($peminjamanAktif->status === 'disetujui')
-                                        <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-2">
-                                            Disetujui
-                                        </span>
-                                    @elseif ($peminjamanAktif->status === 'pending')
-                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-2">
-                                            Pending
-                                        </span>
                                     @endif
                                 </div>
                             </div>
+                        </div>
+                    @empty
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body text-center text-muted py-4">
+                                    Belum ada data laboratorium yang terdaftar.
+                                </div>
+                            </div>
+                        </div>
+                    @endforelse
+                </div>
 
-                            @if ($peminjamanAktif->status === 'disetujui')
-                                @if ($peminjamanAktif->logKunci?->status_kunci === 'sedang_dipinjam')
-                                    <div>
-                                        <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
-                                            data-bs-toggle="modal" data-bs-target="#kembalikanKunciModal-{{ $peminjamanAktif->id }}">
-                                            Kembalikan Kunci
-                                        </button>
-                                    </div>
-                                @elseif ($peminjamanAktif->tanggal_peminjaman->isToday())
-                                    <div class="row g-2">
+                @if ($peminjamanAktifs->isNotEmpty())
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Status Peminjaman</h5>
+                        </div>
+                        <div class="card-body">
+                            @foreach ($peminjamanAktifs as $peminjamanAktif)
+                                <div class="d-flex justify-content-between align-items-start mb-4">
+                                    <div class="row flex-grow-1 me-3 g-3">
                                         <div class="col-md-6">
+                                            <small class="text-secondary d-block">Mata kuliah</small>
+                                            <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->keperluan }}</h5>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-secondary d-block">Tanggal</small>
+                                            <div class="fw-bold text-dark">
+                                                {{ $peminjamanAktif->tanggal_peminjaman->locale('id')->translatedFormat('l, d M Y') }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-secondary d-block">Lab</small>
+                                            <div class="fw-bold text-dark">{{ $peminjamanAktif->lab->nama_lab }}</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-secondary d-block">Jam</small>
+                                            <div class="fw-bold text-dark">
+                                                {{ substr($peminjamanAktif->jam_mulai, 0, 5) }}-{{ substr($peminjamanAktif->jam_selesai, 0, 5) }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        @if ($peminjamanAktif->status === 'disetujui')
+                                            <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-2">
+                                                Disetujui
+                                            </span>
+                                        @elseif ($peminjamanAktif->status === 'pending')
+                                            <span class="badge bg-warning text-dark px-3 py-2 rounded-2">
+                                                Pending
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                @if ($peminjamanAktif->status === 'disetujui')
+                                    @if ($peminjamanAktif->logKunci?->status_kunci === 'sedang_dipinjam')
+                                        <div>
                                             <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
-                                                data-bs-toggle="modal" data-bs-target="#ambilKunciModal-{{ $peminjamanAktif->id }}">
-                                                Ambil Kunci
+                                                data-bs-toggle="modal" data-bs-target="#kembalikanKunciModal-{{ $peminjamanAktif->id }}">
+                                                Kembalikan Kunci
                                             </button>
                                         </div>
-                                        <div class="col-md-6">
+                                    @elseif ($peminjamanAktif->tanggal_peminjaman->isToday())
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
+                                                    data-bs-toggle="modal" data-bs-target="#ambilKunciModal-{{ $peminjamanAktif->id }}">
+                                                    Ambil Kunci
+                                                </button>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                                        Batalkan
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div>
+                                            <small class="text-secondary d-block mb-2">Kunci baru dapat diambil pada tanggal peminjaman.</small>
                                             <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
@@ -154,10 +173,9 @@
                                                 </button>
                                             </form>
                                         </div>
-                                    </div>
+                                    @endif
                                 @else
                                     <div>
-                                        <small class="text-secondary d-block mb-2">Kunci baru dapat diambil pada tanggal peminjaman.</small>
                                         <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                             @csrf
                                             <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
@@ -166,164 +184,169 @@
                                         </form>
                                     </div>
                                 @endif
-                            @else
+
+                                @if (!$loop->last)
+                                    <hr class="my-4">
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Jadwal tetap kelas Anda hari ini</h5>
+                    </div>
+                    <div class="card-body">
+                        @forelse ($jadwalHariIni as $jadwal)
+                            <div class="d-flex justify-content-between align-items-center gap-2 py-2">
                                 <div>
-                                    <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
+                                    <div class="fw-bold text-dark">{{ $jadwal->mata_kuliah }}</div>
+                                    <small class="text-secondary">
+                                        {{ $jadwal->lab->nama_lab }} &middot; {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }} &middot; {{ $jadwal->dosen_pengampu }}
+                                    </small>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm"
+                                            {{ $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}>
+                                            Konfirmasi Jadwal
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-danger btn-sm">
                                             Batalkan
                                         </button>
                                     </form>
                                 </div>
-                            @endif
-
+                            </div>
                             @if (!$loop->last)
-                                <hr class="my-4">
+                                <hr class="my-2">
+                            @else
+                                <div class="mb-3"></div>
                             @endif
-                        @endforeach
+                        @empty
+                            <p class="text-muted text-center my-3">Belum ada jadwal tetap untuk hari ini.</p>
+                        @endforelse
+
+                        <a href="{{ route('mahasiswa.ajukan') }}" class="btn btn-success w-100 fw-medium">
+                            Ajukan Baru
+                        </a>
                     </div>
                 </div>
-            @endif
 
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">Jadwal tetap kelas Anda hari ini</h5>
-                </div>
-                <div class="card-body">
-                    @forelse ($jadwalHariIni as $jadwal)
-                        <div class="d-flex justify-content-between align-items-center gap-2 py-2">
-                            <div>
-                                <div class="fw-bold text-dark">{{ $jadwal->mata_kuliah }}</div>
-                                <small class="text-secondary">
-                                    {{ $jadwal->lab->nama_lab }} &middot; {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }} &middot; {{ $jadwal->dosen_pengampu }}
-                                </small>
-                            </div>
-                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm"
-                                        {{ $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}>
-                                        Konfirmasi Jadwal
-                                    </button>
-                                </form>
-                                <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn btn-danger btn-sm">
-                                        Batalkan
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                        @if (!$loop->last)
-                            <hr class="my-2">
-                        @else
-                            <div class="mb-3"></div>
-                        @endif
-                    @empty
-                        <p class="text-muted text-center my-3">Belum ada jadwal tetap untuk hari ini.</p>
-                    @endforelse
-
-                    <a href="{{ route('mahasiswa.ajukan') }}" class="btn btn-success w-100 fw-medium">
-                        Ajukan Baru
-                    </a>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    @foreach ($peminjamanAktifs->where('status', 'disetujui') as $peminjamanAktif)
-        {{-- Modal Konfirmasi Pengambilan Kunci --}}
-        <div class="modal fade" id="ambilKunciModal-{{ $peminjamanAktif->id }}" tabindex="-1" data-bs-backdrop="static">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-body p-4">
-                        <h5 class="fw-bold mb-2">Konfirmasi Pengambilan Kunci</h5>
-                        <p class="text-secondary mb-4">
-                            Taruh KTM fisik Anda di meja kunci depan Ruang Server. Waktu pengambilan dicatat otomatis oleh sistem.
-                        </p>
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <button type="button" class="btn btn-outline-secondary w-100 py-2" data-bs-dismiss="modal">
-                                    Batal
-                                </button>
-                            </div>
-                            <div class="col-6">
-                                <form action="{{ route('mahasiswa.peminjaman.ambil-kunci', $peminjamanAktif) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;">
-                                        Ya, Ambil Kunci
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
-        {{-- Modal Kembalikan Kunci --}}
-        <div class="modal fade" id="kembalikanKunciModal-{{ $peminjamanAktif->id }}" tabindex="-1" data-bs-backdrop="static">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header d-block">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <h5 class="modal-title fw-bold mb-0">Kembalikan Kunci</h5>
-                                <small class="text-secondary">Pengembalian di meja depan Ruang Server</small>
-                            </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                    </div>
-                    <form action="{{ route('mahasiswa.peminjaman.kembalikan-kunci', $peminjamanAktif) }}" method="POST">
-                        @csrf
-                        <div class="modal-body">
-                            <div class="border rounded-2 p-3 mb-3">
-                                <h6 class="fw-bold mb-3">Ringkasan peminjaman</h6>
-                                <div class="row mb-2">
-                                    <div class="col-4 text-secondary small">Mata kuliah</div>
-                                    <div class="col-8 fw-medium">{{ $peminjamanAktif->keperluan }}</div>
+        @foreach ($peminjamanAktifs->where('status', 'disetujui') as $peminjamanAktif)
+            {{-- Modal Konfirmasi Pengambilan Kunci --}}
+            <div class="modal fade" id="ambilKunciModal-{{ $peminjamanAktif->id }}" tabindex="-1" data-bs-backdrop="static">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <form action="{{ route('mahasiswa.peminjaman.ambil-kunci', $peminjamanAktif) }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="modal-body p-4">
+                                <h5 class="fw-bold mb-2">Konfirmasi Pengambilan Kunci</h5>
+                                <p class="text-secondary mb-4">
+                                    Taruh KTM fisik Anda di meja kunci depan Ruang Server. Waktu pengambilan dicatat otomatis oleh sistem.
+                                </p>
+                                <div class="mb-4">
+                                    <label for="foto_ambil_{{$peminjamanAktif->id}}" class="form-label fw-semibold">
+                                        Foto Bukti Pengambilan Kunci <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="file" id="foto_ambil_{{$peminjamanAktif->id}}" name="foto_ambil" class="form-control" accept="image/*" required>
+                                    <small class="text-muted">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
                                 </div>
-                                <div class="row mb-2">
-                                    <div class="col-4 text-secondary small">Lab</div>
-                                    <div class="col-8 fw-medium">{{ $peminjamanAktif->lab->nama_lab }}</div>
-                                </div>
-                                <div class="row mb-2">
-                                    <div class="col-4 text-secondary small">Waktu</div>
-                                    <div class="col-8 fw-medium">
-                                        {{ $peminjamanAktif->tanggal_peminjaman->locale('id')->translatedFormat('l, d F Y') }},
-                                        {{ substr($peminjamanAktif->jam_mulai, 0, 5) }}-{{ substr($peminjamanAktif->jam_selesai, 0, 5) }}
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <button type="button" class="btn btn-outline-secondary w-100 py-2" data-bs-dismiss="modal">
+                                            Batal
+                                        </button>
+                                    </div>
+                                    <div class="col-6">
+                                            <button type="submit" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;">
+                                                Ya, Ambil Kunci
+                                            </button>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-4 text-secondary small">Status kunci</div>
-                                    <div class="col-8 fw-medium">Sedang dipinjam</div>
-                                </div>
                             </div>
-
-                            <div class="mb-3">
-                                <label for="catatan_kondisi_{{ $peminjamanAktif->id }}" class="form-label fw-semibold">
-                                    Catatan kondisi lab <span class="text-danger">*</span>
-                                </label>
-                                <textarea id="catatan_kondisi_{{ $peminjamanAktif->id }}" name="catatan_kondisi" rows="3" class="form-control"
-                                    placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci" required></textarea>
-                            </div>
-
-                            <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
-                                <i class="bi bi-exclamation-triangle me-2"></i>
-                                <span>Ambil kembali KTM Anda dari meja kunci sebelum meninggalkan Ruang Server.</span>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn text-white fw-medium px-4" style="background-color: #001F3F;">
-                                Konfirmasi Pengembalian
-                            </button>
-                        </div>
-                    </form>
+                        </form>
+                    </div>
                 </div>
             </div>
-        </div>
-    @endforeach
-</main>
+
+            {{-- Modal Kembalikan Kunci --}}
+            <div class="modal fade" id="kembalikanKunciModal-{{ $peminjamanAktif->id }}" tabindex="-1" data-bs-backdrop="static">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header d-block">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="modal-title fw-bold mb-0">Kembalikan Kunci</h5>
+                                    <small class="text-secondary">Pengembalian di meja depan Ruang Server</small>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                        </div>
+                        <form action="{{ route('mahasiswa.peminjaman.kembalikan-kunci', $peminjamanAktif) }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="modal-body">
+                                <div class="border rounded-2 p-3 mb-3">
+                                    <h6 class="fw-bold mb-3">Ringkasan peminjaman</h6>
+                                    <div class="row mb-2">
+                                        <div class="col-4 text-secondary small">Mata kuliah</div>
+                                        <div class="col-8 fw-medium">{{ $peminjamanAktif->keperluan }}</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-4 text-secondary small">Lab</div>
+                                        <div class="col-8 fw-medium">{{ $peminjamanAktif->lab->nama_lab }}</div>
+                                    </div>
+                                    <div class="row mb-2">
+                                        <div class="col-4 text-secondary small">Waktu</div>
+                                        <div class="col-8 fw-medium">
+                                            {{ $peminjamanAktif->tanggal_peminjaman->locale('id')->translatedFormat('l, d F Y') }},
+                                            {{ substr($peminjamanAktif->jam_mulai, 0, 5) }}-{{ substr($peminjamanAktif->jam_selesai, 0, 5) }}
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-4 text-secondary small">Status kunci</div>
+                                        <div class="col-8 fw-medium">Sedang dipinjam</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="catatan_kondisi_{{ $peminjamanAktif->id }}" class="form-label fw-semibold">
+                                        Catatan kondisi lab <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea id="catatan_kondisi_{{ $peminjamanAktif->id }}" name="catatan_kondisi" rows="3" class="form-control"
+                                        placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci" required></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="foto_kembali_{{$peminjamanAktif->id}}" class="form-label fw-semibold">
+                                        Foto Bukti Pengembalian Kunci <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="file" id="foto_kembali_{{$peminjamanAktif->id}}" name="foto_kembali" class="form-control" accept="image/*" required>
+                                    <small class="text-muted">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
+                                </div>
+
+                                <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    <span>Ambil kembali KTM Anda dari meja kunci sebelum meninggalkan Ruang Server.</span>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn text-white fw-medium px-4" style="background-color: #001F3F;">
+                                    Konfirmasi Pengembalian
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </main>
 @endsection
