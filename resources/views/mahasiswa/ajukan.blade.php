@@ -54,7 +54,11 @@
                         <div class="mb-3">
                             <label for="tanggal_peminjaman" class="form-label fw-medium">Tanggal</label>
                             <input type="date" name="tanggal_peminjaman" id="tanggal_peminjaman" class="form-control"
+                                min="{{ now()->toDateString() }}" max="{{ now()->addDays(7)->toDateString() }}"
                                 value="{{ old('tanggal_peminjaman') }}" required>
+                            @error('tanggal_peminjaman')
+                                <small class="text-danger d-block mt-1">{{ $message }}</small>
+                            @enderror
                         </div>
 
                         <div class="row mb-3">
@@ -89,7 +93,7 @@
                                 </button>
                             </div>
                             <div class="col-md-6">
-                                <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-outline-secondary w-100 py-2 fw-medium">
+                                <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-danger w-100 py-2 fw-medium">
                                     Batal
                                 </a>
                             </div>
