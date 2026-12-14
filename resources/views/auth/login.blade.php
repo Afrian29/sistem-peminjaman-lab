@@ -47,15 +47,15 @@
                         @enderror
                     </div>
 
-                    <button class="btn-primary" type="submit" id="login-submit">Masuk</button>
+                    <button class="btn-primary" type="submit" id="login-submit" style="background-color: #D31F28 !important;;">Masuk</button>
                 </form>
-                <p class="forgot"><a class="link" href="{{ url('/lupa-password') }}">Lupa password?</a></p>
+                <p class="forgot"><a class="link" style="color:#D31F28 !important;" href="{{ url('/lupa-password') }}">Lupa password?</a></p>
 
             </div>
 
             <div class="register-row">
                 <span>Belum punya akun?</span>
-                <a class="link" href="{{ url('/register') }}">Daftar di sini</a>
+                <a class="link" style="color:#D31F28 !important;" href="{{ url('/register') }}">Daftar di sini</a>
             </div>
 
         </main>
