@@ -43,9 +43,9 @@
                 </div>
             </div>
 
-            <button class="btn-primary" type="submit">Simpan Password Baru</button>
+            <button class="btn-primary" style="background-color:#D31F28 !important;" type="submit">Simpan Password Baru</button>
         </form>
-        <p class="forgot">Kembali ke<a class="link" href="{{ url('/login') }}"> Login</a></p>
+        <p class="forgot">Kembali ke<a class="link" style="color:#D31F28 !important;" href="{{ url('/login') }}"> Login</a></p>
     </div>
 @endsection
 

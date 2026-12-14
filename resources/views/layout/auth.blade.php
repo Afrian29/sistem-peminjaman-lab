@@ -14,7 +14,7 @@
 
 <body>
     <div class="login">
-        <div class="login-brand">
+        <div class="login-brand" style="background-color: #D31F28 !important;">
             <div>
                 <p class="brand-name">Peminjaman Lab TES</p>
                 <p class="brand-campus">Kampus 4 Universitas Negeri Gorontalo</p>
