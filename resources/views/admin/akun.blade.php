@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h2>Kelola Akun dan Akses</h2>
+    <h2><i class="bi bi-person-lines-fill me-2"></i> Kelola Akun</h2>
 @endsection
 @section('custom-content')
     <main class="app-main">
@@ -23,14 +23,14 @@
 
             <!-- Card Body -->
             <div class="card-body">
-                <div class="border rounded-3 overflow-auto">
+                <div class="border rounded-0 overflow-auto">
                     <!-- tabel edit -->
                     @if (isset($editUser))
                         @include('admin.edit-akun')
                     @endif
                     <!-- ================= -->
                     <table border="0" class="table table-bordered text-center align-middle mb-0">
-                        <thead style="font-weight: bold;">
+                        <thead style="font-weight: bold !important;">
                             <tr>
                                 <th scope="row">Nama</th>
                                 <th scope="row">Email</th>

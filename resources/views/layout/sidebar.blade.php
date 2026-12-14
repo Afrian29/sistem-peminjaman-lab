@@ -1,4 +1,4 @@
-<aside class="app-sidebar shadow">
+<aside class="app-sidebar bg-body shadow">
   <div class="sidebar-brand">
     <a href="#" class="brand-link">
       <span class="brand-text">Peminjaman Lab</span>

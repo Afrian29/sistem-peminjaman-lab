@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h2>Data Lab</h2>
+    <h2><i class="nav-icon bi bi-hdd-stack-fill me-2"></i>Data Lab</h2>
 @endsection
 
 @section('title')

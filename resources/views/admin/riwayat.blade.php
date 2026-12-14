@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h2>Riwayat</h2>
+    <h2><i class="bi bi-clock-history me-2"></i>Detail Riwayat</h2>
 @endsection
 
 @section('title')
