@@ -19,60 +19,62 @@
 @endsection
 
 @section('card-body')
-    <table class="table table-bordered text-center table-hover align-middle">
-        <thead>
-            <tr>
-                <th>Kode Lab</th>
-                <th>Nama Lab</th>
-                <th>Lokasi</th>
-                <th>Kapasitas</th>
-                <th>Fasilitas</th>
-                <th>Status</th>
-                <th>Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($labs as $lab)
+    <div class="border rounded-2 overflow-auto">
+        <table class="table table-bordered text-center table-hover align-middle mb-0">
+            <thead class="heading-table-red">
                 <tr>
-                    <td>{{ $lab->kode_lab }}</td>
-                    <td>{{ $lab->nama_lab }}</td>
-                    <td>{{ $lab->lokasi }}</td>
-                    <td>{{ $lab->kapasitas }}</td>
-                    <td>{{ $lab->fasilitas }}</td>
-                    <td class="align-item-center">                        
-                        <form action="{{ route('admin.labs.toggle', $lab) }}" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="btn {{ $lab->status->color() }}" style="min-width: 120px;">
-                                {{ $lab->status->label() }}
-                            </button>
-                        </form>
-                    </td>
-                    <td class="align-items-center">
-                        <button type="button"
-                            class="btn btn-sm btn-outline-primary btn-edit"
-                            data-bs-toggle="modal"
-                            data-bs-target="#EditModal"
-                            data-action="{{ route('admin.lab.update', $lab) }}"
-                            data-kode="{{ $lab->kode_lab }}"
-                            data-nama="{{ $lab->nama_lab }}"
-                            data-lokasi="{{ $lab->lokasi }}"
-                            data-kapasitas="{{ $lab->kapasitas }}"
-                            data-fasilitas="{{ $lab->fasilitas }}">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
-                        <button type="button"
-                            class="btn btn-sm btn-outline-danger"
-                            data-bs-toggle="modal"
-                            data-bs-target="#DeleteModal"
-                            data-action="{{ route('admin.lab.destroy', $lab) }}"
-                            data-nama="{{ $lab->nama_lab }}">                            <i class="bi bi-trash"></i>
-                        </button>
-                    </td>
+                    <th>Kode Lab</th>
+                    <th>Nama Lab</th>
+                    <th>Lokasi</th>
+                    <th>Kapasitas</th>
+                    <th>Fasilitas</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
                 </tr>
-            @endforeach
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach ($labs as $lab)
+                    <tr>
+                        <td>{{ $lab->kode_lab }}</td>
+                        <td>{{ $lab->nama_lab }}</td>
+                        <td>{{ $lab->lokasi }}</td>
+                        <td>{{ $lab->kapasitas }}</td>
+                        <td>{{ $lab->fasilitas }}</td>
+                        <td class="align-item-center">                        
+                            <form action="{{ route('admin.labs.toggle', $lab) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn {{ $lab->status->color() }}" style="min-width: 120px;">
+                                    {{ $lab->status->label() }}
+                                </button>
+                            </form>
+                        </td>
+                        <td class="align-items-center">
+                            <button type="button"
+                                class="btn btn-sm btn-outline-primary btn-edit"
+                                data-bs-toggle="modal"
+                                data-bs-target="#EditModal"
+                                data-action="{{ route('admin.lab.update', $lab) }}"
+                                data-kode="{{ $lab->kode_lab }}"
+                                data-nama="{{ $lab->nama_lab }}"
+                                data-lokasi="{{ $lab->lokasi }}"
+                                data-kapasitas="{{ $lab->kapasitas }}"
+                                data-fasilitas="{{ $lab->fasilitas }}">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#DeleteModal"
+                                data-action="{{ route('admin.lab.destroy', $lab) }}"
+                                data-nama="{{ $lab->nama_lab }}">                            <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
         <!-- Modal untuk tambah data lab -->
     <div class="modal fade" id="TambahModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog">

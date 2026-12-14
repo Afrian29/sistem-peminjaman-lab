@@ -52,73 +52,75 @@
                 <h5 class="card-title"></h5>
             </div>
             <div class="card-body">
-                <table class="table table-bordered table-hover text-center align-middle mb-0">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>No</th>
-                            <th>Peminjam</th>
-                            <th>Lab</th>
-                            <th>Tanggal</th>
-                            <th>Jam</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($riwayats as $item)
+                <div class="border rounded-2 overflow-auto">
+                    <table class="table table-bordered table-hover text-center align-middle mb-0">
+                        <thead class="heading-table-red">
                             <tr>
-                                <td>{{ $loop->iteration }}</td>
-                                <td class="text-start">
-                                    <div class="fw-semibold">{{ $item->user->name ?? '-' }}</div>
-                                    <small class="text-muted">{{ $item->user->nim_nip ?? '' }}</small>
-                                </td>
-                                <td>{{ $item->lab->nama_lab ?? '-' }}</td>
-                                <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
-                                <td>
-                                    {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
-                                    -
-                                    {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
-                                </td>
-                                <td>
-                                    @if ($item->status === 'disetujui')
-                                        <h5><span class="badge bg-success">Disetujui</span></h5>
-                                    @elseif ($item->status === 'ditolak')
-                                        <h5><span class="badge bg-danger">Ditolak</span></h5>
-                                    @else
-                                        <h5><span class="badge bg-warning text-dark">Pending</span></h5>
-                                    @endif
-                                </td>
-                                <td>
-                                    <button type="button"
-                                        class="btn btn-sm btn-outline-primary"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#DetailModal"
-                                        data-nama="{{ $item->user->name ?? '-' }}"
-                                        data-nim="{{ $item->user->nim_nip ?? '-' }}"
-                                        data-kelas="{{ $item->user->kelas_jurusan ?? '-' }}"
-                                        data-lab="{{ $item->lab->nama_lab ?? '-' }}"
-                                        data-lab-alt="{{ $item->labAlternatif->nama_lab ?? '-' }}"
-                                        data-tipe="{{ $item->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non Jadwal' }}"
-                                        data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
-                                        data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
-                                        data-keperluan="{{ $item->keperluan }}"
-                                        data-status="{{ ucfirst($item->status) }}"
-                                        data-verifikator="{{ $item->verifikator->name ?? '-' }}"
-                                        data-verified-at="{{ $item->verified_at ? $item->verified_at->format('d M Y H:i') : '-' }}"
-                                        data-catatan="{{ $item->catatan_aslab ?? '-' }}">
-                                        <i class="bi bi-eye"></i>
-                                    </button>
-                                </td>
+                                <th>No</th>
+                                <th>Peminjam</th>
+                                <th>Lab</th>
+                                <th>Tanggal</th>
+                                <th>Jam</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="text-center text-muted py-4">
-                                    <i class="bi bi-inbox fs-4 d-block mb-1"></i>
-                                    Belum ada riwayat peminjaman lab.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
+                        </thead>
+                        <tbody>
+                            @forelse ($riwayats as $item)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td class="text-start">
+                                        <div class="fw-semibold">{{ $item->user->name ?? '-' }}</div>
+                                        <small class="text-muted">{{ $item->user->nim_nip ?? '' }}</small>
+                                    </td>
+                                    <td>{{ $item->lab->nama_lab ?? '-' }}</td>
+                                    <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
+                                    <td>
+                                        {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
+                                        -
+                                        {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
+                                    </td>
+                                    <td>
+                                        @if ($item->status === 'disetujui')
+                                            <h5><span class="badge bg-success">Disetujui</span></h5>
+                                        @elseif ($item->status === 'ditolak')
+                                            <h5><span class="badge bg-danger">Ditolak</span></h5>
+                                        @else
+                                            <h5><span class="badge bg-warning text-dark">Pending</span></h5>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <button type="button"
+                                            class="btn btn-sm btn-outline-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#DetailModal"
+                                            data-nama="{{ $item->user->name ?? '-' }}"
+                                            data-nim="{{ $item->user->nim_nip ?? '-' }}"
+                                            data-kelas="{{ $item->user->kelas_jurusan ?? '-' }}"
+                                            data-lab="{{ $item->lab->nama_lab ?? '-' }}"
+                                            data-lab-alt="{{ $item->labAlternatif->nama_lab ?? '-' }}"
+                                            data-tipe="{{ $item->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non Jadwal' }}"
+                                            data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
+                                            data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                                            data-keperluan="{{ $item->keperluan }}"
+                                            data-status="{{ ucfirst($item->status) }}"
+                                            data-verifikator="{{ $item->verifikator->name ?? '-' }}"
+                                            data-verified-at="{{ $item->verified_at ? $item->verified_at->format('d M Y H:i') : '-' }}"
+                                            data-catatan="{{ $item->catatan_aslab ?? '-' }}">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                        Belum ada riwayat peminjaman lab.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </div>    
                 </table>
 
                 <!-- Form detail data peminjaman -->

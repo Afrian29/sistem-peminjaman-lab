@@ -23,14 +23,14 @@
 
             <!-- Card Body -->
             <div class="card-body">
-                <div class="border rounded-0 overflow-auto">
+                <div class="border rounded-2 overflow-auto">
                     <!-- tabel edit -->
                     @if (isset($editUser))
                         @include('admin.edit-akun')
                     @endif
                     <!-- ================= -->
                     <table border="0" class="table table-bordered text-center align-middle mb-0">
-                        <thead style="font-weight: bold !important;">
+                        <thead class="heading-table-red" style="font-weight: bold !important;">
                             <tr>
                                 <th scope="row">Nama</th>
                                 <th scope="row">Email</th>
@@ -96,9 +96,9 @@
 
             <!-- Card Body -->
             <div class="card-body">
-                <div class="border rounded-3 overflow-auto">
-                    <table class="table table-bordered text-center align-middle mb-0 table-terhapus">
-                        <thead style="font-weight: bold;">
+                <div class="border rounded-1 overflow-auto">
+                    <table class="table table-bordered text-center align-middle mb-0">
+                        <thead class="table-dark heading-table-red" style="font-weight: bold;">
                             <tr >
                                 <th scope="row">Nama</th>
                                 <th scope="row">Email</th>
@@ -178,16 +178,4 @@
     </script>
     @endif
 </main>
-<style>
-    .table-terhapus {
-        --bs-table-bg: #541920;
-        --bs-table-color: #FFFFFF;
-        --bs-table-border-color: #6E242C;
-    }
-    .table-terhapus thead th{
-        --bs-table-bg: #380F14 !important;
-        --bs-table-color: white !important;
-    }
-    
-</style>
 @endsection

@@ -13,6 +13,7 @@
 @endsection
 
 @section('card-body')
+<div class="border rounded-0 overflow-auto">
     <table class="table table-bordered table-hover text-center align-middle mb-0">
         <thead class="table">
             <tr>
@@ -83,6 +84,7 @@
             @endforelse
         </tbody>
     </table>
+</div>
 
     {{-- Modal Untuk Tambah Jadwal Tetap --}}
     <div class="modal fade" id="modalTambahJadwal" tabindex="-1" aria-labelledby="modalTambahJadwalLabel" aria-hidden="true" data-bs-backdrop="static">

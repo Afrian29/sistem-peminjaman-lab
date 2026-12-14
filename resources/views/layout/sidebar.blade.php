@@ -21,7 +21,7 @@
         <li class="nav-item">
           <form action="{{ route('logout') }}" method="POST">
             @csrf
-            <button type="submit" class="nav-link w-100 text-start border-0" style="color: #D31F28 !important">
+            <button type="submit" class="nav-link w-100 text-start border-0 red-tx">
               <i class="nav-icon bi bi-box-arrow-right"></i>
               <p>Keluar</p>
             </button>
