@@ -20,6 +20,7 @@ class Peminjaman extends Model
         'tanggal_peminjaman',
         'jam_mulai',
         'jam_selesai',
+        'mata_kuliah',
         'keperluan',
         'status',
         'catatan_aslab',

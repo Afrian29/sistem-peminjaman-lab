@@ -106,7 +106,7 @@
                                     <div class="row flex-grow-1 me-3 g-3">
                                         <div class="col-md-6">
                                             <small class="text-secondary d-block">Mata kuliah</small>
-                                            <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->keperluan }}</h5>
+                                            <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->mata_kuliah ?? $peminjamanAktif->keperluan }}</h5>
                                         </div>
                                         <div class="col-md-6">
                                             <small class="text-secondary d-block">Tanggal</small>
@@ -297,7 +297,7 @@
                                     <h6 class="fw-bold mb-3">Ringkasan peminjaman</h6>
                                     <div class="row mb-2">
                                         <div class="col-4 text-secondary small">Mata kuliah</div>
-                                        <div class="col-8 fw-medium">{{ $peminjamanAktif->keperluan }}</div>
+                                        <div class="col-8 fw-medium">{{ $peminjamanAktif->mata_kuliah ?? $peminjamanAktif->keperluan }}</div>
                                     </div>
                                     <div class="row mb-2">
                                         <div class="col-4 text-secondary small">Lab</div>
