@@ -37,7 +37,11 @@
                     <td>{{ $lab->nama_lab }}</td>
                     <td>{{ $lab->lokasi }}</td>
                     <td>{{ $lab->kapasitas }}</td>
-                    <td>{{ $lab->fasilitas }}</td>
+                    <td>
+                        @foreach(explode(', ', $lab->fasilitas) as $item)
+                            <span>{{ $item }}@if(!$loop->last), @endif</span>
+                        @endforeach
+                    </td>
                     <td class="align-items-center">
                         <form action="{{ route('aslab.labs.toggle', $lab) }}" method="POST">
                             @csrf
@@ -103,7 +107,27 @@
                     </div>
                     <div class="mb-3">
                         <label for="fasilitas" class="form-label">Fasilitas</label>
-                        <input type="text" class="form-control" id="fasilitas" name="fasilitas" required>
+                        <!-- <input type="text" class="form-control" id="fasilitas" name="fasilitas" required> -->
+                        <div class="border border-1 mx-auto p-2">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="fasilitas[]" value="Komputer" id="fasilitas_komputer"> 
+                                <label class="form-check-label" for="fasilitas_komputer">
+                                    Komputer
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="fasilitas[]" value="Proyektor" id="fasilitas_proyektor">
+                                <label class="form-check-label" for="fasilitas_proyektor">
+                                    Proyektor
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="fasilitas[]" value="Papan Tulis" id="fasilitas_papan_tulis" >
+                                <label class="form-check-label" for="fasilitas_papan_tulis">
+                                    Papan Tulis
+                                </label>
+                            </div>
+                        </div>
                     </div>
             </div>
             <div class="modal-footer">
@@ -148,10 +172,28 @@
                         </div>
                         <div class="mb-3">
                             <label for="edit_fasilitas" class="form-label">Fasilitas</label>
-                            <input type="text" class="form-control" id="edit_fasilitas" name="fasilitas" required>
+                            <div class="border border-1 mx-auto p-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="fasilitas[]" value="Komputer" id="fasilitas_komputer" {{ Str::contains($lab->fasilitas, 'Komputer') ? 'checked' : '' }}> 
+                                    <label class="form-check-label" for="fasilitas_komputer">
+                                        Komputer
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="fasilitas[]" value="Proyektor" id="fasilitas_proyektor" {{ Str::contains($lab->fasilitas, 'Proyektor') ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="fasilitas_proyektor">
+                                        Proyektor
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="fasilitas[]" value="Papan Tulis" id="fasilitas_papan_tulis" {{ Str::contains($lab->fasilitas, 'Papan Tulis') ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="fasilitas_papan_tulis">
+                                        Papan Tulis
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-warning">Simpan</button>
