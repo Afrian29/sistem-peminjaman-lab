@@ -54,17 +54,25 @@
 
         .dropdown-item.active,
         .dropdown-item:active{
-          background-color: maroon  !important;
+          background-color: #D31F28  !important;
         }
 
         .dropdown-item:not(.active):hover{
           background-color: #FEF2F2 !important;
         }
-        .sidebar-brand{
+        .sidebar-brand {
             display: flex !important;
-            flex: 0 0 auto!important;
-            align-items: center!important;
-            justify-content: left!important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 12px 16px;
+        }
+
+        .sidebar-logo {
+            display: block;
+            width: 100%;
+            max-width: 220px;
+            height: auto;
+            object-fit: contain;
         }
         .brand-text{
           color: #D31F28 !important;
@@ -79,7 +87,7 @@
             grid; place-items: center; 
             font-weight: bold; }
     </style>
-  <title>Laboratiorium JTIF UNG</title>
+  <title>Laboratiorium</title>
 
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
