@@ -49,6 +49,7 @@
                     <th>No</th>
                     <th>Peminjam</th>
                     <th>Lab</th>
+                    <th>Mata Kuliah</th>
                     <th>Tanggal</th>
                     <th>Jam</th>
                     <th>Status</th>
@@ -64,6 +65,7 @@
                             <small class="text-muted">{{ $item->user->nim_nip ?? '' }}</small>
                         </td>
                         <td>{{ $item->lab->nama_lab ?? '-' }}</td>
+                        <td>{{ $item->mata_kuliah ?? '-' }}</td>
                         <td>{{ $item->tanggal_peminjaman->format('d M Y') }}</td>
                         <td>
                             {{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}
@@ -95,6 +97,7 @@
                                 data-tipe="{{ $item->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non Jadwal' }}"
                                 data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
                                 data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                                data-mata-kuliah="{{ $item->mata_kuliah ?? '-' }}"
                                 data-keperluan="{{ $item->keperluan }}"
                                 data-status="{{ ucfirst($item->status) }}"
                                 data-verifikator="{{ $item->verifikator->name ?? '-' }}"
@@ -118,7 +121,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
+                        <td colspan="8" class="text-center text-muted py-4">
                             <i class="bi bi-inbox fs-4 d-block mb-1"></i>
                             Belum ada riwayat peminjaman lab.
                         </td>
@@ -172,6 +175,11 @@
                                 <tr>
                                     <th>Tanggal & Jam</th>
                                     <td>: <span id="d_tanggal"></span> | <span id="d_jam"></span></td>
+                                </tr>
+
+                                <tr>
+                                    <th>Mata Kuliah</th>
+                                    <td>: <span id="d_mata_kuliah"></span></td>
                                 </tr>
 
                                 <tr>
@@ -286,6 +294,7 @@
             document.getElementById('d_tipe').textContent = btn.dataset.tipe;
             document.getElementById('d_tanggal').textContent = btn.dataset.tanggal;
             document.getElementById('d_jam').textContent = btn.dataset.jam;
+            document.getElementById('d_mata_kuliah').textContent = btn.dataset.mataKuliah;
             document.getElementById('d_keperluan').textContent = btn.dataset.keperluan;
             document.getElementById('d_status').textContent = btn.dataset.status;
             document.getElementById('d_verifikator').textContent = btn.dataset.verifikator;

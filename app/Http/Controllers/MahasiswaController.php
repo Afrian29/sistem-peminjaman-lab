@@ -268,27 +268,46 @@ class MahasiswaController extends Controller
                 'jam_selesai' => $jadwal->jam_selesai,
             ],
             [
-                'keperluan' => $jadwal->mata_kuliah,
-                'status' => $status,
+                'mata_kuliah' => $jadwal->mata_kuliah,
+                'keperluan'   => $jadwal->mata_kuliah,
+                'status'      => $status,
             ]
         );
     }
 
     // ==================== HALAMAN AJUKAN PEMINJAMAN (mahasiswa/ajukan) ====================
 
+    private function semesterMahasiswa($user): int
+    {
+        if (!$user->angkatan || !is_numeric($user->angkatan)) {
+            return 1;
+        }
+
+        $selisihTahun = now()->year - (int) $user->angkatan;
+        // Bulan Agustus-Desember = semester ganjil (1, 3, 5, 7); Jan-Jul = semester genap (2, 4, 6)
+        $semester = now()->month >= 8 ? ($selisihTahun * 2) + 1 : ($selisihTahun * 2);
+
+        return max(1, min(7, $semester));
+    }
+
     public function ajukan()
     {
         $labs = Lab::all();
-        return view('mahasiswa.ajukan', compact('labs'));
+        $semesterDefault = $this->semesterMahasiswa(auth()->user());
+        $mataKuliahPerSemester = config('akademik.mata_kuliah');
+
+        return view('mahasiswa.ajukan', compact('labs', 'semesterDefault', 'mataKuliahPerSemester'));
     }
 
     public function storeAjukan(Request $request)
     {
         $hariIni = now()->toDateString();
         $batasMaksimal = now()->addDays(7)->toDateString();
+        $semuaMataKuliah = array_merge(['Lainnya / Non-Mata Kuliah'], ...array_values(config('akademik.mata_kuliah')));
 
         $validated = $request->validate([
             'lab_id' => 'required|exists:labs,id',
+            'mata_kuliah' => ['required', Rule::in($semuaMataKuliah)],
             'tanggal_peminjaman' => [
                 'required',
                 'date',
@@ -378,6 +397,7 @@ class MahasiswaController extends Controller
             'tanggal_peminjaman' => $validated['tanggal_peminjaman'],
             'jam_mulai' => $validated['jam_mulai'],
             'jam_selesai' => $validated['jam_selesai'],
+            'mata_kuliah' => $validated['mata_kuliah'],
             'keperluan' => $validated['keperluan'],
         ]);
 

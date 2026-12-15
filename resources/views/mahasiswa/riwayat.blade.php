@@ -45,7 +45,7 @@
                             'tipe' => $item->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non Jadwal',
                             'tanggal' => $item->tanggal_peminjaman->locale('id')->translatedFormat('l, d M Y'),
                             'jam' => substr($item->jam_mulai, 0, 5) . ' - ' . substr($item->jam_selesai, 0, 5),
-                            'keperluan' => $item->keperluan,
+                            'keperluan' => $item->mata_kuliah ? ($item->mata_kuliah . ($item->keperluan !== $item->mata_kuliah ? ' — ' . $item->keperluan : '')) : $item->keperluan,
                             'status' => ucfirst($item->status),
                             'verifikator' => ($item->verifikator->name ?? '-') . ' (' . ($item->verified_at?->format('d M Y H:i') ?? '-') . ')',
                             'catatan' => $item->catatan_aslab ?? '-',
