@@ -42,6 +42,7 @@
 @endsection
 
 @section('card-body')
+    <div class="border rounded-0 overflow-auto">
         <table class="table table-bordered table-hover text-center align-middle mb-0">
             <thead class="table">
                 <tr>
@@ -128,6 +129,7 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
 
         <!-- Form detail data peminjaman -->
          <div class="modal fade" id="DetailModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">

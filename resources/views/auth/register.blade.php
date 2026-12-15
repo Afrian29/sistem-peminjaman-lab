@@ -105,13 +105,13 @@
                 </div>
             </div>
 
-            <button class="btn-primary" style="background-color:#D31F28 !important;" type="submit">Daftar Sekarang</button>
+            <button class="btn-primary red-bg" type="submit">Daftar Sekarang</button>
         </form>
     </div>
 
     <div class="register-row">
         <span>Sudah punya akun?</span>
-        <a class="link" style="color:#D31F28 !important;" href="{{ route('login') }}">Login di sini</a>
+        <a class="link red-tx" href="{{ route('login') }}">Login di sini</a>
     </div>
 @endsection
 

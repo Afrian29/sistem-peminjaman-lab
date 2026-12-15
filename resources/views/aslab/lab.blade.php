@@ -17,7 +17,7 @@
 @endsection
 
 @section('card-body')
-   
+<div class="border rounded-0 overflow-auto">
     <table class="table table-bordered text-center table-hover align-middle">
         <thead>
             <tr>
@@ -73,7 +73,7 @@
             @endforeach
         </tbody>
     </table>
-
+</div>
     <!-- Modal untuk tambah data lab -->
     <div class="modal fade" id="TambahModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog">

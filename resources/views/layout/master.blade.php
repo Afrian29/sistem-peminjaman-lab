@@ -8,15 +8,22 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.0/dist/css/adminlte.min.css" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+    <!-- style custom -->
     <style>
+      :root, [data-bs-theme=light]{
+        --bs-body-font-family: "Lato", sans-serif;
+        --bs-font-sans-serif: "Lato", sans-serif;
+      }
         body, html{
+            font-family: "Lato", sans-serif;
+            font-weight: 400;
+            font-style: normal;
             height: 100%;
             margin: 0;
             overflow-x: hidden;
-            font-family: "Lato", sans-serif;
         }
         .app-sidebar {
           --lte-sidebar-bg: #FFFFFF;
@@ -24,7 +31,19 @@
           --lte-sidebar-menu-active-bg: #D31F28;
           --lte-sidebar-menu-active-color: #FFFFFF;
         }
-        
+        .heading-table-red{
+          --bs-table-bg: black;
+          --bs-table-color: white;
+          background-color: black !important;
+          color: white;
+        }
+        .red-bg{
+          background-color: #D31F28 !important;
+          color: white !important;
+        }
+        .red-tx{
+          color: #D31F28 !important;
+        }
         .sidebar-menu .nav-link:not(.active):hover {
           background-color: #FEF2F2 !important;
           color: #D31F28 !important;

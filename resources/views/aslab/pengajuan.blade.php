@@ -14,6 +14,7 @@
 @endsection
 
 @section('card-body')
+<div class="border rounded-0 overflow-auto">
     <table class="table table-bordered table-hover text-center align-middle mb-0">
         <thead class="table">
             <tr>
@@ -91,7 +92,7 @@
             @endforelse
         </tbody>
     </table>
-                    
+</div>                
 
     {{-- Modal Konfirmasi Setujui --}}
     <div class="modal fade" id="SetujuiModal" tabindex="-1" data-bs-backdrop="static">

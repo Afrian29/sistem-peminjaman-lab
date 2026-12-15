@@ -120,13 +120,11 @@
                     </form>
                 </div>
             </div>
-
             <div class="alert alert-warning border border-warning d-flex align-items-center mb-4" role="alert" 
                  style="background-color: #fffbeb; color: #854d0e;">
                 <i class="bi bi-exclamation-triangle me-2 fs-5"></i>
                 <div>Kunci diambil sendiri di meja depan Ruang Server dengan menaruh KTM.</div>
             </div>
-
         </div>
     </div>
 </main>
