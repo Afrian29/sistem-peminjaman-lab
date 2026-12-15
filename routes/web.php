@@ -42,6 +42,8 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
     Route::get('/akun', [AslabController::class, 'akun'])->name('akun');
     Route::put('/akun/profil', [AslabController::class, 'updateProfil'])->name('akun.profil');
     Route::put('/akun/password', [AslabController::class, 'updatePassword'])->name('akun.password');
+
+    Route::post('/jadwal-tetap/import', [JadwalTetapController::class, 'import'])->name('jadwal-tetap.import');
 });
 
 
