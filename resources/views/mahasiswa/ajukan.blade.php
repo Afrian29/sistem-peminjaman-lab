@@ -107,12 +107,12 @@
 
                         <div class="row g-2">
                             <div class="col-md-6">
-                                <button type="submit" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;">
+                                <button type="submit" class="btn red-bg w-100 py-2 fw-medium">
                                     Kirim pengajuan
                                 </button>
                             </div>
                             <div class="col-md-6">
-                                <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-danger w-100 py-2 fw-medium">
+                                <a href="{{ route('mahasiswa.beranda') }}" class="btn red-outline w-100 py-2 fw-medium">
                                     Batal
                                 </a>
                             </div>

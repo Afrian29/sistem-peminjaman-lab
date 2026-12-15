@@ -44,6 +44,10 @@
         .red-tx{
           color: #D31F28 !important;
         }
+        .red-outline {
+        outline: 2px solid #D31F28 !important;
+        outline-offset: -2px; 
+        }
         .sidebar-menu .nav-link:not(.active):hover {
           background-color: #FEF2F2 !important;
           color: #D31F28 !important;
