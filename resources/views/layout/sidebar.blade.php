@@ -1,8 +1,6 @@
 <aside class="app-sidebar bg-body shadow">
   <div class="sidebar-brand">
-    <a href="#" class="brand-link">
-      <span class="brand-text">Peminjaman Lab</span>
-    </a>
+    <img src="{{ asset('img/jtifmerah.png')}}" alt="Laboratoritum" class="sidebar-logo">
   </div>
   <div class="sidebar-wrapper d-flex flex-column h-100">
     <nav class="mt-2">

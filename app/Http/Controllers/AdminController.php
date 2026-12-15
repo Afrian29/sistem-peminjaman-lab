@@ -37,8 +37,6 @@ class AdminController extends Controller
             'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
             'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
             'pending'   => Peminjaman::where('status', 'pending')->count(),
-
-
         ];
 
         // filter berdasarkan status

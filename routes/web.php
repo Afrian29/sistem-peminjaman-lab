@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\LabController;
+use App\Http\Controllers\PublicLabController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RoleSwitchController;
 use Illuminate\Support\Facades\Route;
@@ -69,6 +70,7 @@ Route::middleware(['auth', 'role:Mahasiswa'])->prefix("mahasiswa")->name('mahasi
     Route::post('/peminjaman/{peminjaman}/kembalikan-kunci', [MahasiswaController::class, 'kembalikanKunci'])->name('peminjaman.kembalikan-kunci');
 });
 // Global //
+Route::get('/laboratorium', [PublicLabController::class, 'homepage']);
 //AUTH
 // Register
 Route::get('/register', [RegisterController::class, 'form']);

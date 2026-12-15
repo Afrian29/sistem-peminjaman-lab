@@ -231,7 +231,7 @@
             <div class="card-body">
                 <div class="border rounded-3 overflow-auto">
                     @forelse ($riwayatPeminjaman as $peminjaman)
-                        <div class="alert alert-light border">
+                        <div class="alert alert-light border mb-1">
                             {{ optional($peminjaman->user)->name ?? 'Pengguna tidak tersedia'}}
                             mengajukan peminjaman lab
                             {{ optional($peminjaman->lab)->nama_lab ?? 'Lab tidak tersedia'}}, {{ $peminjaman->status }} oleh {{ optional($peminjaman->verifikator)->name ?? 'Belum diverifikasi' }} <br>
@@ -257,7 +257,7 @@
                         <div class="card-body">
                             <div class="border rounded-3 overflow-auto">
                                 @forelse ($penggunaBaru as $user)
-                                    <div class="alert alert-light border">
+                                    <div class="alert alert-light border mb-1">
                                         Pengguna baru bernama {{ $user->name }}.<br>
                                         <small>
                                             {{ $user->created_at->format('d-m-Y H:i') }}
