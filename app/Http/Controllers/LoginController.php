@@ -31,6 +31,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        //mengecek role pertama user
         $roleAwal = $request->user()->roles->first()?->nama_role;
 
         if (!$roleAwal) {
