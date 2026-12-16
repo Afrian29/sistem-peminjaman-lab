@@ -1,20 +1,22 @@
 @extends('layout.master')
 
-@section('header')
-    <h2>Status Lab</h2>
-@endsection
-
 @section('title')
 
+@section('header')
+      <h4 class="mb-0 fw-bold">Status Lab</h4>
+@endsection
+
+
+
 @section('card-header')
-    <h5>Status Ruangan</h5>
+     <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i>Status Ruangan</h5>
 @endsection
 
 @section('card-body')
 
     <div class="table-responsive">
         <table class="table table-bordered text-center align-middle">
-            <thead>
+            <thead class="heading-table-red">
                 <tr>
                     <th>Kode</th>
                     <th>Nama lab</th>

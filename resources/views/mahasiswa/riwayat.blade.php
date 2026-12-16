@@ -1,8 +1,8 @@
 @extends('layout.master')
-@section('title', 'Riwayat Peminjaman')
+@section('title')
 @section('header')
-<h4 class="mb-0 fw-bold">Riwayat Peminjaman</h4> @endsection
-
+ <h4 class="mb-0 fw-bold">Riwayat Peminjaman</h4>
+@endsection
 @php
     $tabs = ['' => 'Semua', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'];
     $badges = ['selesai' => 'success', 'ditolak' => 'danger', 'dibatalkan' => 'secondary'];
@@ -27,7 +27,7 @@
 @section('card-body')
     <div class="table-responsive">
         <table class="table table-bordered table-hover text-center align-middle mb-0">
-            <thead>
+            <thead class="heading-table-red">
                 <tr>
                     <th>No</th>
                     <th>Lab</th>

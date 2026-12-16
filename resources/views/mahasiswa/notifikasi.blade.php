@@ -1,5 +1,5 @@
 @extends('layout.master')
-@section('title', 'Notifikasi Pengguna')
+@section('title')
 @section('header')
     <h4 class="mb-0 fw-bold">Notifikasi</h4>
 @endsection
