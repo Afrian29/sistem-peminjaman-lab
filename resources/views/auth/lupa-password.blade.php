@@ -6,12 +6,14 @@
         <p class="card-sub">Masukkan Email Akun dan Buat Password Baru</p>
 
         <form method="POST" action="{{ url('/lupa-password') }}">
+
+            @csrf
             <div class="field">
                 <label for="email">Email</label>
                 <input class="input" type="email" id="email" name="email" value="{{ old('email') }}" autocomplete="username"
                     required autofocus>
                 @error('email')
-                    <p class="fiel-error" id="email-error"> {{ $message }} </p>
+                    <p class="field-error" id="email-error"> {{ $message }} </p>
                 @enderror
             </div>
 
