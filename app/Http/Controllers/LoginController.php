@@ -33,10 +33,7 @@ class LoginController extends Controller
         $roleAwal = $request->user()->roles->first()?->nama_role;
 
         if (!$roleAwal) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect('/login')->withErrors(['credential' => 'Anda Belum Punya Role!']);
+            return $this->logout($request)->withErrors(['credentials' => 'Anda Belum Punya Role']);
         }
         session(['active_role' => $roleAwal]);
         return redirect()->intended($this->homeFor($roleAwal));
