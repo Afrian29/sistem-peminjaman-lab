@@ -9,7 +9,11 @@ use Illuminate\Http\Request;
 class PublicLabController extends Controller
 {
     public function homepage(){
-        $lab = Lab::with('peminjamans.user')->orderBy('nama_lab')->get();
+        $lab = Lab::with([
+            'peminjamans'=> function ($query){
+                $query->whereDate('tanggal_peminjaman', today())->whereIn('status',['pending','disetujui'])->latest();
+            },'peminjamans.user',
+        ])->orderBy('nama_lab')->get();
         return view('welcome', compact('lab'));
     }
 }

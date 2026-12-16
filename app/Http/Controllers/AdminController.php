@@ -28,9 +28,9 @@ class AdminController extends Controller
             return redirect()->route('admin.akun')->with('success',"Akun {$dataUser->name} berhasil dihapus");
         }
     }
-    public function riwayat(Request $request, ){
-        $riwayatPeminjaman = Peminjaman::with(['user', 'lab'])->orderBy('created_at', 'desc')->get();
-        $penggunaBaru = User::orderBy('created_at','desc')->get();
+    public function riwayat(Request $request){
+        $riwayatPeminjaman = Peminjaman::with(['user', 'lab'])->where('created_at', '>=', today())->orderBy('created_at', 'desc')->limit(15)->get();
+        $penggunaBaru = User::where('created_at', '>=', today())->orderBy('created_at','desc')->get();
         // hitung jumlah per status
         $counts = [
             'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak', 'pending'])->count(),
