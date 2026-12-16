@@ -88,6 +88,7 @@
                                 @error('jam_mulai')
                                     <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
+                                <small id="jamMinimalHint" class="text-secondary d-block mt-1 d-none"></small>
                             </div>
                             <div class="col-md-6">
                                 <label for="jam_selesai" class="form-label fw-medium">Jam selesai</label>
@@ -176,5 +177,45 @@
     semesterSelect.addEventListener('change', function () {
         renderMataKuliah(this.value, null);
     });
+
+    // Cegah memilih jam mulai yang sudah lewat untuk tanggal hari ini
+    const hariIni = @json(now()->toDateString());
+    const jamSekarang = @json(now()->format('H:i'));
+    const tanggalInput = document.getElementById('tanggal_peminjaman');
+    const jamMulaiInput = document.getElementById('jam_mulai');
+    const jamHint = document.getElementById('jamMinimalHint');
+
+    function jamMinimalBerikutnya() {
+        const [jam, menit] = jamSekarang.split(':').map(Number);
+        // bulatkan ke kelipatan 5 menit berikutnya, +1 menit agar jam yang sedang berjalan tidak lolos
+        const total = Math.ceil((jam * 60 + menit + 1) / 5) * 5;
+        if (total >= 24 * 60) {
+            return null;
+        }
+        return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    }
+
+    const batasJamMulai = jamMinimalBerikutnya();
+
+    function perbaruiBatasJamMulai() {
+        if (tanggalInput.value !== hariIni) {
+            jamMulaiInput.removeAttribute('min');
+            jamHint.classList.add('d-none');
+            jamHint.textContent = '';
+            return;
+        }
+
+        if (batasJamMulai) {
+            jamMulaiInput.min = batasJamMulai;
+            jamHint.textContent = 'Untuk hari ini, pilih jam mulai setelah ' + batasJamMulai + '.';
+        } else {
+            jamMulaiInput.removeAttribute('min');
+            jamHint.textContent = 'Untuk hari ini sudah tidak ada jam yang bisa diajukan, silakan pilih tanggal lain.';
+        }
+        jamHint.classList.remove('d-none');
+    }
+
+    tanggalInput.addEventListener('change', perbaruiBatasJamMulai);
+    perbaruiBatasJamMulai();
 </script>
 @endsection

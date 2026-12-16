@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lab;
+use App\Enums\LabStatus;
+use App\Services\LabAvailabilityService;
 use Illuminate\Http\Request;
 
 class LabController extends Controller
@@ -13,10 +15,14 @@ class LabController extends Controller
     public function index()
     {
         $labs = Lab::all();
+        $availability = app(LabAvailabilityService::class);
+        $statusLab = $availability->ringkasan();
+        $jadwalTersisa = $availability->jadwalTersisa();
+
         if(session('active_role') === 'Admin'){
-            return view('admin.statuslab', compact('labs'));
+            return view('admin.statuslab', compact('labs', 'statusLab', 'jadwalTersisa'));
         } else if(session('active_role') === 'Asisten Lab'){
-            return view('aslab.lab', compact('labs'));
+            return view('aslab.lab', compact('labs', 'statusLab', 'jadwalTersisa'));
         }else{
             return back()->with('error', 'delete unsuccessfully');
         }
@@ -24,9 +30,28 @@ class LabController extends Controller
 
     public function toggle(Lab $lab)
     {
-        $lab->update(['status' => $lab->status->toggle()]);
+        if ($lab->status === LabStatus::Maintenance) {
+            $lab->update(['status' => LabStatus::Tersedia]);
 
-        return back()->with('success', 'Status lab diperbarui');
+            return back()->with('success', 'Status lab dikembalikan menjadi Tersedia.');
+        }
+
+        $availability = app(LabAvailabilityService::class);
+        $alasan = $availability->alasanTidakBisaMaintenance($lab);
+
+        if ($alasan !== null) {
+            return back()->with('error', $alasan);
+        }
+
+        $lab->update(['status' => LabStatus::Maintenance]);
+
+        $sisa = $availability->jadwalTersisa()[$lab->id] ?? null;
+        $pesan = 'Status lab diubah menjadi Maintenance.';
+        if ($sisa !== null) {
+            $pesan .= " {$sisa['jumlah']} jadwal hari ini ({$sisa['jam']}) tidak dapat dikonfirmasi sampai status lab dikembalikan menjadi Tersedia.";
+        }
+
+        return back()->with('success', $pesan);
     }
 
     /**
@@ -78,10 +103,14 @@ class LabController extends Controller
     {
         $lab = Lab::findOrFail($id);
         $labs = Lab::all();
+        $availability = app(LabAvailabilityService::class);
+        $statusLab = $availability->ringkasan();
+        $jadwalTersisa = $availability->jadwalTersisa();
+
         if(session('active_role') === 'Admin'){
-            return view('admin.statuslab', compact('labs', 'lab'));
+            return view('admin.statuslab', compact('labs', 'lab', 'statusLab', 'jadwalTersisa'));
         }else if(session('active_role') === 'Asisten Lab'){
-            return view('aslab.lab', compact('labs', 'lab'));
+            return view('aslab.lab', compact('labs', 'lab', 'statusLab', 'jadwalTersisa'));
         }else{
             return back()->with('error', 'delete unsuccessfully');
         }
