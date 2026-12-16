@@ -1,9 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <div>
-        <h4 class="mb-0 fw-bold">Edit Informasi Akun</h4>
-    </div>
+     <h4 class="mb-0 fw-bold">Akun</h4>
 @endsection
 
 @section('title', 'Edit Informasi Akun')
