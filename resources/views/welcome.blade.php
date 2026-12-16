@@ -113,7 +113,7 @@
   <!-- header Navbar -->
   <nav class="navbar navbar-expand-lg bg-white fixed-top shadow-sm py-3 px-2 px-lg-3" style="min-height:76px;">
     <div class="container-fluid">
-      <a class="navbar-brand" href="#beranda">
+      <a class="navbar-brand" href="#profil">
         <img src="{{asset('img/jtifmerah.png')}}" alt="Logo UNG" class="logo-lab">
       </a>
       <button class="navbar-toggler red-bg" style="border-color: white !important;" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -122,15 +122,15 @@
       <div class="collapse navbar-collapse" id="navbarNavDropdown">
         <ul class="navbar-nav ms-auto gap-lg-3 fw-semibold">
           <li class="nav-item">
-            <a class="nav-link pink-hover active" href="#lab" aria-current="page">Lab</a>
+            <a class="nav-link pink-hover" href="#lab" aria-current="page">Lab</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link pink-hover" href="#beranda" aria-current="page">Profil</a>
+            <a class="nav-link pink-hover" href="#alur" aria-current="page">Alur</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link pink-hover" href="#peminjaman" aria-current="page">Peminjaman</a>
+            <a class="nav-link pink-hover" href="#profil" aria-current="page">Profil</a>
           </li>
-          <li class="nav-item d-flex align-items-center active">
+          <li class="nav-item d-flex align-items-center">
             <a class="btn red-bg px-3 py-1" href="{{route('login')}}">Login</a>
           </li>
         </ul>
@@ -149,7 +149,7 @@
           </h1>
           <div class="d-flex flex-sm-row gap-2 py-4 justify-content-center">
             <a class="btn red-bg px-3 py-2 rounded-4" style="min-width: 200px;" href="{{route('login')}}">Ajukan Peminjaman</a>
-            <a class="btn red-border hoverbtn px-3 py-2 rounded-4" style="min-width: 200px;" href="#lab">Alur Peminjaman</a>
+            <a class="btn red-border hoverbtn px-3 py-2 rounded-4" style="min-width: 200px;" href="#alur">Alur Peminjaman</a>
           </div>
         </div>
       </div>
@@ -170,10 +170,10 @@
               <tbody>
                 @foreach ($lab as $i)
                 @php
-                  $peminjaman = $i->peminjamans->first();
+                  $peminjaman = $i->peminjamans->sortByDesc('created_at')->first();
                 @endphp
                 <tr>
-                  <td>{{$i->nama_lab}}</td>
+                  <td>{{$i?->nama_lab}}</td>
                   <td>
                     @if ($i->status->value === 'maintenance')
                     <div class="btn btn-warning">
@@ -193,10 +193,10 @@
                     </div>
                     @endif
                   </td>
-                  <td>{{$peminjaman?->user?->kelas_jurusan ?? '-'}}</td>
-                  <td>Matkul</td>
-                  <td>{{$peminjaman->jam_mulai}} - {{$peminjaman->jam_selesai}}</td>
-                  <td>{{$i->lokasi}}</td>
+                  <td>{{$peminjaman?->user?->kelas_jurusan}}</td>
+                  <td>{{$peminjaman?->keperluan}}</td>
+                  <td>{{$peminjaman?->jam_mulai}} - {{$peminjaman?->jam_selesai}}</td>
+                  <td>{{$i?->lokasi}}</td>
                 </tr>
                 @endforeach
               </tbody>
@@ -208,7 +208,102 @@
   </section>
 
   <!-- content 2 -->
-  <section id="beranda" class="pb-3 bg-body">
+  <section id="alur" class="py-5 bg-body">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h1 class="mb-2">Alur Peminjaman</h1>
+        <p class="text-secondary mb-0">Bingung dengan langkah-langkah peminjaman laboratorium komputer?</p>
+        <p class="text-secondary mb-0">ini dia 6 langkah peminjaman lab</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="row g-3">
+            <!-- Langkah 1 -->
+            <div class="col-md-6 col-lg-4">
+              <div class="border rounded-2 p-3 h-100 pink-hover">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="red-bg px-3 py-1 rounded-4">1</div>
+                  <b>Login ke Akunmu</b>
+                </div>
+                <p class="mb-0">
+                  Masuk menggunakan akun mahasiswa terdaftar untuk melihat ruang lab yang sedang tersedia.
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="col-md-6 col-lg-4">
+              <div class="border rounded-2 p-3 h-100 pink-hover">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="red-bg px-3 py-1 rounded-4">2</div>
+                  <b>Kirim Pengajuan</b>
+                </div>
+                <p class="mb-0">
+                  Klik <b>Ajukan Baru</b>, isi pilihan lab, mata kuliah, serta jam pemakaian, lalu kirim pengajuanmu.
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="col-md-6 col-lg-4">
+              <div class="border rounded-2 p-3 h-100 pink-hover">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="red-bg px-3 py-1 rounded-4">3</div>
+                  <b>Tunggu ACC Aslab</b>
+                </div>
+                <p class="mb-0">
+                  Tunggu sebentar sampai Asisten Lab memverifikasi dan menyetujui pengajuanmu.
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 4 -->
+            <div class="col-md-6 col-lg-4">
+              <div class="border rounded-2 p-3 h-100 pink-hover">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="red-bg px-3 py-1 rounded-4">4</div>
+                  <b>Ambil Kunci dan Upload Bukti</b>
+                </div>
+                <p class="mb-0">
+                  Taruh KTM fisik di meja depan <b>Ruang Server (Lantai 3)</b>, ambil kuncinya, lalu kirim foto bukti di sistem.
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 5 -->
+            <div class="col-md-6 col-lg-4">
+              <div class="border rounded-2 p-3 h-100 pink-hover">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="red-bg px-3 py-1 rounded-4">5</div>
+                  <b>Gunakan Ruang Lab</b>
+                </div>
+                <p class="mb-0">
+                  Gunakan lab hingga mata kuliah atau kegiatanmu selesai. Tetap jaga kebersihan dan kerapian perangkat ya!
+                </p>
+              </div>
+            </div>
+
+            <!-- Langkah 6 -->
+            <div class="col-md-6 col-lg-4">
+              <div class="border rounded-2 p-3 h-100 pink-hover">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <div class="btn btn-success px-3 py-1 rounded-4">6</div>
+                  <b>Kembalikan Kunci dan Selesai</b>
+                </div>
+                <p class="mb-0">
+                  Kembalikan kunci ke tempat semula, ambil KTM-mu, lalu kirim foto bukti pengembalian dan catatan kondisi lab. Beres!
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+   <!-- content 3 -->
+  <section id="profil" class="pb-3 bg-body">
     <div class="container">
       <div class="row g-0 align-items-center">
         <div class="col-lg-7">
@@ -224,6 +319,7 @@
       </div>
     </div>
   </section>
+  
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
