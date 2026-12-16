@@ -40,15 +40,7 @@
                         <td>{{ $lab->lokasi }}</td>
                         <td>{{ $lab->kapasitas }}</td>
                         <td>{{ $lab->fasilitas }}</td>
-                        <td class="align-item-center">                        
-                            <form action="{{ route('admin.labs.toggle', $lab) }}" method="POST">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="btn {{ $lab->status->color() }}" style="min-width: 120px;">
-                                    {{ $lab->status->label() }}
-                                </button>
-                            </form>
-                        </td>
+                        @include('partials.lab-status-cell', ['lab' => $lab, 'toggleRoute' => 'admin.labs.toggle'])
                         <td class="align-items-center">
                             <button type="button"
                                 class="btn btn-sm btn-outline-primary btn-edit"
@@ -189,6 +181,8 @@
         </div>
     </div>
     
+    @include('partials.lab-status-modal')
+
     <!-- Script untuk notif perubahan status -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @if (session('success'))

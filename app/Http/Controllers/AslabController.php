@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Peminjaman;
 use App\Models\User;
+use App\Enums\LabStatus;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
@@ -25,6 +26,11 @@ class AslabController extends Controller
         if ($peminjaman->status !== 'pending') {
             return back()->with('error', 'Pengajuan ini sudah pernah diproses.');
         }
+
+        if ($peminjaman->lab->status === LabStatus::Maintenance) {
+            return back()->with('error', 'Laboratorium sedang maintenance. Pengajuan tidak dapat disetujui sampai status lab kembali Tersedia.');
+        }
+
         $validated = $request->validate([
             'catatan_aslab' => 'nullable|string|max:500',
         ]);

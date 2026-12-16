@@ -8,6 +8,7 @@ use App\Models\Peminjaman;
 use App\Models\JadwalTetap;
 use App\Models\LogKunci;
 use App\Enums\LabStatus;
+use App\Services\LabAvailabilityService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
@@ -76,54 +77,10 @@ class MahasiswaController extends Controller
             $statusJadwalSaya[$jadwal->id] = $match?->status;
         }
 
-        $semuaJadwalHariIni = JadwalTetap::where('hari', $hariIni)->get();
         $jamSekarang = now()->format('H:i:s');
-        $labTerjadwal = [];
-        foreach ($semuaJadwalHariIni as $jadwal) {
-            $sedangBerlangsung = $jadwal->jam_mulai <= $jamSekarang && $jadwal->jam_selesai > $jamSekarang;
-            if (!$sedangBerlangsung) {
-                continue;
-            }
-
-            $dibatalkan = $peminjamanJadwalHariIni
-                ->where('lab_id', $jadwal->lab_id)
-                ->where('jam_mulai', $jadwal->jam_mulai)
-                ->where('jam_selesai', $jadwal->jam_selesai)
-                ->where('status', 'dibatalkan')
-                ->isNotEmpty();
-
-            if (!$dibatalkan) {
-                $kelas = trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? ''));
-                $labTerjadwal[$jadwal->lab_id] = [
-                    'kelas' => $kelas !== '' ? $kelas : '-',
-                    'jam' => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
-                ];
-            }
-        }
-
-        // Cek lab yang sedang dipakai pada jam sekarang atau kuncinya masih dipinjam (non-jadwal)
-        $peminjamanAktifSekarang = Peminjaman::with('user')
-            ->where('tipe_peminjaman', 'non_jadwal')
-            ->where('status', 'disetujui')
-            ->where(function ($query) use ($tanggalIni, $jamSekarang) {
-                $query->where(function ($q) use ($tanggalIni, $jamSekarang) {
-                    $q->whereDate('tanggal_peminjaman', $tanggalIni)
-                        ->where('jam_mulai', '<=', $jamSekarang)
-                        ->where('jam_selesai', '>', $jamSekarang);
-                })->orWhereHas('logKunci', function ($q) {
-                    $q->where('status_kunci', 'sedang_dipinjam');
-                });
-            })
-            ->get();
-
-        $labDipinjam = [];
-        foreach ($peminjamanAktifSekarang as $pinjam) {
-            $kelas = trim(($pinjam->user->kelas_jurusan ?? '') . ' ' . ($pinjam->user->angkatan ?? ''));
-            $labDipinjam[$pinjam->lab_id] = [
-                'kelas' => $kelas !== '' ? $kelas : ($pinjam->user->name ?? '-'),
-                'jam' => substr($pinjam->jam_mulai, 0, 5) . '-' . substr($pinjam->jam_selesai, 0, 5),
-            ];
-        }
+        $availability = app(LabAvailabilityService::class);
+        $labTerjadwal = $availability->terjadwal();
+        $labDipinjam = $availability->dipinjam();
 
         // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini dan jamnya belum lewat
         $jadwalHariIni = $jadwalHariIni->filter(
@@ -148,6 +105,10 @@ class MahasiswaController extends Controller
 
         if ($jadwal->lab->status === LabStatus::Maintenance) {
             return back()->with('error', 'Laboratorium sedang dalam masa maintenance dan tidak bisa dikonfirmasi.');
+        }
+
+        if (Carbon::parse($jadwal->jam_selesai)->lte(now())) {
+            return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
         }
 
         $this->simpanStatusJadwal($jadwal, 'disetujui');
@@ -186,8 +147,16 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Kunci hanya dapat diambil jika peminjaman sudah disetujui.');
         }
 
+        if ($peminjaman->lab->status === LabStatus::Maintenance) {
+            return back()->with('error', 'Laboratorium sedang dalam masa maintenance. Kunci tidak dapat diambil sampai status lab kembali Tersedia.');
+        }
+
         if (!$peminjaman->tanggal_peminjaman->isToday()) {
             return back()->with('error', 'Kunci hanya dapat diambil pada tanggal peminjaman.');
+        }
+
+        if (Carbon::parse($peminjaman->jam_selesai)->lte(now())) {
+            return back()->with('error', 'Waktu peminjaman sudah berakhir. Kunci tidak dapat diambil lagi.');
         }
 
         $request->validate([
@@ -322,12 +291,22 @@ class MahasiswaController extends Controller
             'tanggal_peminjaman.before_or_equal' => 'Tanggal peminjaman maksimal 7 hari ke depan.',
         ]);
 
+        $mulaiPeminjaman = Carbon::parse($validated['tanggal_peminjaman'])
+            ->setTimeFromTimeString($validated['jam_mulai']);
+
+        if ($mulaiPeminjaman->lte(now())) {
+            return back()->withErrors([
+                'jam_mulai' => 'Jam mulai sudah terlewat. Untuk hari ini, pilih jam mulai setelah '
+                    . now()->format('H:i') . '.',
+            ])->withInput();
+        }
+
         $jumlahPengajuan24Jam = Peminjaman::where('user_id', auth()->id())
             ->where('tipe_peminjaman', 'non_jadwal')
             ->where('created_at', '>=', now()->subHours(24))
             ->count();
 
-        if ($jumlahPengajuan24Jam >= 2) {
+        if ($jumlahPengajuan24Jam >= 5) {
             return back()->withErrors([
                 'lab_id' => 'Anda sudah mencapai batas maksimal 2 kali pengajuan dalam 24 jam terakhir.',
             ])->withInput();
@@ -436,44 +415,11 @@ class MahasiswaController extends Controller
     public function statusLab()
     {
         $labs = Lab::orderBy('kode_lab')->get();
+        $availability = app(LabAvailabilityService::class);
+        $labTerjadwal = $availability->terjadwal();
+        $labDipinjam = $availability->dipinjam();
 
-        $hariIni = $this->hariIni();
-        $tanggalIni = now()->toDateString();
-
-        $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
-            ->whereDate('tanggal_peminjaman', $tanggalIni)
-            ->get();
-
-        $semuaJadwalHariIni = JadwalTetap::where('hari', $hariIni)->get();
-        $jamSekarang = now()->format('H:i:s');
-        $labTerjadwal = [];
-
-        foreach ($semuaJadwalHariIni as $jadwal) {
-            $sedangBerlangsung =
-                $jadwal->jam_mulai <= $jamSekarang &&
-                $jadwal->jam_selesai > $jamSekarang;
-
-            if (!$sedangBerlangsung) {
-                continue;
-            }
-
-            $dibatalkan = $peminjamanJadwalHariIni
-                ->where('lab_id', $jadwal->lab_id)
-                ->where('jam_mulai', $jadwal->jam_mulai)
-                ->where('jam_selesai', $jadwal->jam_selesai)
-                ->where('status', 'dibatalkan')
-                ->isNotEmpty();
-
-            if (!$dibatalkan) {
-                $kelas = trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? ''));
-                $labTerjadwal[$jadwal->lab_id] = [
-                    'kelas' => $kelas !== '' ? $kelas : '-',
-                    'jam' => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
-                ];
-            }
-        }
-
-        return view('mahasiswa.status-lab', compact('labs', 'labTerjadwal'));
+        return view('mahasiswa.status-lab', compact('labs', 'labTerjadwal', 'labDipinjam'));
 
     }
 

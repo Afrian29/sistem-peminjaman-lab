@@ -34,6 +34,10 @@
                                 <span class="badge bg-warning text-dark px-3 py-2">
                                     {{ $lab->status->label() }}
                                 </span>
+                            @elseif (!empty($labDipinjam[$lab->id]))
+                                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
+                                    Dipinjam
+                                </span>
                             @elseif (!empty($labTerjadwal[$lab->id]))
                                 <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
                                     Terjadwal

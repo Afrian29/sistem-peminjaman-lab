@@ -146,7 +146,8 @@
                                                 Kembalikan Kunci
                                             </button>
                                         </div>
-                                    @elseif ($peminjamanAktif->tanggal_peminjaman->isToday())
+                                    @elseif ($peminjamanAktif->tanggal_peminjaman->isToday()
+                                        && \Carbon\Carbon::parse($peminjamanAktif->jam_selesai)->isFuture())
                                         <div class="row g-2">
                                             <div class="col-md-6">
                                                 <button type="button" class="btn red-bg w-100 py-2 fw-medium"
@@ -165,7 +166,13 @@
                                         </div>
                                     @else
                                         <div>
-                                            <small class="text-secondary d-block mb-2">Kunci baru dapat diambil pada tanggal peminjaman.</small>
+                                            <small class="text-secondary d-block mb-2">
+                                                @if ($peminjamanAktif->tanggal_peminjaman->isToday())
+                                                    Waktu peminjaman sudah berakhir, kunci tidak dapat diambil lagi.
+                                                @else
+                                                    Kunci baru dapat diambil pada tanggal peminjaman.
+                                                @endif
+                                            </small>
                                             <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="btn red-outline w-100 py-2 fw-medium">
@@ -205,6 +212,9 @@
                                     <small class="text-secondary">
                                         {{ $jadwal->lab->nama_lab }} &middot; {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }} &middot; {{ $jadwal->dosen_pengampu }}
                                     </small>
+                                    @if ($jadwal->lab->status === \App\Enums\LabStatus::Maintenance)
+                                        <small class="text-danger d-block">Lab sedang maintenance — jadwal tidak dapat dikonfirmasi.</small>
+                                    @endif
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                     <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
