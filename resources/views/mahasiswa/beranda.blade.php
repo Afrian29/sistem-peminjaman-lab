@@ -270,7 +270,9 @@
                                     </label>
                                     <input type="file" id="foto_ambil_{{$peminjamanAktif->id}}" name="foto_ambil" class="form-control preview-foto" accept="image/*" required>
                                     <small class="text-muted d-block">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
-                                    <img src="" alt="Preview Foto" class="img-thumbnail mt-2 d-none" style="max-height: 180px;">
+                                    <div class="text-center mt-2">
+                                        <img src="" alt="Preview Foto" class="img-thumbnail mt-2 d-none" style="max-height: 280px;">
+                                    </div>
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
@@ -344,7 +346,9 @@
                                     </label>
                                     <input type="file" id="foto_kembali_{{$peminjamanAktif->id}}" name="foto_kembali" class="form-control preview-foto" accept="image/*" required>
                                     <small class="text-muted d-block">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
-                                    <img src="" alt="Preview Foto" class="img-thumbnail mt-2 d-none" style="max-height: 180px;">
+                                    <div class="text-center mt-2">
+                                        <img src="" alt="Preview Foto" class="img-thumbnail mt-2 d-none" style="max-height: 280px;">
+                                    </div>
                                 </div>
 
                                 <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
@@ -368,14 +372,13 @@
             document.addEventListener('change', e => {
                 if (!e.target.matches('.preview-foto')) return;
 
-                const file = e.target.file[0];
+                const file = e.target.files[0];
                 const img = e.target.parentElement.querySelector('img');
 
                 if (file) {
                     img.src = URL.createObjectURL(file);
                     img.classList.remove('d-none');
-                }
-                else{
+                } else {
                     img.src = "";
                     img.classList.add('d-none');
                 }
