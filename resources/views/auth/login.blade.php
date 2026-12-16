@@ -5,11 +5,13 @@
     <div class="login-card">
             <h1>Masuk</h1>
             <p class="card-sub">Pakai email dan password akun Anda</p>
+            <!-- password anda berhasil diubah -->
             @if(session('success'))
                 <div class="alert alert-success" role="status">
                     <span>{{ session('success') }}</span>
                 </div>
             @endif
+            <!-- email atau pasword salah -->
             @if ($errors->has('credentials'))
                 <div class="alert alert-danger" role="alert">
                     <span>{{ $errors->first('credentials') }}</span>
