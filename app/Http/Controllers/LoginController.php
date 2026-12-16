@@ -13,6 +13,7 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
+    //fungsi login
     public function authenticate(Request $request)
     {
         $credentials = $request->validate([
