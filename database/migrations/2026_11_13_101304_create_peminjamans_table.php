@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('lab_alternatif_id')->nullable()->constrained('labs');
             $table->foreignId('verified_by')->nullable()->constrained('users');
             $table->enum('tipe_peminjaman', ['jadwal_tetap', 'non_jadwal']);
+            $table->string('peminjaman');
             $table->date('tanggal_peminjaman');
             $table->time('jam_mulai');
             $table->time('jam_selesai');

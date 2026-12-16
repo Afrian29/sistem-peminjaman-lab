@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\JadwalTetap;
 use App\Models\Lab;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\JadwalTetapImport;
 
 class JadwalTetapController extends Controller
 {
@@ -14,9 +16,27 @@ class JadwalTetapController extends Controller
      */
     public function index()
     {
+        $daftarMatkul = JadwalTetap::select('mata_kuliah')
+        ->whereNotNull('mata_kuliah')
+        ->distinct()
+        ->orderBy('mata_kuliah')
+        ->pluck('mata_kuliah');
+        
         $labs   = Lab::select('id', 'kode_lab', 'nama_lab')->get();
-        $jadwal = JadwalTetap::with('lab')->orderBy('hari')->orderBy('jam_mulai')->get();
-        return view('aslab.jadwal-tetap', compact('jadwal', 'labs'));
+        $jadwal = JadwalTetap::with('lab')
+            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')")
+            ->orderBy('jam_mulai')
+            ->get();
+        return view('aslab.jadwal-tetap', compact('jadwal', 'labs', 'daftarMatkul'));
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv|max:2048',
+        ]);
+        Excel::import(new JadwalTetapImport, $request->file('file'));
+        return redirect()->back()->with('success', 'Data jadwal tetap berhasil diimport!');
     }
 
     /**

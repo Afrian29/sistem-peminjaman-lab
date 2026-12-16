@@ -106,7 +106,7 @@
                                     <div class="row flex-grow-1 me-3 g-3">
                                         <div class="col-md-6">
                                             <small class="text-secondary d-block">Mata kuliah</small>
-                                            <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->keperluan }}</h5>
+                                            <h5 class="fw-bold mb-0 text-dark">{{ $peminjamanAktif->mata_kuliah ?? $peminjamanAktif->keperluan }}</h5>
                                         </div>
                                         <div class="col-md-6">
                                             <small class="text-secondary d-block">Tanggal</small>
@@ -141,7 +141,7 @@
                                 @if ($peminjamanAktif->status === 'disetujui')
                                     @if ($peminjamanAktif->logKunci?->status_kunci === 'sedang_dipinjam')
                                         <div>
-                                            <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
+                                            <button type="button" class="btn red-bg w-100 py-2 fw-medium"
                                                 data-bs-toggle="modal" data-bs-target="#kembalikanKunciModal-{{ $peminjamanAktif->id }}">
                                                 Kembalikan Kunci
                                             </button>
@@ -149,7 +149,7 @@
                                     @elseif ($peminjamanAktif->tanggal_peminjaman->isToday())
                                         <div class="row g-2">
                                             <div class="col-md-6">
-                                                <button type="button" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;"
+                                                <button type="button" class="btn red-bg w-100 py-2 fw-medium"
                                                     data-bs-toggle="modal" data-bs-target="#ambilKunciModal-{{ $peminjamanAktif->id }}">
                                                     Ambil Kunci
                                                 </button>
@@ -157,7 +157,7 @@
                                             <div class="col-md-6">
                                                 <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                                    <button type="submit" class="btn red-outline w-100 py-2 fw-medium">
                                                         Batalkan
                                                     </button>
                                                 </form>
@@ -168,7 +168,7 @@
                                             <small class="text-secondary d-block mb-2">Kunci baru dapat diambil pada tanggal peminjaman.</small>
                                             <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                                <button type="submit" class="btn red-outline w-100 py-2 fw-medium">
                                                     Batalkan
                                                 </button>
                                             </form>
@@ -178,7 +178,7 @@
                                     <div>
                                         <form action="{{ route('mahasiswa.peminjaman.batalkan', $peminjamanAktif) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="btn btn-danger w-100 py-2 fw-medium">
+                                            <button type="submit" class="btn red-outline w-100 py-2 fw-medium">
                                                 Batalkan
                                             </button>
                                         </form>
@@ -209,14 +209,14 @@
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                     <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm"
+                                        <button type="submit" class="btn red-bg btn-sm"
                                             {{ $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}>
                                             Konfirmasi Jadwal
                                         </button>
                                     </form>
                                     <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="btn btn-danger btn-sm">
+                                        <button type="submit" class="btn red-outline btn-sm">
                                             Batalkan
                                         </button>
                                     </form>
@@ -231,7 +231,7 @@
                             <p class="text-muted text-center my-3">Belum ada jadwal tetap untuk hari ini.</p>
                         @endforelse
 
-                        <a href="{{ route('mahasiswa.ajukan') }}" class="btn btn-success w-100 fw-medium">
+                        <a href="{{ route('mahasiswa.ajukan') }}" class="btn red-bg w-100 fw-medium">
                             Ajukan Baru
                         </a>
                     </div>
@@ -261,12 +261,12 @@
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
-                                        <button type="button" class="btn btn-outline-secondary w-100 py-2" data-bs-dismiss="modal">
+                                        <button type="button" class="btn red-outline w-100 py-2" data-bs-dismiss="modal">
                                             Batal
                                         </button>
                                     </div>
                                     <div class="col-6">
-                                            <button type="submit" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;">
+                                            <button type="submit" class="btn red-bg w-100 py-2 fw-medium">
                                                 Ya, Ambil Kunci
                                             </button>
                                     </div>
@@ -297,7 +297,7 @@
                                     <h6 class="fw-bold mb-3">Ringkasan peminjaman</h6>
                                     <div class="row mb-2">
                                         <div class="col-4 text-secondary small">Mata kuliah</div>
-                                        <div class="col-8 fw-medium">{{ $peminjamanAktif->keperluan }}</div>
+                                        <div class="col-8 fw-medium">{{ $peminjamanAktif->mata_kuliah ?? $peminjamanAktif->keperluan }}</div>
                                     </div>
                                     <div class="row mb-2">
                                         <div class="col-4 text-secondary small">Lab</div>
@@ -338,8 +338,8 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                <button type="submit" class="btn text-white fw-medium px-4" style="background-color: #001F3F;">
+                                <button type="button" class="btn red-outline" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn red-bg fw-medium px-4">
                                     Konfirmasi Pengembalian
                                 </button>
                             </div>

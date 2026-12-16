@@ -52,6 +52,25 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="mata_kuliah" class="form-label fw-medium">Mata kuliah</label>
+                            <div class="input-group">
+                                <select id="semester" class="form-select flex-grow-0 w-auto bg-light" aria-label="Filter semester">
+                                    @foreach (array_keys($mataKuliahPerSemester) as $sem)
+                                        <option value="{{ $sem }}" {{ (int) old('semester', $semesterDefault) === (int) $sem ? 'selected' : '' }}>
+                                            Semester {{ $sem }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <select name="mata_kuliah" id="mata_kuliah" class="form-select" required>
+                                    <option value="" disabled selected>Pilih Mata Kuliah</option>
+                                </select>
+                            </div>
+                            @error('mata_kuliah')
+                                <small class="text-danger d-block mt-1">{{ $message }}</small>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
                             <label for="tanggal_peminjaman" class="form-label fw-medium">Tanggal</label>
                             <input type="date" name="tanggal_peminjaman" id="tanggal_peminjaman" class="form-control"
                                 min="{{ now()->toDateString() }}" max="{{ now()->addDays(7)->toDateString() }}"
@@ -88,12 +107,12 @@
 
                         <div class="row g-2">
                             <div class="col-md-6">
-                                <button type="submit" class="btn w-100 py-2 text-white fw-medium" style="background-color: #001F3F;">
+                                <button type="submit" class="btn red-bg w-100 py-2 fw-medium">
                                     Kirim pengajuan
                                 </button>
                             </div>
                             <div class="col-md-6">
-                                <a href="{{ route('mahasiswa.beranda') }}" class="btn btn-danger w-100 py-2 fw-medium">
+                                <a href="{{ route('mahasiswa.beranda') }}" class="btn red-outline w-100 py-2 fw-medium">
                                     Batal
                                 </a>
                             </div>
@@ -109,4 +128,53 @@
         </div>
     </div>
 </main>
+
+<script>
+    const mataKuliahPerSemester = @json($mataKuliahPerSemester);
+    const oldMataKuliah = @json(old('mata_kuliah'));
+    const semesterSelect = document.getElementById('semester');
+    const mkSelect = document.getElementById('mata_kuliah');
+
+    function renderMataKuliah(selectedSemester, selectedMk = null) {
+        const daftar = mataKuliahPerSemester[selectedSemester] || [];
+        mkSelect.innerHTML = '<option value="" disabled>Pilih Mata Kuliah</option>';
+
+        daftar.forEach(function (mk) {
+            const opt = document.createElement('option');
+            opt.value = mk;
+            opt.textContent = mk;
+            if (selectedMk === mk) {
+                opt.selected = true;
+            }
+            mkSelect.appendChild(opt);
+        });
+
+        const lainnya = document.createElement('option');
+        lainnya.value = 'Lainnya / Non-Mata Kuliah';
+        lainnya.textContent = 'Lainnya / Non-Mata Kuliah';
+        if (selectedMk === lainnya.value) {
+            lainnya.selected = true;
+        }
+        mkSelect.appendChild(lainnya);
+
+        if (!selectedMk) {
+            mkSelect.selectedIndex = 0;
+        }
+    }
+
+    if (oldMataKuliah) {
+        for (const [sem, list] of Object.entries(mataKuliahPerSemester)) {
+            if (list.includes(oldMataKuliah)) {
+                semesterSelect.value = sem;
+                break;
+            }
+        }
+    }
+
+    renderMataKuliah(semesterSelect.value, oldMataKuliah);
+
+    semesterSelect.addEventListener('change', function () {
+        renderMataKuliah(this.value, null);
+    });
+</script>
 @endsection

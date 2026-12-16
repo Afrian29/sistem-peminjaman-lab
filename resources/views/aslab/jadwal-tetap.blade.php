@@ -5,12 +5,25 @@
         <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1 mb-0">
             <i class="bi bi-calendar-week me-2"></i>Jadwal Tetap Lab
         </h5>
+
+        <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#importModal">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Import Excel
+        </button>
+
         <div class="p-2">
-            <a href="" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalTambahJadwal">
+            <a href="" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahJadwal">
             <i class="bi bi-plus-circle"></i> Tambah</a>
         </div>
     </div>
 @endsection
+
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+@endpush
+
+@push('styles')
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+@endpush
 
 @section('card-body')
 <div class="border rounded-0 overflow-auto">
@@ -56,8 +69,8 @@
                         data-id="{{ $item->id }}"
                         data-lab="{{ $item->lab_id }}"
                         data-hari="{{ $item->hari }}"
-                        data-jam-mulai="{{ $item->jam_mulai }}"
-                        data-jam-selesai="{{ $item->jam_selesai }}"
+                        data-jam-mulai="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }}"
+                        data-jam-selesai="{{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
                         data-mata-kuliah="{{ $item->mata_kuliah }}"
                         data-dosen="{{ $item->dosen_pengampu }}"
                         data-kelas="{{ $item->kelas_prodi }}"
@@ -132,8 +145,13 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Mata Kuliah</label>
-                            <input type="text" name="mata_kuliah" class="form-control" placeholder="Nama mata kuliah" required>
+                            <label for="mata_kuliah" class="form-label">Mata Kuliah</label>
+                            <select id="mata_kuliah" name="mata_kuliah" class="form-select" required>
+                                <option value="">Ketik atau pilih mata kuliah...</option>
+                                @foreach($daftarMatkul as $matkul)
+                                    <option value="{{ $matkul }}">{{ $matkul }}</option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div class="mb-3">
@@ -291,6 +309,32 @@
     </div>
     {{-- Akhiran Modal untuk Hapus Jadwal Tetap --}}
 
+    {{-- Modal untuk import excel --}}
+    <div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form action="{{ route('aslab.jadwal-tetap.import') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title">Import Jadwal Tetap (Excel)</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="file" class="form-label">Pilih File Excel (.xlsx, .xls, .csv)</label>
+                            <input type="file" class="form-control" name="file" id="file" accept=".xlsx,.xls,.csv" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Import</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {{-- Akhiran Modal untuk import excel --}}
+
 
     @if (session('success'))
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -307,6 +351,13 @@
     @endif
 
     <script>
+
+        new TomSelect('#mata_kuliah', {
+            create: true,          // Tetap bisa mengetik mata kuliah baru
+            sortField: { field: 'text', direction: 'asc' },
+            placeholder: 'Ketik atau pilih mata kuliah...',
+        });
+        
         const modalEdit = document.getElementById('modalEditJadwal')
         modalEdit.addEventListener('show.bs.modal', function (event) {
             const btn = event.relatedTarget

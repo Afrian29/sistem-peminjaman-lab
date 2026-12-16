@@ -23,6 +23,7 @@
                 <th>Lab</th>
                 <th>Tanggal</th>
                 <th>Jam</th>
+                <th>Mata Kuliah</th>
                 <th>Keperluan</th>
                 <th>Aksi</th>
             </tr>
@@ -47,6 +48,7 @@
                         -
                         {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
                     </td>
+                    <td>{{ $item->mata_kuliah ?? '-' }}</td>
                     <td class="text-start">{{ $item->keperluan }}</td>
                     <td>
                         <div class="d-flex justify-content-center gap-1">
@@ -59,6 +61,7 @@
                                 data-lab="{{ $item->lab->nama_lab ?? '-' }}"
                                 data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
                                 data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                                data-mata-kuliah="{{ $item->mata_kuliah ?? '-' }}"
                                 data-keperluan="{{ $item->keperluan }}">
                                 <i class="bi bi-check-circle"></i> Setujui
                             </button>
@@ -72,6 +75,7 @@
                                 data-lab="{{ $item->lab->nama_lab ?? '-' }}"
                                 data-tanggal="{{ $item->tanggal_peminjaman->format('d M Y') }}"
                                 data-jam="{{ \Carbon\Carbon::parse($item->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}"
+                                data-mata-kuliah="{{ $item->mata_kuliah ?? '-' }}"
                                 data-keperluan="{{ $item->keperluan }}">
                                 <i class="bi bi-x-circle"></i> Tolak
                             </button>
@@ -80,7 +84,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center text-muted py-4">
+                    <td colspan="8" class="text-center text-muted py-4">
                         <i class="bi bi-inbox fs-4 d-block mb-1"></i>
                         Tidak ada pengajuan peminjaman yang menunggu verifikasi.
                     </td>
@@ -126,6 +130,11 @@
                                 <td class="text-muted fw-semibold">Jam</td>
                                 <td>:</td>
                                 <td id="setujuiJam"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Mata Kuliah</td>
+                                <td>:</td>
+                                <td id="setujuiMataKuliah"></td>
                             </tr>
                             <tr>
                                 <td class="text-muted fw-semibold">Keperluan</td>
@@ -186,6 +195,11 @@
                                 <td class="text-muted fw-semibold">Jam</td>
                                 <td>:</td>
                                 <td id="tolakJam"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold">Mata Kuliah</td>
+                                <td>:</td>
+                                <td id="tolakMataKuliah"></td>
                             </tr>
                             <tr>
                                 <td class="text-muted fw-semibold">Keperluan</td>
@@ -255,6 +269,7 @@
             document.getElementById(prefix + 'Lab').textContent = btn.dataset.lab;
             document.getElementById(prefix + 'Tanggal').textContent = btn.dataset.tanggal;
             document.getElementById(prefix + 'Jam').textContent = btn.dataset.jam;
+            document.getElementById(prefix + 'MataKuliah').textContent = btn.dataset.mataKuliah;
             document.getElementById(prefix + 'Keperluan').textContent = btn.dataset.keperluan;
         }
         document.getElementById('SetujuiModal').addEventListener('show.bs.modal', function (event) {

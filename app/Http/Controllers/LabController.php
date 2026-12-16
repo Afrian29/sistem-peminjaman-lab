@@ -47,10 +47,13 @@ class LabController extends Controller
             'nama_lab' => 'required|string|max:255',
             'kapasitas' => 'required|integer|min:1',
             'lokasi' => 'required|string|max:255',
-            'fasilitas' => 'required|string|max:255',
+            'fasilitas' => 'nullable|array',
         ]);
 
+        $validated['fasilitas'] = implode(', ', $request->fasilitas);
+
         Lab::create($validated);
+
         if(session('active_role') === 'Admin'){
             return redirect()->route('admin.lab.index')->with('success', 'Lab berhasil ditambahkan.');
         }else if(session('active_role') === 'Asisten Lab'){
@@ -94,8 +97,12 @@ class LabController extends Controller
             'nama_lab' => 'required|string|max:255',
             'kapasitas' => 'required|integer|min:1',
             'lokasi' => 'required|string|max:255',
-            'fasilitas' => 'required|string|max:255',
+            'fasilitas' => 'nullable|array',
         ]);
+
+        $validated['fasilitas'] = $request->has('fasilitas')
+        ? implode(', ', array_filter($request->fasilitas))
+        : '';
 
         $lab->update($validated);
 
