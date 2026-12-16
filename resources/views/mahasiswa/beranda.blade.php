@@ -262,12 +262,15 @@
                                 <p class="text-secondary mb-4">
                                     Taruh KTM fisik Anda di meja kunci depan Ruang Server. Waktu pengambilan dicatat otomatis oleh sistem.
                                 </p>
+
+                                <!-- bukti pengambilan -->
                                 <div class="mb-4">
                                     <label for="foto_ambil_{{$peminjamanAktif->id}}" class="form-label fw-semibold">
                                         Foto Bukti Pengambilan Kunci <span class="text-danger">*</span>
                                     </label>
-                                    <input type="file" id="foto_ambil_{{$peminjamanAktif->id}}" name="foto_ambil" class="form-control" accept="image/*" required>
-                                    <small class="text-muted">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
+                                    <input type="file" id="foto_ambil_{{$peminjamanAktif->id}}" name="foto_ambil" class="form-control preview-foto" accept="image/*" required>
+                                    <small class="text-muted d-block">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
+                                    <img src="" alt="Preview Foto" class="img-thumbnail mt-2 d-none" style="max-height: 180px;">
                                 </div>
                                 <div class="row g-2">
                                     <div class="col-6">
@@ -334,12 +337,14 @@
                                         placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci" required></textarea>
                                 </div>
 
+                                <!-- bukti pengembalian -->
                                 <div class="mb-3">
                                     <label for="foto_kembali_{{$peminjamanAktif->id}}" class="form-label fw-semibold">
                                         Foto Bukti Pengembalian Kunci <span class="text-danger">*</span>
                                     </label>
-                                    <input type="file" id="foto_kembali_{{$peminjamanAktif->id}}" name="foto_kembali" class="form-control" accept="image/*" required>
-                                    <small class="text-muted">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
+                                    <input type="file" id="foto_kembali_{{$peminjamanAktif->id}}" name="foto_kembali" class="form-control preview-foto" accept="image/*" required>
+                                    <small class="text-muted d-block">Format: JPG, PNG, WEBP. Maksimal 2 MB.</small>
+                                    <img src="" alt="Preview Foto" class="img-thumbnail mt-2 d-none" style="max-height: 180px;">
                                 </div>
 
                                 <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
@@ -358,5 +363,23 @@
                 </div>
             </div>
         @endforeach
+
+        <script>
+            document.addEventListener('change', e => {
+                if (!e.target.matches('.preview-foto')) return;
+
+                const file = e.target.file[0];
+                const img = e.target.parentElement.querySelector('img');
+
+                if (file) {
+                    img.src = URL.createObjectURL(file);
+                    img.classList.remove('d-none');
+                }
+                else{
+                    img.src = "";
+                    img.classList.add('d-none');
+                }
+            });
+        </script>
     </main>
 @endsection
