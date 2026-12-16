@@ -40,6 +40,7 @@ class LoginController extends Controller
         return redirect()->intended($this->homeFor($roleAwal));
     }
 
+    //logout
     public function logout(Request $request)
     {
         Auth::logout();
@@ -75,7 +76,7 @@ class LoginController extends Controller
 
         $user->update(['password' => $data['password']]);
 
-        return redirect('/login')->with('succes', 'Password anda berhasil diubah!');
+        return redirect('/login')->with('success', 'Password anda berhasil diubah!');
     }
 
     private function homeFor(?string $role): string
