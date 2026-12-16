@@ -47,7 +47,9 @@
                     <p class="field-error" id="password-error">{{ $message }}</p>
                 @enderror
             </div>
+
             <button class="btn-primary red-bg" type="submit" id="login-submit">Masuk</button>
+
         </form>
         <p class="forgot"><a class="link red-tx" href="{{ url('/lupa-password') }}">Lupa password?</a></p>
     </div>
