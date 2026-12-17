@@ -58,13 +58,19 @@
                                                 {{ $lab->status->label() }}
                                             </span>
                                         @elseif (!empty($labDipinjam[$lab->id]))
-                                            <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 flex-shrink-0">
-                                                Dipinjam
-                                            </span>
+                                            <div class="text-end flex-shrink-0">
+                                                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
+                                                    Dipinjam
+                                                </span>
+                                                <small class="d-block text-secondary mt-1">{{ $labDipinjam[$lab->id]['tipe'] ?? '' }}</small>
+                                            </div>
                                         @elseif (!empty($labTerjadwal[$lab->id]))
-                                            <span class="badge bg-info-subtle text-info-emphasis px-3 py-2 flex-shrink-0">
-                                                Terjadwal
-                                            </span>
+                                            <div class="text-end flex-shrink-0">
+                                                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
+                                                    Terjadwal
+                                                </span>
+                                                <small class="d-block text-secondary mt-1">{{ $labTerjadwal[$lab->id]['tipe'] ?? '' }}</small>
+                                            </div>
                                         @else
                                             <span class="badge bg-success px-3 py-2 flex-shrink-0">
                                                 {{ $lab->status->label() }}

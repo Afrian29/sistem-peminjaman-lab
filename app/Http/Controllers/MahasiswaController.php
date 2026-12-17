@@ -470,8 +470,11 @@ class MahasiswaController extends Controller
                 "after_or_equal:{$hariIni}",
                 "before_or_equal:{$batasMaksimal}",
             ],
-            'jam_mulai' => 'required|date_format:H:i|after_or_equal:06:00|before:18:00',
-            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
+            //untuk tes pengajuan peminjaman tanpa batas waktu
+            // 'jam_mulai' => 'required|date_format:H:i|after_or_equal:06:00|before:18:00',
+            // 'jam_selesai' => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
+            'jam_mulai' => 'required|date_format:H:i',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
             'keperluan' => 'required|string|max:200',
         ], [
             'tanggal_peminjaman.after_or_equal' => 'Tanggal peminjaman tidak boleh sebelum hari ini.',

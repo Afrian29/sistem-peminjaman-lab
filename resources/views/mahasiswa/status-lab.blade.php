@@ -40,10 +40,12 @@
                                 <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
                                     Dipinjam
                                 </span>
+                                <small class="d-block text-secondary mt-1">{{ $labDipinjam[$lab->id]['tipe'] ?? '' }}</small>
                             @elseif (!empty($labTerjadwal[$lab->id]))
                                 <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
                                     Terjadwal
                                 </span>
+                                <small class="d-block text-secondary mt-1">{{ $labTerjadwal[$lab->id]['tipe'] ?? '' }}</small>
                             @else
                                 <span class="badge bg-success px-3 py-2">
                                     {{ $lab->status->label() }}

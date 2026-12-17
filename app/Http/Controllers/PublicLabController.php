@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Lab;
 use App\Models\Peminjaman;
+use App\Services\LabAvailabilityService;
 use Illuminate\Http\Request;
 
 class PublicLabController extends Controller
@@ -14,6 +15,9 @@ class PublicLabController extends Controller
                 $query->whereDate('tanggal_peminjaman', today())->whereIn('status',['pending','disetujui'])->latest();
             },'peminjamans.user',
         ])->orderBy('nama_lab')->get();
-        return view('welcome', compact('lab'));
+        // Sumber status yang sama dengan beranda mahasiswa, agar homepage dan
+        // beranda tidak pernah berbeda pendapat soal status lab.
+        $statusLab = app(LabAvailabilityService::class)->ringkasan();
+        return view('welcome', compact('lab', 'statusLab'));
     }
 }
