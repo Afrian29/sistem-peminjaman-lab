@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\JadwalTetapController;
 
-Route::get('/', [LoginController::class, 'form'])->name('login');
 //ADMIN
 Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/akun', [AdminController::class, 'semuaAkun'])->name('akun');
@@ -70,7 +69,9 @@ Route::middleware(['auth', 'role:Mahasiswa'])->prefix("mahasiswa")->name('mahasi
     Route::post('/peminjaman/{peminjaman}/kembalikan-kunci', [MahasiswaController::class, 'kembalikanKunci'])->name('peminjaman.kembalikan-kunci');
 });
 // Global //
-Route::get('/laboratorium', [PublicLabController::class, 'homepage']);
+Route::get('/laboratorium', [PublicLabController::class, 'homepage'])->name('homepage');
+Route::get('/', [PublicLabController::class, 'homepage'])->name('homepage');
+
 //AUTH
 // Register
 Route::get('/register', [RegisterController::class, 'form']);

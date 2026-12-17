@@ -6,7 +6,7 @@
 
 @php
     $meta = [
-        'disetujui' => ['color' => 'succes', 'icon' => 'check-circle-fill', 'judul' => 'Pengajuan Disetujui'],
+        'disetujui' => ['color' => 'success', 'icon' => 'check-circle-fill', 'judul' => 'Pengajuan Disetujui'],
         'ditolak' => ['color' => 'danger', 'icon' => 'x-circle-fill', 'judul' => 'Pengajuan Ditolak'],
         'selesai' => ['color' => 'primary', 'icon' => 'key-fill', 'judul' => 'Peminjaman Selesai'],
     ];
