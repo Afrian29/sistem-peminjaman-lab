@@ -130,55 +130,31 @@ class AslabController extends Controller
         ]);
         return back()->with('success', 'Password berhasil diubah.');
     }
-    public function semuaAkun(){
-        $akun = User::select('*')->get();
-        $akundeleted =User::onlyTrashed()->get();
-        return view('aslab.semua-akun',compact('akun','akundeleted'));
-    }
 
-    public function edit($nim_nip){
-        $akun = User::get();
-        $akundeleted = User::onlyTrashed()->get();
-        $editUser = User::where('nim_nip', $nim_nip)->first();
-        $roles = Role::select('nama_role')->get();
-        return view('aslab.edit-akun', compact('akun', 'akundeleted', 'editUser','roles'));
+    public function edit($nim_nip)
+    {
+        $editUser = User::where('nim_nip', $nim_nip)
+            ->whereHas('roles', function ($query) {
+                $query->where('nama_role', 'Mahasiswa');
+            })
+            ->firstOrFail();
+
+        return view('aslab.edit-mahasiswa', compact('editUser'));
     }
-    public function update(Request $request, $nim_nip){
-        $user = User::where('nim_nip', $nim_nip)->first();
+    public function updatemahasiswa(Request $request, $nim_nip)
+    {
+        $user = User::where('nim_nip', $nim_nip)
+            ->whereHas('roles', function ($query) {
+                $query->where('nama_role', 'Mahasiswa');
+            })
+            ->firstOrFail();
+
         $data = $request->validate([
-            'nim_nip' =>
-            [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('users', 'nim_nip')->ignore($user->id),
-            ],
-            'name' => 'required|string|max:100',
-            'email'=>
-            [
-                'required',
-                'email',
-                'max:100',
-                Rule::unique('users', 'email',)->ignore($user->id),
-            ],
-            'no_wa'=> 'required|numeric|digits_between:10,15',
-            'kelas_jurusan' => ['required', Rule::in(config('akademik.kelas'))],
-            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
+            'keting' => 'required|boolean',
         ]);
-        $roleAslab = Role::where('nama_role', 'Asisten Lab')->first();
-        if($roleAslab !== null){
-            if($request->has('roles')){
-                $sudahPunyaRole = $user->roles()->where('roles.id', $roleAslab->id)->exists();
-                if(!$sudahPunyaRole){
-                    $user->roles()->attach($roleAslab->id);
-                }
-            }else{
-                $user->roles()->detach($roleAslab->id);
-            }
-        }
 
         $user->update($data);
-        
-        return redirect()->route('aslab.akun')->with('success',"Akun {$user->name} berhasil diperbarui");
+
+        return back()->with('success', "Status keting {$user->name} berhasil diperbarui.");
     }
 }
