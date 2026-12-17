@@ -27,27 +27,39 @@ class LabAvailabilityService
     }
 
     /**
-     * Lab yang pada jam sekarang sedang dipakai jadwal tetap yang belum dibatalkan.
+     * Lab yang slotnya sedang berjalan tetapi kuncinya belum diambil.
+     * Sumber slotnya bisa jadwal tetap yang belum dibatalkan, atau peminjaman
+     * non_jadwal yang sudah disetujui. Tipe peminjamannya ikut dikembalikan
+     * agar bisa ditampilkan sebagai teks keterangan di bawah badge status.
      *
-     * @return array<int, array{kelas: string, jam: string}>
+     * @return array<int, array{kelas: string, jam: string, tipe: string}>
      */
     public function terjadwal(): array
     {
         $jamSekarang = now()->format('H:i:s');
         $tanggalIni = now()->toDateString();
 
-        $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
+        // Lab yang kuncinya sedang di luar statusnya Dipinjam, bukan Terjadwal.
+        $labKunciKeluar = array_flip(
+            Peminjaman::whereHas('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+                ->pluck('lab_id')
+                ->all()
+        );
+
+        $peminjamanJadwalHariIni = Peminjaman::with('logKunci')
+            ->where('tipe_peminjaman', 'jadwal_tetap')
             ->whereDate('tanggal_peminjaman', $tanggalIni)
             ->get();
 
         $hasil = [];
         foreach (JadwalTetap::where('hari', $this->hariIni())->get() as $jadwal) {
             $sedangBerlangsung = $jadwal->jam_mulai <= $jamSekarang && $jadwal->jam_selesai > $jamSekarang;
-            if (!$sedangBerlangsung) {
+            if (!$sedangBerlangsung || isset($labKunciKeluar[$jadwal->lab_id])) {
                 continue;
             }
 
-            if ($this->slotJadwalDibatalkan($peminjamanJadwalHariIni, $jadwal)) {
+            if ($this->slotJadwalDibatalkan($peminjamanJadwalHariIni, $jadwal)
+                || $this->slotJadwalSelesai($peminjamanJadwalHariIni, $jadwal)) {
                 continue;
             }
 
@@ -55,6 +67,31 @@ class LabAvailabilityService
             $hasil[$jadwal->lab_id] = [
                 'kelas' => $kelas !== '' ? $kelas : '-',
                 'jam' => substr($jadwal->jam_mulai, 0, 5) . '-' . substr($jadwal->jam_selesai, 0, 5),
+                'tipe' => 'Jadwal Tetap',
+                'mata_kuliah' => $jadwal->mata_kuliah ?? '-',
+            ];
+        }
+
+        $nonJadwalBerlangsung = Peminjaman::with('user')
+            ->where('status', 'disetujui')
+            ->where('tipe_peminjaman', 'non_jadwal')
+            ->whereDate('tanggal_peminjaman', $tanggalIni)
+            ->where('jam_mulai', '<=', $jamSekarang)
+            ->where('jam_selesai', '>', $jamSekarang)
+            ->whereDoesntHave('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+            ->get();
+
+        foreach ($nonJadwalBerlangsung as $pinjam) {
+            if (isset($hasil[$pinjam->lab_id]) || isset($labKunciKeluar[$pinjam->lab_id])) {
+                continue;
+            }
+
+            $kelas = trim(($pinjam->user->kelas_jurusan ?? '') . ' ' . ($pinjam->user->angkatan ?? ''));
+            $hasil[$pinjam->lab_id] = [
+                'kelas' => $kelas !== '' ? $kelas : ($pinjam->user->name ?? '-'),
+                'jam' => substr($pinjam->jam_mulai, 0, 5) . '-' . substr($pinjam->jam_selesai, 0, 5),
+                'tipe' => 'Non-Jadwal',
+                'mata_kuliah' => $pinjam->mata_kuliah ?? '-',
             ];
         }
 
@@ -62,30 +99,19 @@ class LabAvailabilityService
     }
 
     /**
-     * Lab yang sedang dipinjam: peminjaman non_jadwal yang jamnya berjalan,
-     * atau kunci yang belum dikembalikan (tipe apa pun, termasuk yang jamnya sudah lewat).
+     * Lab yang kuncinya sudah diambil dan belum dikembalikan, tipe peminjaman
+     * apa pun (termasuk yang jamnya sudah lewat). Tipe peminjamannya ikut
+     * dikembalikan agar bisa ditampilkan sebagai teks keterangan.
      *
-     * @return array<int, array{kelas: string, jam: string}>
+     * @return array<int, array{kelas: string, jam: string, tipe: string}>
      */
     public function dipinjam(): array
     {
-        $jamSekarang = now()->format('H:i:s');
-        $tanggalIni = now()->toDateString();
-
+        // Kunci yang belum dikembalikan selalu berarti lab sedang dipakai, apa pun
+        // status peminjamannya. Ini juga menahan data lama yang terlanjur dibatalkan
+        // saat kunci masih di luar agar lab tidak tampil Tersedia.
         $peminjamanAktif = Peminjaman::with('user')
-            ->where(function ($query) use ($tanggalIni, $jamSekarang) {
-                // Kunci yang belum dikembalikan selalu berarti lab sedang dipakai, apa pun
-                // status peminjamannya. Ini juga menahan data lama yang terlanjur dibatalkan
-                // saat kunci masih di luar agar lab tidak tampil Tersedia.
-                $query->whereHas('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
-                    ->orWhere(function ($q) use ($tanggalIni, $jamSekarang) {
-                        $q->where('status', 'disetujui')
-                            ->where('tipe_peminjaman', 'non_jadwal')
-                            ->whereDate('tanggal_peminjaman', $tanggalIni)
-                            ->where('jam_mulai', '<=', $jamSekarang)
-                            ->where('jam_selesai', '>', $jamSekarang);
-                    });
-            })
+            ->whereHas('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
             ->get();
 
         $hasil = [];
@@ -94,6 +120,8 @@ class LabAvailabilityService
             $hasil[$pinjam->lab_id] = [
                 'kelas' => $kelas !== '' ? $kelas : ($pinjam->user->name ?? '-'),
                 'jam' => substr($pinjam->jam_mulai, 0, 5) . '-' . substr($pinjam->jam_selesai, 0, 5),
+                'tipe' => $pinjam->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non-Jadwal',
+                'mata_kuliah' => $pinjam->mata_kuliah ?? '-',
             ];
         }
 
@@ -104,7 +132,7 @@ class LabAvailabilityService
      * Status keterpakaiAN setiap lab saat ini (tanpa memperhatikan maintenance).
      * Prioritas: dipinjam > terjadwal.
      *
-     * @return array<int, array{status: string, label: string, kelas: string, jam: string}>
+     * @return array<int, array{status: string, label: string, kelas: string, jam: string, tipe: string}>
      */
     public function ringkasan(): array
     {
@@ -172,6 +200,28 @@ class LabAvailabilityService
             ->where('jam_selesai', $jadwal->jam_selesai);
 
         return $barisSlot->where('status', 'dibatalkan')->isNotEmpty()
+            && $barisSlot->whereIn('status', ['pending', 'disetujui'])->isEmpty();
+    }
+
+    /**
+     * Slot jadwal dianggap selesai bila konfirmasinya sudah selesai atau kuncinya
+     * sudah dikembalikan, dan tidak ada lagi konfirmasi aktif pada slot yang sama.
+     * Tanpa ini, lab yang kuncinya dikembalikan sebelum jam selesai akan tampil
+     * Terjadwal lagi padahal sudah kosong.
+     */
+    private function slotJadwalSelesai($barisJadwalHariIni, JadwalTetap $jadwal): bool
+    {
+        $barisSlot = $barisJadwalHariIni
+            ->where('lab_id', $jadwal->lab_id)
+            ->where('jam_mulai', $jadwal->jam_mulai)
+            ->where('jam_selesai', $jadwal->jam_selesai);
+
+        $sudahSelesai = $barisSlot->contains(
+            fn ($baris) => $baris->status === 'selesai'
+                || $baris->logKunci?->status_kunci === 'sudah_dikembalikan'
+        );
+
+        return $sudahSelesai
             && $barisSlot->whereIn('status', ['pending', 'disetujui'])->isEmpty();
     }
 

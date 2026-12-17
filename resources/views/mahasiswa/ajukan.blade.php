@@ -83,8 +83,11 @@
                         <div class="row mb-3">
                             <div class="col-md-6">
                                 <label for="jam_mulai" class="form-label fw-medium">Jam mulai</label>
+                                <!-- testing tanpa batas waktu -->
+                                <!-- <input type="time" name="jam_mulai" id="jam_mulai" class="form-control"
+                                    min="06:00" max="17:59" value="{{ old('jam_mulai') }}" required> -->
                                 <input type="time" name="jam_mulai" id="jam_mulai" class="form-control"
-                                    min="06:00" max="17:59" value="{{ old('jam_mulai') }}" required>
+                                    min="00:00" max="23:59" value="{{ old('jam_mulai') }}" required>
                                 @error('jam_mulai')
                                     <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
@@ -92,8 +95,11 @@
                             </div>
                             <div class="col-md-6">
                                 <label for="jam_selesai" class="form-label fw-medium">Jam selesai</label>
+                                <!-- testing tanpa batas waktu -->
+                                <!-- <input type="time" name="jam_selesai" id="jam_selesai" class="form-control"
+                                    min="06:00" max="18:00" value="{{ old('jam_selesai') }}" required> -->
                                 <input type="time" name="jam_selesai" id="jam_selesai" class="form-control"
-                                    min="06:00" max="18:00" value="{{ old('jam_selesai') }}" required>
+                                    min="00:00" max="23:59" value="{{ old('jam_selesai') }}" required>
                                 @error('jam_selesai')
                                     <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
