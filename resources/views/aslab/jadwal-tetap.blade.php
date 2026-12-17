@@ -27,7 +27,7 @@
 
 @section('card-body')
 <div class="border rounded-0 overflow-auto">
-    <table class="table table-bordered table-hover text-center align-middle mb-0">
+    <table class="table table-bordered table-hover text-center align-middle mb-0 table-sm">
         <thead class="table">
             <tr>
                 <th scope="col">No</th>
@@ -35,7 +35,7 @@
                 <th scope="col">Hari</th>
                 <th scope="col">Jam</th>
                 <th scope="col">Mata Kuliah</th>
-                <!-- <th scope="col">Dosen</th> -->
+                <th scope="col">Dosen</th>
                 <th scope="col">Kelas / Prodi</th>
                 <th scope="col">Angkatan</th>
                 <th scope="col">Aksi</th>
@@ -43,7 +43,7 @@
         </thead>
         <tbody>
             @forelse ($jadwal as $index => $item)
-            <tr style="cursor: pointer">
+            <tr>
                 <td>{{ $index + 1 }}</td>
                 <td>{{ $item->lab->nama_lab ?? '-' }}</td>
                 <td>
@@ -57,7 +57,7 @@
                 {{ \Carbon\Carbon::parse($item->jam_selesai)->format('H:i') }}
                 </td>
                 <td>{{ $item->mata_kuliah }}</td>
-                <!-- <td>{{ $item->dosen_pengampu }}</td> -->
+                <td>{{ $item->dosen_pengampu }}</td>
                 <td>{{ $item->kelas_prodi }}</td>
                 <td>{{ $item->angkatan }}</td>
                 <td>
@@ -244,12 +244,22 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Mata Kuliah</label>
-                        <input type="text" name="mata_kuliah" id="edit_mata_kuliah" class="form-control" required>
+                        <select id="edit_mata_kuliah" name="mata_kuliah" class="form-select" autocomplete="off" required>
+                            <option value="">Ketik atau pilih mata kuliah...</option>
+                            @foreach($daftarMatkul as $matkul)
+                                <option value="{{ $matkul }}">{{ $matkul }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Dosen Pengampu</label>
-                        <input type="text" name="dosen_pengampu" id="edit_dosen_pengampu" class="form-control" required>
+                        <select id="edit_dosen_pengampu" name="dosen_pengampu" class="form-select" autocomplete="off" required>
+                            <option value="">Ketik atau pilih dosen pengampu...</option>
+                            @foreach($daftarDosen as $dosen)
+                                <option value="{{ $dosen }}">{{ $dosen }}</option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="row">
@@ -351,34 +361,6 @@
 </div>
 {{-- Akhiran Modal untuk import excel --}}
 
-{{-- Modal untuk melihat detail jadwal tetap --}}
-<div class="modal fade" id="modalDetailJadwal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Detail Jadwal Tetap</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <table class="table table-borderless table-sm mb-0">
-                    <tr><th width="35%">Mata Kuliah</th><td id="detail_matkul">-</td></tr>
-                    <tr><th>Dosen</th><td id="detail_dosen">-</td></tr>
-                    <tr><th>Hari</th><td id="detail_hari">-</td></tr>
-                    <tr><th>Jam</th><td id="detail_jam">-</td></tr>
-                    <tr><th>Lab</th><td id="detail_lab">-</td></tr>
-                    <tr><th>Kelas / Prodi</th><td id="detail_kelas">-</td></tr>
-                    <tr><th>Angkatan</th><td id="detail_angkatan">-</td></tr>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-            </div>
-        </div>
-    </div>
-</div>
-{{-- Akhiran Modal untuk melihat detail jadwal tetap --}}
-
-
     @if (session('success'))
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
@@ -446,6 +428,18 @@
             });
         });
         
+        const editMatkulSelect = new TomSelect('#edit_mata_kuliah', {
+            create: true,
+            sortField: { field: 'text', direction: 'asc' },
+            placeholder: 'Ketik atau pilih mata kuliah...',
+        });
+
+        const editDosenSelect = new TomSelect('#edit_dosen_pengampu', {
+            create: true,
+            sortField: { field: 'text', direction: 'asc' },
+            placeholder: 'Ketik atau pilih dosen pengampu...',
+        });
+
         const modalEdit = document.getElementById('modalEditJadwal')
         modalEdit.addEventListener('show.bs.modal', function (event) {
             const btn = event.relatedTarget
@@ -466,32 +460,13 @@
             document.getElementById('edit_hari').value        = hari
             document.getElementById('edit_jam_mulai').value   = jamMulai
             document.getElementById('edit_jam_selesai').value = jamSelesai
-            document.getElementById('edit_mata_kuliah').value = mataKuliah
-            document.getElementById('edit_dosen_pengampu').value = dosen
+            editMatkulSelect.addOption({ value: mataKuliah, text: mataKuliah });
+            editMatkulSelect.setValue(mataKuliah);
+            editDosenSelect.addOption({ value: dosen, text: dosen });
+            editDosenSelect.setValue(dosen);
             document.getElementById('edit_kelas_prodi').value = kelas
             document.getElementById('edit_angkatan').value    = angkatan
         })
-
-        // script untuk melihat detail jadwal
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('tbody tr').forEach(row => {
-                row.addEventListener('click', (e) => {
-                    if (e.target.closest('button, a, input')) return;
-                    const cells = row.querySelectorAll('td');
-                    if (cells.length < 8) return;
-                    document.getElementById('detail_lab').textContent      = cells[1].textContent.trim();
-                    document.getElementById('detail_hari').textContent     = cells[2].textContent.trim();
-                    document.getElementById('detail_jam').textContent      = cells[3].textContent.trim();
-                    document.getElementById('detail_matkul').textContent   = cells[4].textContent.trim();
-                    document.getElementById('detail_dosen').textContent    = cells[5].textContent.trim();
-                    document.getElementById('detail_kelas').textContent    = cells[6].textContent.trim();
-                    document.getElementById('detail_angkatan').textContent = cells[7].textContent.trim();
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetailJadwal')).show();
-                });
-            });
-        });
-        
-
 
     // Script untuk delete Jadwal tetap
     document.getElementById('DeleteModal').addEventListener('show.bs.modal', function (event) {
