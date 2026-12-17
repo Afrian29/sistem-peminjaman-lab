@@ -251,11 +251,11 @@
                         </div>
                       @elseif ($peminjaman?->status === 'disetujui')
                         <div class="btn btn-primary">
-                          Sedang Digunakan
+                          Terjadwal
                         </div>
                       @elseif($peminjaman?->status === 'pending')
                         <div class="btn btn-primary">
-                          Sedang Digunakan
+                          Terjadwal
                         </div>
                       @else
                         <div class="btn btn-success">
