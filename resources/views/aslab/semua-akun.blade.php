@@ -26,7 +26,7 @@
                         <div class="border rounded-2 overflow-auto">
                             <!-- tabel edit -->
                             @if (isset($editUser))
-                                @include('admin.edit-akun')
+                                @include('aslab.edit-akun')
                             @endif
                             <!-- ================= -->
                             <table border="0" class="table table-bordered text-center align-middle mb-0">

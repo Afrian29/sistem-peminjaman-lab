@@ -139,9 +139,9 @@ class AslabController extends Controller
             })
             ->firstOrFail();
 
-        return view('aslab.edit-mahasiswa', compact('editUser'));
+        return view('aslab.edit-akun', compact('editUser'));
     }
-    public function updatemahasiswa(Request $request, $nim_nip)
+    public function update(Request $request, $nim_nip)
     {
         $user = User::where('nim_nip', $nim_nip)
             ->whereHas('roles', function ($query) {
@@ -155,6 +155,10 @@ class AslabController extends Controller
 
         $user->update($data);
 
-        return back()->with('success', "Status keting {$user->name} berhasil diperbarui.");
+        return redirect()->route('aslab.akun')->with('success', "Status keting {$user->name} berhasil diperbarui.");
+    }
+        public function semuaAkun(){
+        $akun = User::select('*')->get();
+        return view('aslab.akun',compact('akun'));
     }
 }

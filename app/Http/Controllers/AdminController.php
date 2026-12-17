@@ -16,7 +16,7 @@ class AdminController extends Controller
     // } 
     public function semuaAkun(){
         $akun = User::select('*')->get();
-        $akundeleted =User::onlyTrashed()->get();
+        $akundeleted = User::onlyTrashed()->get();
         return view('admin.akun',compact('akun','akundeleted'));
     }
     public function delete($nim_nip){
