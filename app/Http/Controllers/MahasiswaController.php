@@ -40,6 +40,15 @@ class MahasiswaController extends Controller
         return $this->hariDariTanggal(now());
     }
 
+    
+    private function batasJamMulai(): ?string
+{
+    $batas = now()->addMinute();
+
+   
+    return $batas->isToday() ? $batas->format('H:i') : null;
+}
+
     // ==================== HALAMAN BERANDA (mahasiswa/beranda) ====================
 
     public function beranda()
@@ -473,10 +482,14 @@ class MahasiswaController extends Controller
         $mulaiPeminjaman = Carbon::parse($validated['tanggal_peminjaman'])
             ->setTimeFromTimeString($validated['jam_mulai']);
 
-        if ($mulaiPeminjaman->lte(now())) {
+        $batasStr = $this->batasJamMulai();
+        if (Carbon::parse($validated['tanggal_peminjaman'])->isToday()
+            && ($batasStr === null || $mulaiPeminjaman->lt(Carbon::parse($batasStr)))) {
+            $pesan = $batasStr
+                ? 'Jam mulai sudah terlewat. Untuk hari ini, pilih jam mulai setelah ' . $batasStr . '.'
+                : 'Untuk hari ini sudah tidak ada jam yang bisa diajukan, silakan pilih tanggal lain.';
             return back()->withErrors([
-                'jam_mulai' => 'Jam mulai sudah terlewat. Untuk hari ini, pilih jam mulai setelah '
-                    . now()->format('H:i') . '.',
+                'jam_mulai' => $pesan,
             ])->withInput();
         }
 
