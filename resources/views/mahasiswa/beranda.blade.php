@@ -339,7 +339,7 @@
 
                                 <div class="mb-3">
                                     <label for="catatan_kondisi_{{ $peminjamanAktif->id }}" class="form-label fw-semibold">
-                                        Catatan kondisi lab <span class="text-danger">*</span>
+                                        Catatan kondisi lab
                                     </label>
                                     <textarea id="catatan_kondisi_{{ $peminjamanAktif->id }}" name="catatan_kondisi" rows="3" class="form-control"
                                         placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci"></textarea>
