@@ -176,7 +176,15 @@
             <a class="nav-link pink-hover" href="#profil" aria-current="page">Profil</a>
           </li>
           <li class="nav-item d-flex align-items-center">
-            <a class="btn red-bg px-3 py-1" href="{{route('login')}}">Login</a>
+            @if (!session('active_role'))
+              <a class="btn red-bg px-3 py-1" href="{{route('login')}}">Login</a>
+            @elseif (session('active_role') === 'Mahasiswa')
+              <a class="btn red-bg px-3 py-1" href="{{route('mahasiswa.beranda')}}">Masuk</a>
+            @elseif (session('active_role') === 'Asisten Lab')
+              <a class="btn red-bg px-3 py-1" href="{{route('aslab.pengajuan')}}">Masuk</a>
+            @elseif (session('active_role') === 'Admin')
+              <a class="btn red-bg px-3 py-1" href="{{route('admin.akun')}}">Masuk</a>
+            @endif
           </li>
         </ul>
       </div>

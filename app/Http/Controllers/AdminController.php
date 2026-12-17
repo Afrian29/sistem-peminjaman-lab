@@ -50,7 +50,7 @@ class AdminController extends Controller
             $query->where('status', 'disetujui');
         } elseif ($status === 'ditolak') {
             $query->where('status', 'ditolak');
-        }elseif($status === 'pending') {
+        }   elseif($status === 'pending') {
             $query->where('status', 'pending');
         }
         $riwayats = $query->get();
@@ -61,7 +61,7 @@ class AdminController extends Controller
         $user = User::onlyTrashed()->where('nim_nip', $nim_nip)->first();
         if(!$user){
             return redirect()->route('admin.akun')->with('error',"Gagal Melakukan Pemulihan Akun {$user->name}");
-        }
+        }   
         $user->restore();
         return redirect()->route('admin.akun')->with('success',"Berhasil Memulihkan akun {$user->name}");
     }

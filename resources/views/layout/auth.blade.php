@@ -11,12 +11,13 @@
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <style>
-        .red-bg{
-          background-color: #D31F28 !important;
-          color: white !important;
+        .red-bg {
+            background-color: #D31F28 !important;
+            color: white !important;
         }
-        .red-tx{
-          color: #D31F28 !important;
+
+        .red-tx {
+            color: #D31F28 !important;
         }
     </style>
 </head>
