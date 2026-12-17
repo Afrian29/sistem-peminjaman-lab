@@ -54,7 +54,14 @@ class MahasiswaController extends Controller
     public function beranda()
     {
         $mahasiswa = auth()->user();
-        $labs = Lab::all();
+        $labs = Lab::with([
+            'peminjamans' => function ($query) {
+                $query->whereDate('tanggal_peminjaman', today())
+                    ->whereIn('status', ['pending', 'disetujui'])
+                    ->orderBy('jam_mulai');
+            },
+            'peminjamans.user',
+        ])->get();
         $peminjamanAktifs = Peminjaman::with(['lab', 'logKunci'])
             ->where('user_id', auth()->id())
             ->whereIn('status', ['pending', 'disetujui'])
