@@ -12,7 +12,8 @@ use App\Models\Role;
 
 class AslabController extends Controller
 {
-    public function pengajuan(){
+    public function pengajuan()
+    {
         $pengajuans = Peminjaman::with(['user', 'lab'])
             ->where('status', 'pending')
             ->orderBy('tanggal_peminjaman', 'asc')
@@ -36,9 +37,9 @@ class AslabController extends Controller
             'catatan_aslab' => 'nullable|string|max:500',
         ]);
         $peminjaman->update([
-            'status'        => 'disetujui',
-            'verified_by'   => auth()->id(),
-            'verified_at'   => now(),
+            'status' => 'disetujui',
+            'verified_by' => auth()->id(),
+            'verified_at' => now(),
             'catatan_aslab' => $validated['catatan_aslab'] ?? null,
         ]);
         return back()->with('success', 'Pengajuan peminjaman berhasil disetujui.');
@@ -54,25 +55,27 @@ class AslabController extends Controller
             'catatan_aslab.required' => 'Alasan penolakan wajib diisi.',
         ]);
         $peminjaman->update([
-            'status'        => 'ditolak',
-            'verified_by'   => auth()->id(),
-            'verified_at'   => now(),
+            'status' => 'ditolak',
+            'verified_by' => auth()->id(),
+            'verified_at' => now(),
             'catatan_aslab' => $validated['catatan_aslab'],
         ]);
         return back()->with('success', 'Pengajuan peminjaman telah ditolak.');
     }
 
-    public function statuslab(){
+    public function statuslab()
+    {
         return view('aslab.status-lab');
     }
 
-    public function jadwaltetap(){
+    public function jadwaltetap()
+    {
         return view('aslab.jadwal-tetap');
     }
 
     public function riwayatPeminjaman(Request $request)
     {
-        $status     = $request->query('status');
+        $status = $request->query('status');
         $statusList = ['disetujui', 'ditolak', 'selesai', 'dibatalkan'];
         $all = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator', 'logKunci'])
             ->whereIn('status', $statusList)
@@ -80,10 +83,10 @@ class AslabController extends Controller
             ->orderByDesc('jam_mulai')
             ->get();
         $counts = [
-            'semua'      => $all->count(),
-            'disetujui'  => $all->where('status', 'disetujui')->count(),
-            'ditolak'    => $all->where('status', 'ditolak')->count(),
-            'selesai'    => $all->where('status', 'selesai')->count(),
+            'semua' => $all->count(),
+            'disetujui' => $all->where('status', 'disetujui')->count(),
+            'ditolak' => $all->where('status', 'ditolak')->count(),
+            'selesai' => $all->where('status', 'selesai')->count(),
             'dibatalkan' => $all->where('status', 'dibatalkan')->count(),
         ];
         $riwayats = in_array($status, $statusList)
@@ -92,7 +95,8 @@ class AslabController extends Controller
         return view('aslab.rekap-peminjaman', compact('riwayats', 'status', 'counts'));
     }
 
-    public function lab(){
+    public function lab()
+    {
         return view('aslab.lab');
     }
     public function akun()
@@ -104,9 +108,9 @@ class AslabController extends Controller
     {
         $user = auth()->user();
         $validated = $request->validate([
-            'name'          => 'required|string|max:255',
-            'email'         => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
-            'no_wa'         => 'nullable|string|max:20',
+            'name' => 'required|string|max:255',
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
+            'no_wa' => 'nullable|string|max:20',
             'kelas_jurusan' => 'nullable|string|max:100',
         ]);
         $user->update($validated);
@@ -116,7 +120,7 @@ class AslabController extends Controller
     {
         $request->validate([
             'current_password' => 'required',
-            'password'         => 'required|min:8|confirmed',
+            'password' => 'required|min:8|confirmed',
         ], [
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
@@ -149,16 +153,15 @@ class AslabController extends Controller
             })
             ->firstOrFail();
 
-        $data = $request->validate([
-            'keting' => 'required|boolean',
-        ]);
+        $data = ['keting' => $request->boolean('keting')];
 
         $user->update($data);
 
-        return redirect()->route('aslab.akun')->with('success', "Status keting {$user->name} berhasil diperbarui.");
+        return redirect()->route('aslab.daftar-akun')->with('success', "Status keting {$user->name} berhasil diperbarui.");
     }
-        public function semuaAkun(){
-        $akun = User::select('*')->get();
-        return view('aslab.akun',compact('akun'));
+    public function semuaAkun()
+    {
+        $akun = User::whereHas('roles', fn($q) => $q->where('nama_role', 'Mahasiswa'))->get();
+        return view('aslab.semua-akun', compact('akun'));
     }
 }

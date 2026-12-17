@@ -17,9 +17,9 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/akun', [AdminController::class, 'semuaAkun'])->name('akun');
     Route::post('/delete/{nim_nip}', [AdminController::class, 'delete'])->name('delete');
     Route::get('/riwayat', [AdminController::class, 'riwayat'])->name('riwayat');
-    Route::post('/restore/{nim_nip}',[AdminController::class, 'restore'])->name('restore');
-    Route::get('/akun/edit/{nim_nip}',[AdminController::class, 'edit'])->name('akun.edit');
-    Route::put('/akun/{nim_nip}',[AdminController::class, 'update'])->name('akun.update');
+    Route::post('/restore/{nim_nip}', [AdminController::class, 'restore'])->name('restore');
+    Route::get('/akun/edit/{nim_nip}', [AdminController::class, 'edit'])->name('akun.edit');
+    Route::put('/akun/{nim_nip}', [AdminController::class, 'update'])->name('akun.update');
     route::resource('lab', LabController::class);
     Route::patch('/labs/{lab}/toggle', [LabController::class, 'toggle'])->name('labs.toggle');
 });
@@ -38,19 +38,19 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
 
     Route::patch('/pengajuan/{peminjaman}/setujui', [AslabController::class, 'setujui'])->name('pengajuan.setujui');
     Route::patch('/pengajuan/{peminjaman}/tolak', [AslabController::class, 'tolak'])->name('pengajuan.tolak');
-    
+
     Route::get('/akun', [AslabController::class, 'akun'])->name('akun');
 
-    
+
 
     Route::put('/akun/profil', [AslabController::class, 'updateProfil'])->name('akun.profil');
     Route::put('/akun/password', [AslabController::class, 'updatePassword'])->name('akun.password');
 
     Route::post('/jadwal-tetap/import', [JadwalTetapController::class, 'import'])->name('jadwal-tetap.import');
 
-    Route::get('/akun', [AslabController::class, 'semuaAkun'])->name('akun');
-    Route::get('/akun/edit/{nim_nip}',[AslabController::class, 'edit'])->name('akun.edit');
-    Route::put('/akun/{nim_nip}',[AslabController::class, 'update'])->name('akun.update');
+    Route::get('/daftar-akun', [AslabController::class, 'semuaAkun'])->name('daftar-akun');
+    Route::get('/daftar-akun/edit/{nim_nip}', [AslabController::class, 'edit'])->name('daftar-akun.edit');
+    Route::put('/daftar-akun/{nim_nip}', [AslabController::class, 'update'])->name('daftar-akun.update');
 });
 
 
