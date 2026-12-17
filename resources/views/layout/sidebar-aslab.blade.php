@@ -4,6 +4,13 @@
         <p>Status Lab</p>
     </a>
 </li> --}}
+
+<li class="nav-item">
+    <a href="{{ route('aslab.akun') }}" class="nav-link {{ request()->routeIs('aslabs.akun') ? 'active' : '' }}">
+        <i class="nav-icon bi bi-person"></i>
+        <p>Akun</p>
+    </a>
+</li>
 <li class="nav-item">
     <a href="{{ route('aslab.jadwal-tetap.index') }}" class="nav-link {{ request()->routeIs('aslab.jadwal-tetap.index') ? 'active' : '' }}">
         <i class="nav-icon bi bi-calendar-check-fill"></i>

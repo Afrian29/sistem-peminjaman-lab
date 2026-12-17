@@ -8,6 +8,7 @@ use App\Enums\LabStatus;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Role;
 
 class AslabController extends Controller
 {
@@ -128,5 +129,56 @@ class AslabController extends Controller
             'password' => $request->password,
         ]);
         return back()->with('success', 'Password berhasil diubah.');
+    }
+    public function semuaAkun(){
+        $akun = User::select('*')->get();
+        $akundeleted =User::onlyTrashed()->get();
+        return view('aslab.semua-akun',compact('akun','akundeleted'));
+    }
+
+    public function edit($nim_nip){
+        $akun = User::get();
+        $akundeleted = User::onlyTrashed()->get();
+        $editUser = User::where('nim_nip', $nim_nip)->first();
+        $roles = Role::select('nama_role')->get();
+        return view('aslab.edit-akun', compact('akun', 'akundeleted', 'editUser','roles'));
+    }
+    public function update(Request $request, $nim_nip){
+        $user = User::where('nim_nip', $nim_nip)->first();
+        $data = $request->validate([
+            'nim_nip' =>
+            [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('users', 'nim_nip')->ignore($user->id),
+            ],
+            'name' => 'required|string|max:100',
+            'email'=>
+            [
+                'required',
+                'email',
+                'max:100',
+                Rule::unique('users', 'email',)->ignore($user->id),
+            ],
+            'no_wa'=> 'required|numeric|digits_between:10,15',
+            'kelas_jurusan' => ['required', Rule::in(config('akademik.kelas'))],
+            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
+        ]);
+        $roleAslab = Role::where('nama_role', 'Asisten Lab')->first();
+        if($roleAslab !== null){
+            if($request->has('roles')){
+                $sudahPunyaRole = $user->roles()->where('roles.id', $roleAslab->id)->exists();
+                if(!$sudahPunyaRole){
+                    $user->roles()->attach($roleAslab->id);
+                }
+            }else{
+                $user->roles()->detach($roleAslab->id);
+            }
+        }
+
+        $user->update($data);
+        
+        return redirect()->route('aslab.akun')->with('success',"Akun {$user->name} berhasil diperbarui");
     }
 }
