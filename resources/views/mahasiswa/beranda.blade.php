@@ -229,19 +229,27 @@
                                     @endif
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                    <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn red-bg btn-sm"
-                                            {{ $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}>
-                                            Konfirmasi Jadwal
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn red-outline btn-sm">
-                                            Batalkan
-                                        </button>
-                                    </form>
+                                    @if ($mahasiswa->keting)
+                                        <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn red-bg btn-sm"
+                                                {{ $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}>
+                                                Konfirmasi Jadwal
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn red-outline btn-sm">
+                                                Batalkan
+                                            </button>
+                                        </form>
+                                    @elseif (($statusSlotJadwal[$jadwal->id] ?? null) === 'disetujui')
+                                        <span class="badge bg-success">Sudah dikonfirmasi ketua tingkat</span>
+                                    @elseif (($statusSlotJadwal[$jadwal->id] ?? null) === 'selesai')
+                                        <span class="badge bg-secondary">Jadwal sudah selesai</span>
+                                    @else
+                                        <small class="text-secondary">Menunggu konfirmasi ketua tingkat.</small>
+                                    @endif
                                 </div>
                             </div>
                             @if (!$loop->last)

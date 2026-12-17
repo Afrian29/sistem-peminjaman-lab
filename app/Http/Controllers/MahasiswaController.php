@@ -82,6 +82,7 @@ class MahasiswaController extends Controller
             ->get();
 
         $statusJadwalSaya = [];
+        $statusSlotJadwal = [];
         foreach ($jadwalHariIni as $jadwal) {
             $match = $peminjamanJadwalHariIni
                 ->where('user_id', $mahasiswa->id)
@@ -90,6 +91,15 @@ class MahasiswaController extends Controller
                 ->where('jam_selesai', $jadwal->jam_selesai)
                 ->first();
             $statusJadwalSaya[$jadwal->id] = $match?->status;
+
+            // Status slot untuk seluruh kelas, agar mahasiswa bukan keting
+            // tahu jadwalnya sudah dikonfirmasi keting atau belum.
+            $slotMatches = $peminjamanJadwalHariIni
+                ->where('lab_id', $jadwal->lab_id)
+                ->where('jam_mulai', $jadwal->jam_mulai)
+                ->where('jam_selesai', $jadwal->jam_selesai);
+            $statusSlotJadwal[$jadwal->id] = $slotMatches->firstWhere('status', 'disetujui')?->status
+                ?? $slotMatches->first()?->status;
         }
 
         $jamSekarang = now()->format('H:i:s');
@@ -120,6 +130,7 @@ class MahasiswaController extends Controller
             'peminjamanAktifs',
             'jadwalHariIni',
             'statusJadwalSaya',
+            'statusSlotJadwal',
             'labTerjadwal',
             'labDipinjam'
         ));
@@ -212,6 +223,11 @@ class MahasiswaController extends Controller
     {
         if ($peminjaman->user_id !== auth()->id()) {
             abort(403);
+        }
+
+        // Pembatalan jadwal tetap hanya wewenang ketua tingkat.
+        if ($peminjaman->tipe_peminjaman === 'jadwal_tetap' && !auth()->user()->keting) {
+            abort(403, 'Hanya ketua tingkat yang dapat membatalkan jadwal tetap.');
         }
 
         // Cek kunci & ubah status dalam transaksi dengan row lock
@@ -401,6 +417,11 @@ class MahasiswaController extends Controller
             $jadwal->hari !== $this->hariIni()
         ) {
             abort(403, 'Jadwal tetap ini bukan milik kelas Anda hari ini.');
+        }
+
+        // Konfirmasi dan pembatalan jadwal tetap hanya wewenang ketua tingkat.
+        if (!$mahasiswa->keting) {
+            abort(403, 'Hanya ketua tingkat yang dapat mengonfirmasi atau membatalkan jadwal tetap.');
         }
     }
 
