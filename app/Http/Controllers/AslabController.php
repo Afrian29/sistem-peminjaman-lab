@@ -71,31 +71,23 @@ class AslabController extends Controller
 
     public function riwayatPeminjaman(Request $request)
     {
-        // hitung jumlah per status
+        $status     = $request->query('status');
+        $statusList = ['disetujui', 'ditolak', 'selesai', 'dibatalkan'];
+        $all = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator', 'logKunci'])
+            ->whereIn('status', $statusList)
+            ->orderByDesc('tanggal_peminjaman')
+            ->orderByDesc('jam_mulai')
+            ->get();
         $counts = [
-            'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak'])->count(),
-            'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
-            'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
-            'selesai'   => Peminjaman::where('status', 'selesai')->count(),
+            'semua'      => $all->count(),
+            'disetujui'  => $all->where('status', 'disetujui')->count(),
+            'ditolak'    => $all->where('status', 'ditolak')->count(),
+            'selesai'    => $all->where('status', 'selesai')->count(),
+            'dibatalkan' => $all->where('status', 'dibatalkan')->count(),
         ];
-
-        // filter berdasarkan status
-        $status = $request->status;
-        $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator','logKunci'])
-            ->whereIn('status', ['disetujui', 'ditolak', 'selesai'])
-            ->orderBy('tanggal_peminjaman', 'desc')
-            ->orderBy('jam_mulai', 'desc');
-
-        if ($status === 'disetujui') {
-            $query->where('status', 'disetujui');
-        } elseif ($status === 'ditolak') {
-            $query->where('status', 'ditolak');
-        } elseif ($status === 'selesai') {
-            $query->where('status', 'selesai');
-        }
-
-        $riwayats = $query->get();
-
+        $riwayats = in_array($status, $statusList)
+            ? $all->where('status', $status)
+            : $all;
         return view('aslab.rekap-peminjaman', compact('riwayats', 'status', 'counts'));
     }
 
