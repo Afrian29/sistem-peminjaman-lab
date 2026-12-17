@@ -79,8 +79,6 @@ class MahasiswaController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
-        // Satu slot jadwal tetap hanya dimiliki satu kelas, jadi seluruh baris pada slot ini
-        // milik kelas mahasiswa tersebut.
         $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
             ->whereDate('tanggal_peminjaman', $tanggalIni)
             ->get();
@@ -141,7 +139,7 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
         }
 
-        // Pembatalan berlaku untuk seluruh slot, jadi konfirmasi lewat tab lama pun ditolak.
+        // Tolak konfirmasi jika slot jadwal sudah dibatalkan
         $sudahDibatalkan = Peminjaman::where('lab_id', $jadwal->lab_id)
             ->where('tipe_peminjaman', 'jadwal_tetap')
             ->whereDate('tanggal_peminjaman', now()->toDateString())
@@ -163,7 +161,7 @@ class MahasiswaController extends Controller
     {
         $this->pastikanJadwalMilikMahasiswa($jadwal);
 
-        // Baris milik mahasiswa yang menekan tombol, kalau ada.
+        // Cek baris milik mahasiswa yang menekan tombol
         $barisSaya = Peminjaman::with('logKunci')
             ->where('user_id', auth()->id())
             ->where('lab_id', $jadwal->lab_id)
@@ -173,8 +171,7 @@ class MahasiswaController extends Controller
             ->where('jam_selesai', $jadwal->jam_selesai)
             ->first();
 
-        // Kunci yang sedang dipegang mahasiswa ini harus dikembalikan dulu; kalau tidak,
-        // baris peminjamannya akan hilang dari daftar aktif padahal kuncinya masih di luar.
+        // Wajib kembalikan kunci dulu jika masih dipegang mahasiswa ini
         if ($barisSaya?->logKunci?->status_kunci === 'sedang_dipinjam') {
             return back()->with('error', 'Kunci sedang Anda bawa. Kembalikan kunci terlebih dahulu sebelum membatalkan jadwal.');
         }
@@ -184,9 +181,7 @@ class MahasiswaController extends Controller
         }
 
         DB::transaction(function () use ($jadwal) {
-            // Pembatalan berarti mata kuliahnya tidak jadi, jadi berlaku untuk seluruh slot:
-            // semua konfirmasi pada slot yang sama ikut dibatalkan agar slot benar-benar terbuka.
-            // Baris yang kuncinya sudah diambil tidak diubah supaya pengembalian kuncinya tetap sah.
+            // Batalkan seluruh konfirmasi pada slot ini kecuali yang kuncinya masih dipinjam
             Peminjaman::where('lab_id', $jadwal->lab_id)
                 ->where('tipe_peminjaman', 'jadwal_tetap')
                 ->whereDate('tanggal_peminjaman', now()->toDateString())
@@ -196,8 +191,7 @@ class MahasiswaController extends Controller
                 ->whereDoesntHave('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
                 ->update(['status' => 'dibatalkan']);
 
-            // Penanda batal untuk mahasiswa yang menekan tombol, termasuk bila belum ada
-            // satu pun yang mengonfirmasi slot ini.
+            // Catat penanda batal untuk mahasiswa yang menekan tombol
             $this->simpanStatusJadwal($jadwal, 'dibatalkan');
         });
 
@@ -222,9 +216,7 @@ class MahasiswaController extends Controller
             abort(403);
         }
 
-        // Kunci yang sudah diambil adalah bukti fisik lab sedang dipakai, jadi pembatalan
-        // tidak boleh menghapus jejaknya. Cek dilakukan di dalam transaksi dengan row lock
-        // supaya request dari tab lama tidak bisa menyalip proses ambil kunci.
+        // Cek kunci & ubah status dalam transaksi dengan row lock
         $hasil = DB::transaction(function () use ($peminjaman) {
             $peminjaman = Peminjaman::whereKey($peminjaman->id)->lockForUpdate()->firstOrFail();
 
@@ -236,10 +228,7 @@ class MahasiswaController extends Controller
                 return 'status';
             }
 
-            // Untuk jadwal tetap, pembatalan berarti mata kuliahnya tidak jadi. Jadi seluruh
-            // konfirmasi pada slot yang sama ikut dibatalkan agar slot benar-benar terbuka
-            // (kalau tidak, baris `disetujui` mahasiswa lain akan menahan pengajuan baru).
-            // Baris yang kuncinya sudah diambil dibiarkan supaya pengembalian kuncinya tetap sah.
+            // Untuk jadwal tetap, batalkan seluruh slot kecuali yang kuncinya masih dipinjam
             if ($peminjaman->tipe_peminjaman === 'jadwal_tetap') {
                 Peminjaman::where('lab_id', $peminjaman->lab_id)
                     ->where('tipe_peminjaman', 'jadwal_tetap')
@@ -310,8 +299,7 @@ class MahasiswaController extends Controller
             'foto_ambil' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        // Cek ulang di dalam transaksi + row lock: kalau pembatalan berjalan bersamaan,
-        // salah satu request harus menunggu dan melihat status terbaru.
+        // Cek ulang status & catat ambil kunci dalam transaksi
         $hasil = DB::transaction(function () use ($request, $peminjaman) {
             $peminjaman = Peminjaman::whereKey($peminjaman->id)->lockForUpdate()->firstOrFail();
 
@@ -366,9 +354,7 @@ class MahasiswaController extends Controller
 
             $kunciDiLuar = $peminjaman->logKunci()->where('status_kunci', 'sedang_dipinjam')->exists();
 
-            // Normalnya hanya peminjaman disetujui yang bisa ditutup. Pengecualian: kunci
-            // yang tercatat masih di luar tetap harus bisa dikembalikan, supaya data lama
-            // yang statusnya sudah tidak valid tidak membuat kunci "hilang" dari sistem.
+            // Kunci yang masih tercatat di luar tetap harus bisa dikembalikan
             if ($peminjaman->status !== 'disetujui' && !$kunciDiLuar) {
                 return 'status';
             }
