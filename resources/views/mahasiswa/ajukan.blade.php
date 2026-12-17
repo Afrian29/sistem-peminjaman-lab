@@ -7,6 +7,7 @@
 @endsection
 
 @section('custom-content')
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
 <main class="app-main">
     <div class="app-content-header">
         <div class="container-fluid">
@@ -53,18 +54,17 @@
 
                         <div class="mb-3">
                             <label for="mata_kuliah" class="form-label fw-medium">Mata kuliah</label>
-                            <div class="input-group">
-                                <select id="semester" class="form-select flex-grow-0 w-auto bg-light" aria-label="Filter semester">
-                                    @foreach (array_keys($mataKuliahPerSemester) as $sem)
-                                        <option value="{{ $sem }}" {{ (int) old('semester', $semesterDefault) === (int) $sem ? 'selected' : '' }}>
-                                            Semester {{ $sem }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <select name="mata_kuliah" id="mata_kuliah" class="form-select" required>
-                                    <option value="" disabled selected>Pilih Mata Kuliah</option>
-                                </select>
-                            </div>
+                            <select id="mata_kuliah" name="mata_kuliah" class="form-select" required>
+                                <option value="">Ketik atau pilih mata kuliah...</option>
+                                @foreach ($daftarMatkul as $matkul)
+                                    <option value="{{ $matkul }}" {{ old('mata_kuliah') === $matkul ? 'selected' : '' }}>
+                                        {{ $matkul }}
+                                    </option>
+                                @endforeach
+                                @if (old('mata_kuliah') && !$daftarMatkul->contains(old('mata_kuliah')))
+                                    <option value="{{ old('mata_kuliah') }}" selected>{{ old('mata_kuliah') }}</option>
+                                @endif
+                            </select>
                             @error('mata_kuliah')
                                 <small class="text-danger d-block mt-1">{{ $message }}</small>
                             @enderror
@@ -84,16 +84,16 @@
                             <div class="col-md-6">
                                 <label for="jam_mulai" class="form-label fw-medium">Jam mulai</label>
                                 <input type="time" name="jam_mulai" id="jam_mulai" class="form-control"
-                                    value="{{ old('jam_mulai') }}" required>
+                                    min="06:00" max="17:59" value="{{ old('jam_mulai') }}" required>
                                 @error('jam_mulai')
                                     <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
-                                <small id="jamMinimalHint" class="text-secondary d-block mt-1 d-none"></small>
+                                <small id="jamMinimalHint" class="text-secondary d-block mt-1">Jam operasional lab: 06:00 - 18:00.</small>
                             </div>
                             <div class="col-md-6">
                                 <label for="jam_selesai" class="form-label fw-medium">Jam selesai</label>
                                 <input type="time" name="jam_selesai" id="jam_selesai" class="form-control"
-                                    value="{{ old('jam_selesai') }}" required>
+                                    min="06:00" max="18:00" value="{{ old('jam_selesai') }}" required>
                                 @error('jam_selesai')
                                     <small class="text-danger d-block mt-1">{{ $message }}</small>
                                 @enderror
@@ -130,55 +130,15 @@
     </div>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script>
-    const mataKuliahPerSemester = @json($mataKuliahPerSemester);
-    const oldMataKuliah = @json(old('mata_kuliah'));
-    const semesterSelect = document.getElementById('semester');
-    const mkSelect = document.getElementById('mata_kuliah');
-
-    function renderMataKuliah(selectedSemester, selectedMk = null) {
-        const daftar = mataKuliahPerSemester[selectedSemester] || [];
-        mkSelect.innerHTML = '<option value="" disabled>Pilih Mata Kuliah</option>';
-
-        daftar.forEach(function (mk) {
-            const opt = document.createElement('option');
-            opt.value = mk;
-            opt.textContent = mk;
-            if (selectedMk === mk) {
-                opt.selected = true;
-            }
-            mkSelect.appendChild(opt);
-        });
-
-        const lainnya = document.createElement('option');
-        lainnya.value = 'Lainnya / Non-Mata Kuliah';
-        lainnya.textContent = 'Lainnya / Non-Mata Kuliah';
-        if (selectedMk === lainnya.value) {
-            lainnya.selected = true;
-        }
-        mkSelect.appendChild(lainnya);
-
-        if (!selectedMk) {
-            mkSelect.selectedIndex = 0;
-        }
-    }
-
-    if (oldMataKuliah) {
-        for (const [sem, list] of Object.entries(mataKuliahPerSemester)) {
-            if (list.includes(oldMataKuliah)) {
-                semesterSelect.value = sem;
-                break;
-            }
-        }
-    }
-
-    renderMataKuliah(semesterSelect.value, oldMataKuliah);
-
-    semesterSelect.addEventListener('change', function () {
-        renderMataKuliah(this.value, null);
+    new TomSelect('#mata_kuliah', {
+        create: true,
+        sortField: { field: 'text', direction: 'asc' },
+        placeholder: 'Ketik atau pilih mata kuliah...',
     });
 
-    // Batas jam mulai untuk tanggal hari ini: menit sekarang (bisa dipilih saat ini)
+    // Batas jam mulai: 06:00 - 18:00 (dan untuk hari ini minimal menit sekarang)
     const hariIni = @json(now()->toDateString());
     const jamSekarang = @json(now()->format('H:i'));
     const tanggalInput = document.getElementById('tanggal_peminjaman');
@@ -187,16 +147,16 @@
 
     function perbaruiBatasJamMulai() {
         if (tanggalInput.value !== hariIni) {
-            jamMulaiInput.removeAttribute('min');
-            jamHint.classList.add('d-none');
-            jamHint.textContent = '';
+            jamMulaiInput.min = '06:00';
+            jamHint.textContent = 'Jam operasional lab: 06:00 - 18:00.';
             return;
         }
 
-        // Untuk hari ini, jam mulai boleh pada menit sekarang atau sesudahnya.
-        jamMulaiInput.min = jamSekarang;
-        jamHint.textContent = 'Untuk hari ini, pilih jam mulai pada menit sekarang atau sesudahnya.';
-        jamHint.classList.remove('d-none');
+        const minHariIni = jamSekarang > '06:00' ? jamSekarang : '06:00';
+        jamMulaiInput.min = minHariIni;
+        jamHint.textContent = jamSekarang >= '18:00'
+            ? 'Jam operasional hari ini (06:00 - 18:00) sudah berakhir, silakan pilih tanggal lain.'
+            : 'Jam operasional: 06:00 - 18:00 (untuk hari ini minimal ' + minHariIni + ').';
     }
 
     tanggalInput.addEventListener('change', perbaruiBatasJamMulai);

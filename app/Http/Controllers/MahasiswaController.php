@@ -18,8 +18,6 @@ use Illuminate\Validation\Rule;
 
 class MahasiswaController extends Controller
 {
-    // ==================== List hari untuk menyesuaikan jadwal tetap yng bisa dikonfirmasi ====================
-
     private function hariDariTanggal(CarbonInterface $tanggal): string
     {
         $hariMap = [
@@ -443,33 +441,45 @@ class MahasiswaController extends Controller
     public function ajukan()
     {
         $labs = Lab::all();
-        $semesterDefault = $this->semesterMahasiswa(auth()->user());
-        $mataKuliahPerSemester = config('akademik.mata_kuliah');
+        $matkulConfig = collect(config('akademik.mata_kuliah', []))->flatten();
+        $matkulDb = JadwalTetap::select('mata_kuliah')
+            ->whereNotNull('mata_kuliah')
+            ->distinct()
+            ->pluck('mata_kuliah');
+        $daftarMatkul = $matkulConfig
+            ->merge($matkulDb)
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
 
-        return view('mahasiswa.ajukan', compact('labs', 'semesterDefault', 'mataKuliahPerSemester'));
+        return view('mahasiswa.ajukan', compact('labs', 'daftarMatkul'));
     }
 
     public function storeAjukan(Request $request)
     {
         $hariIni = now()->toDateString();
         $batasMaksimal = now()->addDays(7)->toDateString();
-        $semuaMataKuliah = array_merge(['Lainnya / Non-Mata Kuliah'], ...array_values(config('akademik.mata_kuliah')));
 
         $validated = $request->validate([
             'lab_id' => 'required|exists:labs,id',
-            'mata_kuliah' => ['required', Rule::in($semuaMataKuliah)],
+            'mata_kuliah' => 'required|string|max:200',
             'tanggal_peminjaman' => [
                 'required',
                 'date',
                 "after_or_equal:{$hariIni}",
                 "before_or_equal:{$batasMaksimal}",
             ],
-            'jam_mulai' => 'required',
-            'jam_selesai' => 'required|after:jam_mulai',
+            'jam_mulai' => 'required|date_format:H:i|after_or_equal:06:00|before:18:00',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
             'keperluan' => 'required|string|max:200',
         ], [
             'tanggal_peminjaman.after_or_equal' => 'Tanggal peminjaman tidak boleh sebelum hari ini.',
             'tanggal_peminjaman.before_or_equal' => 'Tanggal peminjaman maksimal 7 hari ke depan.',
+            'jam_mulai.after_or_equal' => 'Jam mulai minimal pukul 06:00.',
+            'jam_mulai.before' => 'Jam mulai harus sebelum pukul 18:00.',
+            'jam_selesai.after' => 'Jam selesai harus lebih dari jam mulai.',
+            'jam_selesai.before_or_equal' => 'Jam selesai maksimal pukul 18:00.',
         ]);
 
         $mulaiPeminjaman = Carbon::parse($validated['tanggal_peminjaman'])
