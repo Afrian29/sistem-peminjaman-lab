@@ -549,10 +549,54 @@
             style="height: 430px !important; width: 449px!important;">
         </div>
       </div>
-    </div>
+    </div><br>
   </section>
-  <footer>
+  <!-- footer -->
+  <footer class="bg-white mb-0">
+    <div class="container mb-5">
+      <!-- baris 1 -->
+      <div class="row align-items-center border-top py-4 mb-5">
+        <div class="col-12 col-lg-6">
+          <a href="#lab">
+            <img src="{{asset('img/jtifmerah.png')}}" alt="Logo UNG" class="logo-lab">
+          </a>
+        </div>
+        <div class="col-12 col-lg-6">
+          <div class="d-flex fw-semibold">
+            <a class="nav-link pink-hover px-3 py-1 ms-auto" href="#lab">Lab</a>
+            <a class="nav-link pink-hover px-3 py-1" href="#alur">Alur</a>
+            <a class="nav-link pink-hover px-3 py-1" href="#profil">Profil</a>
+          </div>
+        </div>
+      </div>
 
+      <!-- baris 2 -->
+      <div class="row align-items-center border-top py-3">
+        <div class="col-12 col-lg-5">
+          <p class="mb-0 fw-semibold">
+            Universitas Negeri Gorontalo, "Unggul dan Berdaya Saing"
+          </p>
+        </div>
+        <div class="col-12 col-lg-7">
+          <div class="d-flex fw-semibold">
+            <a class="nav-link pink-hover px-3 py-1 ms-auto" href="tel:+628114333963">
+              <i class="bi bi-telephone me-2"></i>+(62) 85242971471
+            </a>
+            <a class="nav-link pink-hover px-3 py-1" href="mailto:rrianafriansyah@gmail.com">
+              <i class="bi bi-envelope me-2"></i>rrianafriansyah@gmail.com
+            </a>
+            <a class="nav-link pink-hover px-3 py-1" href="https://ung.ac.id">
+              <i class="bi bi-globe me-2"></i>ung.ac.id
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- copyright -->
+      <p class="text-center text-secondary small mb-0 py-4">
+        © Kelompok 2 Angkatan 2024 UNG
+      </p>
+    </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
