@@ -129,4 +129,31 @@ class AslabController extends Controller
         ]);
         return back()->with('success', 'Password berhasil diubah.');
     }
+
+    public function edit($nim_nip)
+    {
+        $editUser = User::where('nim_nip', $nim_nip)
+            ->whereHas('roles', function ($query) {
+                $query->where('nama_role', 'Mahasiswa');
+            })
+            ->firstOrFail();
+
+        return view('aslab.edit-mahasiswa', compact('editUser'));
+    }
+    public function updatemahasiswa(Request $request, $nim_nip)
+    {
+        $user = User::where('nim_nip', $nim_nip)
+            ->whereHas('roles', function ($query) {
+                $query->where('nama_role', 'Mahasiswa');
+            })
+            ->firstOrFail();
+
+        $data = $request->validate([
+            'keting' => 'required|boolean',
+        ]);
+
+        $user->update($data);
+
+        return back()->with('success', "Status keting {$user->name} berhasil diperbarui.");
+    }
 }
