@@ -343,7 +343,7 @@ class MahasiswaController extends Controller
         }
 
         $validated = $request->validate([
-            'catatan_kondisi' => 'required|string|max:500',
+            'catatan_kondisi' => 'nullable|string|max:500',
             'foto_kembali' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 

@@ -342,7 +342,7 @@
                                         Catatan kondisi lab <span class="text-danger">*</span>
                                     </label>
                                     <textarea id="catatan_kondisi_{{ $peminjamanAktif->id }}" name="catatan_kondisi" rows="3" class="form-control"
-                                        placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci" required></textarea>
+                                        placeholder="tulis disini kondisi lab terakhir sebelum mengembalikan kunci"></textarea>
                                 </div>
 
                                 <!-- bukti pengembalian -->
