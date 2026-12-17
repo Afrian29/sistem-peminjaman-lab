@@ -43,11 +43,11 @@
                 @endif
 
                 <h6 class="fw-bold text-secondary mb-3">Lab tersedia hari ini</h6>
-                <div class="row row-cols-1 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+                <div class="row g-3 mb-4">
                     @forelse ($labs as $lab)
-                        <div class="col">
+                        <div class="col-12 col-md-6 col-xl">
                             <div class="card h-100">
-                                <div class="card-body p-3">
+                                <div class="card-body p-3 d-flex flex-column">
                                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                         <div>
                                             <div class="fw-bold text-dark">{{ $lab->nama_lab }}</div>
@@ -72,7 +72,6 @@
                                         @endif
                                     </div>
                                     @php
-
                                         $infoLab = $labDipinjam[$lab->id] ?? $labTerjadwal[$lab->id] ?? null;
                                     @endphp
                                     @if ($infoLab && $lab->status !== \App\Enums\LabStatus::Maintenance)
@@ -81,6 +80,13 @@
                                             Kelas <strong class="text-dark">{{ $infoLab['kelas'] }}</strong> &middot; {{ $infoLab['jam'] }}
                                         </div>
                                     @endif
+                                    <div class="mt-auto pt-2">
+                                        <button type="button" class="btn red-outline btn-sm w-100"
+                                            data-bs-toggle="modal" data-bs-target="#modalJadwal{{ $lab->id }}"
+                                            title="Lihat Jadwal Terbooking">
+                                            <i class="bi bi-eye me-1"></i> Lihat Jadwal
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -363,6 +369,72 @@
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        {{-- Modal Lihat Jadwal Terbooking Per Lab --}}
+        @foreach ($labs as $lab)
+            @php
+                $jadwalTerbooking = $lab->peminjamans->sortBy('jam_mulai');
+            @endphp
+            <div class="modal fade" id="modalJadwal{{ $lab->id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content rounded-4 border-0 shadow">
+                        <div class="modal-header red-bg">
+                            <h5 class="modal-title fw-bold">
+                                <i class="bi bi-clock-history me-2"></i>Jadwal Terbooking — {{ $lab->nama_lab }}
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            @if ($jadwalTerbooking->isEmpty())
+                                <div class="text-center py-4 text-secondary">
+                                    <b>Belum ada jadwal yang dibooking hari ini.</b>
+                                    <p class="small mb-0">Ruangan lab ini tersedia sepanjang hari.</p>
+                                </div>
+                            @else
+                                <p class="small text-secondary mb-3">
+                                    Berikut adalah daftar jam yang sudah dipesan (status <b>Disetujui</b> maupun <b>Dalam Pengajuan</b>)
+                                    agar tidak terjadi bentrok jadwal:
+                                </p>
+                                <div class="border rounded-2 overflow-auto">
+                                    <table class="table table-bordered text-center align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Jam</th>
+                                                <th>Kelas</th>
+                                                <th>Mata Kuliah</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($jadwalTerbooking as $jadwal)
+                                                <tr>
+                                                    <td class="fw-bold">
+                                                        {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}
+                                                    </td>
+                                                    <td>{{ $jadwal->user?->kelas_jurusan ?? '-' }}</td>
+                                                    <td>{{ $jadwal->mata_kuliah ?? '-' }}</td>
+                                                    <td>
+                                                        @if ($jadwal->status === 'disetujui')
+                                                            <span class="badge bg-primary px-3 py-2">Disetujui</span>
+                                                        @else
+                                                            <span class="badge bg-info text-dark px-3 py-2">Dalam Pengajuan</span>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn red-outline rounded-3" data-bs-dismiss="modal">Tutup</button>
+                            <a href="{{ route('mahasiswa.ajukan') }}" class="btn red-bg rounded-3">Ajukan Peminjaman</a>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -12,6 +12,7 @@ use App\Services\LabAvailabilityService;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -39,12 +40,28 @@ class MahasiswaController extends Controller
         return $this->hariDariTanggal(now());
     }
 
+    
+    private function batasJamMulai(): ?string
+{
+    $batas = now()->addMinute();
+
+   
+    return $batas->isToday() ? $batas->format('H:i') : null;
+}
+
     // ==================== HALAMAN BERANDA (mahasiswa/beranda) ====================
 
     public function beranda()
     {
         $mahasiswa = auth()->user();
-        $labs = Lab::all();
+        $labs = Lab::with([
+            'peminjamans' => function ($query) {
+                $query->whereDate('tanggal_peminjaman', today())
+                    ->whereIn('status', ['pending', 'disetujui'])
+                    ->orderBy('jam_mulai');
+            },
+            'peminjamans.user',
+        ])->get();
         $peminjamanAktifs = Peminjaman::with(['lab', 'logKunci'])
             ->where('user_id', auth()->id())
             ->whereIn('status', ['pending', 'disetujui'])
@@ -82,10 +99,21 @@ class MahasiswaController extends Controller
         $labTerjadwal = $availability->terjadwal();
         $labDipinjam = $availability->dipinjam();
 
+        // Slot yang sudah dibatalkan tidak ditawarkan lagi untuk dikonfirmasi.
+        $slotDibatalkan = $peminjamanJadwalHariIni
+            ->where('status', 'dibatalkan')
+            ->map(fn($p) => $p->lab_id . '|' . $p->jam_mulai . '|' . $p->jam_selesai)
+            ->all();
+
         // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini dan jamnya belum lewat
         $jadwalHariIni = $jadwalHariIni->filter(
             fn($jadwal) => ($statusJadwalSaya[$jadwal->id] ?? null) === null
                 && $jadwal->jam_selesai > $jamSekarang
+                && !in_array(
+                    $jadwal->lab_id . '|' . $jadwal->jam_mulai . '|' . $jadwal->jam_selesai,
+                    $slotDibatalkan,
+                    true
+                )
         )->values();
 
         return view('mahasiswa.beranda', compact(
@@ -111,6 +139,19 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
         }
 
+        // Tolak konfirmasi jika slot jadwal sudah dibatalkan
+        $sudahDibatalkan = Peminjaman::where('lab_id', $jadwal->lab_id)
+            ->where('tipe_peminjaman', 'jadwal_tetap')
+            ->whereDate('tanggal_peminjaman', now()->toDateString())
+            ->where('jam_mulai', $jadwal->jam_mulai)
+            ->where('jam_selesai', $jadwal->jam_selesai)
+            ->where('status', 'dibatalkan')
+            ->exists();
+
+        if ($sudahDibatalkan) {
+            return back()->with('error', 'Jadwal ini sudah dibatalkan untuk kelas Anda hari ini.');
+        }
+
         $this->simpanStatusJadwal($jadwal, 'disetujui');
 
         return redirect()->route('mahasiswa.beranda');
@@ -119,9 +160,54 @@ class MahasiswaController extends Controller
     public function batalkanJadwal(JadwalTetap $jadwal)
     {
         $this->pastikanJadwalMilikMahasiswa($jadwal);
-        $this->simpanStatusJadwal($jadwal, 'dibatalkan');
 
-        return redirect()->route('mahasiswa.beranda');
+        // Cek baris milik mahasiswa yang menekan tombol
+        $barisSaya = Peminjaman::with('logKunci')
+            ->where('user_id', auth()->id())
+            ->where('lab_id', $jadwal->lab_id)
+            ->where('tipe_peminjaman', 'jadwal_tetap')
+            ->whereDate('tanggal_peminjaman', now()->toDateString())
+            ->where('jam_mulai', $jadwal->jam_mulai)
+            ->where('jam_selesai', $jadwal->jam_selesai)
+            ->first();
+
+        // Wajib kembalikan kunci dulu jika masih dipegang mahasiswa ini
+        if ($barisSaya?->logKunci?->status_kunci === 'sedang_dipinjam') {
+            return back()->with('error', 'Kunci sedang Anda bawa. Kembalikan kunci terlebih dahulu sebelum membatalkan jadwal.');
+        }
+
+        if ($barisSaya?->status === 'selesai') {
+            return back()->with('error', 'Peminjaman Anda pada jadwal ini sudah selesai dan tidak dapat dibatalkan.');
+        }
+
+        DB::transaction(function () use ($jadwal) {
+            // Batalkan seluruh konfirmasi pada slot ini kecuali yang kuncinya masih dipinjam
+            Peminjaman::where('lab_id', $jadwal->lab_id)
+                ->where('tipe_peminjaman', 'jadwal_tetap')
+                ->whereDate('tanggal_peminjaman', now()->toDateString())
+                ->where('jam_mulai', $jadwal->jam_mulai)
+                ->where('jam_selesai', $jadwal->jam_selesai)
+                ->whereIn('status', ['pending', 'disetujui'])
+                ->whereDoesntHave('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+                ->update(['status' => 'dibatalkan']);
+
+            // Catat penanda batal untuk mahasiswa yang menekan tombol
+            $this->simpanStatusJadwal($jadwal, 'dibatalkan');
+        });
+
+        $masihAdaKunciDiLuar = Peminjaman::where('lab_id', $jadwal->lab_id)
+            ->where('tipe_peminjaman', 'jadwal_tetap')
+            ->whereDate('tanggal_peminjaman', now()->toDateString())
+            ->where('jam_mulai', $jadwal->jam_mulai)
+            ->where('jam_selesai', $jadwal->jam_selesai)
+            ->whereHas('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+            ->exists();
+
+        $pesan = $masihAdaKunciDiLuar
+            ? 'Jadwal dibatalkan untuk seluruh kelas. Lab masih dipinjam karena ada kunci yang belum dikembalikan.'
+            : 'Jadwal dibatalkan. Slot ini sekarang dapat diajukan sebagai peminjaman non-jadwal.';
+
+        return redirect()->route('mahasiswa.beranda')->with('success', $pesan);
     }
 
     public function batalkanPeminjaman(Peminjaman $peminjaman)
@@ -130,11 +216,61 @@ class MahasiswaController extends Controller
             abort(403);
         }
 
-        if (in_array($peminjaman->status, ['pending', 'disetujui'], true)) {
+        // Cek kunci & ubah status dalam transaksi dengan row lock
+        $hasil = DB::transaction(function () use ($peminjaman) {
+            $peminjaman = Peminjaman::whereKey($peminjaman->id)->lockForUpdate()->firstOrFail();
+
+            if ($peminjaman->logKunci()->where('status_kunci', 'sedang_dipinjam')->exists()) {
+                return 'kunci';
+            }
+
+            if (!in_array($peminjaman->status, ['pending', 'disetujui'], true)) {
+                return 'status';
+            }
+
+            // Untuk jadwal tetap, batalkan seluruh slot kecuali yang kuncinya masih dipinjam
+            if ($peminjaman->tipe_peminjaman === 'jadwal_tetap') {
+                Peminjaman::where('lab_id', $peminjaman->lab_id)
+                    ->where('tipe_peminjaman', 'jadwal_tetap')
+                    ->whereDate('tanggal_peminjaman', $peminjaman->tanggal_peminjaman->toDateString())
+                    ->where('jam_mulai', $peminjaman->jam_mulai)
+                    ->where('jam_selesai', $peminjaman->jam_selesai)
+                    ->whereKeyNot($peminjaman->id)
+                    ->whereIn('status', ['pending', 'disetujui'])
+                    ->whereDoesntHave('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+                    ->update(['status' => 'dibatalkan']);
+            }
+
             $peminjaman->update(['status' => 'dibatalkan']);
+
+            return 'ok';
+        });
+
+        if ($hasil === 'kunci') {
+            return back()->with('error', 'Kunci sedang Anda bawa. Peminjaman tidak dapat dibatalkan — kembalikan kunci terlebih dahulu.');
         }
 
-        return redirect()->route('mahasiswa.beranda')->with('success', 'Peminjaman berhasil dibatalkan.');
+        if ($hasil === 'status') {
+            return back()->with('error', 'Peminjaman ini sudah tidak dapat dibatalkan.');
+        }
+
+        if ($peminjaman->tipe_peminjaman === 'jadwal_tetap') {
+            $masihAdaKunciDiLuar = Peminjaman::where('lab_id', $peminjaman->lab_id)
+                ->where('tipe_peminjaman', 'jadwal_tetap')
+                ->whereDate('tanggal_peminjaman', $peminjaman->tanggal_peminjaman->toDateString())
+                ->where('jam_mulai', $peminjaman->jam_mulai)
+                ->where('jam_selesai', $peminjaman->jam_selesai)
+                ->whereHas('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+                ->exists();
+
+            $pesan = $masihAdaKunciDiLuar
+                ? 'Jadwal dibatalkan untuk seluruh kelas. Lab masih dipinjam karena ada kunci yang belum dikembalikan.'
+                : 'Jadwal dibatalkan untuk seluruh kelas. Slot ini sekarang dapat diajukan sebagai peminjaman non-jadwal.';
+        } else {
+            $pesan = 'Peminjaman berhasil dibatalkan.';
+        }
+
+        return redirect()->route('mahasiswa.beranda')->with('success', $pesan);
     }
 
     public function ambilKunci(Request $request, Peminjaman $peminjaman)
@@ -160,21 +296,44 @@ class MahasiswaController extends Controller
         }
 
         $request->validate([
-            'foto_ambil' => 'required|image|mimes:jpg,jpeg,png,web|max:2048',
+            'foto_ambil' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $path = $request->file('foto_ambil')->store('bukti-kunci/ambil', 'public');
+        // Cek ulang status & catat ambil kunci dalam transaksi
+        $hasil = DB::transaction(function () use ($request, $peminjaman) {
+            $peminjaman = Peminjaman::whereKey($peminjaman->id)->lockForUpdate()->firstOrFail();
 
-        LogKunci::updateOrCreate(
-            ['peminjaman_id' => $peminjaman->id],
-            [
-                'nomor_identitas_ktm' => auth()->user()->nim_nip,
-                'nama_penitip' => auth()->user()->name,
-                'status_kunci' => 'sedang_dipinjam',
-                'waktu_diambil' => now(),
-                'foto_ambil' => $path,
-            ]
-        );
+            if ($peminjaman->status !== 'disetujui') {
+                return 'status';
+            }
+
+            if ($peminjaman->logKunci()->where('status_kunci', 'sedang_dipinjam')->exists()) {
+                return 'sudah';
+            }
+
+            $path = $request->file('foto_ambil')->store('bukti-kunci/ambil', 'public');
+
+            LogKunci::updateOrCreate(
+                ['peminjaman_id' => $peminjaman->id],
+                [
+                    'nomor_identitas_ktm' => auth()->user()->nim_nip,
+                    'nama_penitip' => auth()->user()->name,
+                    'status_kunci' => 'sedang_dipinjam',
+                    'waktu_diambil' => now(),
+                    'foto_ambil' => $path,
+                ]
+            );
+
+            return 'ok';
+        });
+
+        if ($hasil === 'status') {
+            return back()->with('error', 'Kunci hanya dapat diambil jika peminjaman sudah disetujui.');
+        }
+
+        if ($hasil === 'sudah') {
+            return back()->with('error', 'Kunci untuk peminjaman ini sudah diambil.');
+        }
 
         return redirect()->route('mahasiswa.beranda')->with('success', 'Pengambilan kunci berhasil dicatat.');
     }
@@ -185,30 +344,52 @@ class MahasiswaController extends Controller
             abort(403);
         }
 
-        if ($peminjaman->status !== 'disetujui') {
-            return back()->with('error', 'Status peminjaman tidak valid untuk pengembalian kunci.');
-        }
-
         $validated = $request->validate([
             'catatan_kondisi' => 'required|string|max:500',
             'foto_kembali' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $path = $request->file('foto_kembali')->store('bukti-kunci/kembali', 'public');
+        $hasil = DB::transaction(function () use ($request, $peminjaman, $validated) {
+            $peminjaman = Peminjaman::whereKey($peminjaman->id)->lockForUpdate()->firstOrFail();
 
-        LogKunci::updateOrCreate(
-            ['peminjaman_id' => $peminjaman->id],
-            [
-                'nomor_identitas_ktm' => auth()->user()->nim_nip,
-                'nama_penitip' => auth()->user()->name,
-                'status_kunci' => 'sudah_dikembalikan',
-                'waktu_dikembalikan' => now(),
-                'catatan_kondisi' => $validated['catatan_kondisi'],
-                'foto_kembali' => $path,
-            ]
-        );
+            $kunciDiLuar = $peminjaman->logKunci()->where('status_kunci', 'sedang_dipinjam')->exists();
 
-        $peminjaman->update(['status' => 'selesai']);
+            // Kunci yang masih tercatat di luar tetap harus bisa dikembalikan
+            if ($peminjaman->status !== 'disetujui' && !$kunciDiLuar) {
+                return 'status';
+            }
+
+            $path = $request->file('foto_kembali')->store('bukti-kunci/kembali', 'public');
+
+            LogKunci::updateOrCreate(
+                ['peminjaman_id' => $peminjaman->id],
+                [
+                    'nomor_identitas_ktm' => auth()->user()->nim_nip,
+                    'nama_penitip' => auth()->user()->name,
+                    'status_kunci' => 'sudah_dikembalikan',
+                    'waktu_dikembalikan' => now(),
+                    'catatan_kondisi' => $validated['catatan_kondisi'],
+                    'foto_kembali' => $path,
+                ]
+            );
+
+            if ($peminjaman->status !== 'disetujui') {
+                return 'ok_tanpa_status';
+            }
+
+            $peminjaman->update(['status' => 'selesai']);
+
+            return 'ok';
+        });
+
+        if ($hasil === 'status') {
+            return back()->with('error', 'Status peminjaman tidak valid untuk pengembalian kunci.');
+        }
+
+        if ($hasil === 'ok_tanpa_status') {
+            return redirect()->route('mahasiswa.beranda')
+                ->with('success', 'Kunci berhasil dikembalikan dan tercatat.');
+        }
 
         return redirect()->route('mahasiswa.beranda')->with('success', 'Kunci berhasil dikembalikan. Peminjaman telah selesai.');
     }
@@ -294,10 +475,14 @@ class MahasiswaController extends Controller
         $mulaiPeminjaman = Carbon::parse($validated['tanggal_peminjaman'])
             ->setTimeFromTimeString($validated['jam_mulai']);
 
-        if ($mulaiPeminjaman->lte(now())) {
+        $batasStr = $this->batasJamMulai();
+        if (Carbon::parse($validated['tanggal_peminjaman'])->isToday()
+            && ($batasStr === null || $mulaiPeminjaman->lt(Carbon::parse($batasStr)))) {
+            $pesan = $batasStr
+                ? 'Jam mulai sudah terlewat. Untuk hari ini, pilih jam mulai setelah ' . $batasStr . '.'
+                : 'Untuk hari ini sudah tidak ada jam yang bisa diajukan, silakan pilih tanggal lain.';
             return back()->withErrors([
-                'jam_mulai' => 'Jam mulai sudah terlewat. Untuk hari ini, pilih jam mulai setelah '
-                    . now()->format('H:i') . '.',
+                'jam_mulai' => $pesan,
             ])->withInput();
         }
 
@@ -306,7 +491,7 @@ class MahasiswaController extends Controller
             ->where('created_at', '>=', now()->subHours(24))
             ->count();
 
-        if ($jumlahPengajuan24Jam >= 5) {
+        if ($jumlahPengajuan24Jam >= 10) {
             return back()->withErrors([
                 'lab_id' => 'Anda sudah mencapai batas maksimal 2 kali pengajuan dalam 24 jam terakhir.',
             ])->withInput();

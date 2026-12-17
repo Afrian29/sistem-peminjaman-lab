@@ -47,14 +47,7 @@ class LabAvailabilityService
                 continue;
             }
 
-            $dibatalkan = $peminjamanJadwalHariIni
-                ->where('lab_id', $jadwal->lab_id)
-                ->where('jam_mulai', $jadwal->jam_mulai)
-                ->where('jam_selesai', $jadwal->jam_selesai)
-                ->where('status', 'dibatalkan')
-                ->isNotEmpty();
-
-            if ($dibatalkan) {
+            if ($this->slotJadwalDibatalkan($peminjamanJadwalHariIni, $jadwal)) {
                 continue;
             }
 
@@ -80,16 +73,18 @@ class LabAvailabilityService
         $tanggalIni = now()->toDateString();
 
         $peminjamanAktif = Peminjaman::with('user')
-            ->where('status', 'disetujui')
             ->where(function ($query) use ($tanggalIni, $jamSekarang) {
-                $query->where(function ($q) use ($tanggalIni, $jamSekarang) {
-                    $q->where('tipe_peminjaman', 'non_jadwal')
-                        ->whereDate('tanggal_peminjaman', $tanggalIni)
-                        ->where('jam_mulai', '<=', $jamSekarang)
-                        ->where('jam_selesai', '>', $jamSekarang);
-                })->orWhereHas('logKunci', function ($q) {
-                    $q->where('status_kunci', 'sedang_dipinjam');
-                });
+                // Kunci yang belum dikembalikan selalu berarti lab sedang dipakai, apa pun
+                // status peminjamannya. Ini juga menahan data lama yang terlanjur dibatalkan
+                // saat kunci masih di luar agar lab tidak tampil Tersedia.
+                $query->whereHas('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+                    ->orWhere(function ($q) use ($tanggalIni, $jamSekarang) {
+                        $q->where('status', 'disetujui')
+                            ->where('tipe_peminjaman', 'non_jadwal')
+                            ->whereDate('tanggal_peminjaman', $tanggalIni)
+                            ->where('jam_mulai', '<=', $jamSekarang)
+                            ->where('jam_selesai', '>', $jamSekarang);
+                    });
             })
             ->get();
 
@@ -147,14 +142,7 @@ class LabAvailabilityService
             ->get();
 
         foreach ($jadwals as $jadwal) {
-            $dibatalkan = $peminjamanJadwalHariIni
-                ->where('lab_id', $jadwal->lab_id)
-                ->where('jam_mulai', $jadwal->jam_mulai)
-                ->where('jam_selesai', $jadwal->jam_selesai)
-                ->where('status', 'dibatalkan')
-                ->isNotEmpty();
-
-            if ($dibatalkan) {
+            if ($this->slotJadwalDibatalkan($peminjamanJadwalHariIni, $jadwal)) {
                 continue;
             }
 
@@ -169,6 +157,22 @@ class LabAvailabilityService
         }
 
         return $hasil;
+    }
+
+    /**
+     * Slot jadwal dianggap batal bila sudah ada penanda batal dan tidak ada lagi konfirmasi aktif
+     * (pending/disetujui) pada lab + jam yang sama. Aturan ini sejalan dengan pengecekan bentrok
+     * di `storeAjukan`, sehingga badge dan aturan pengajuan tidak pernah berbeda pendapat.
+     */
+    private function slotJadwalDibatalkan($barisJadwalHariIni, JadwalTetap $jadwal): bool
+    {
+        $barisSlot = $barisJadwalHariIni
+            ->where('lab_id', $jadwal->lab_id)
+            ->where('jam_mulai', $jadwal->jam_mulai)
+            ->where('jam_selesai', $jadwal->jam_selesai);
+
+        return $barisSlot->where('status', 'dibatalkan')->isNotEmpty()
+            && $barisSlot->whereIn('status', ['pending', 'disetujui'])->isEmpty();
     }
 
     /**

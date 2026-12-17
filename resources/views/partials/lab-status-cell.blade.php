@@ -11,11 +11,6 @@
                 Maintenance
             </button>
         </form>
-        @if ($sisaJadwal)
-            <small class="text-danger d-block mt-1">
-                {{ $sisaJadwal['jumlah'] }} jadwal hari ini ({{ $sisaJadwal['jam'] }}) tidak bisa dipakai
-            </small>
-        @endif
     @elseif ($infoStatus)
         <button type="button"
             class="btn {{ $infoStatus['status'] === 'dipinjam' ? 'btn-primary' : 'btn-info' }}"
@@ -28,7 +23,6 @@
             data-jam="{{ $infoStatus['jam'] }}">
             {{ $infoStatus['label'] }}
         </button>
-        <small class="text-secondary d-block mt-1">{{ $infoStatus['kelas'] }} &middot; {{ $infoStatus['jam'] }}</small>
     @else
         <form action="{{ route($toggleRoute, $lab) }}" method="POST" class="d-inline-block">
             @csrf
@@ -37,10 +31,5 @@
                 Tersedia
             </button>
         </form>
-        @if ($sisaJadwal)
-            <small class="text-warning-emphasis d-block mt-1">
-                Jadwal berikutnya {{ $sisaJadwal['jam'] }} ({{ $sisaJadwal['jumlah'] }} slot)
-            </small>
-        @endif
     @endif
 </td>
