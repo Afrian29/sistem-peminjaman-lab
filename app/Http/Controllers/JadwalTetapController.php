@@ -19,7 +19,7 @@ class JadwalTetapController extends Controller
     public function index()
     {
         $matkulConfig = collect(config('akademik.mata_kuliah', []))->flatten();
-        $matkulDb     = JadwalTetap::select('mata_kuliah')
+        $matkulDb = JadwalTetap::select('mata_kuliah')
             ->whereNotNull('mata_kuliah')
             ->distinct()
             ->pluck('mata_kuliah');
@@ -31,7 +31,7 @@ class JadwalTetapController extends Controller
             ->values();
 
         $dosenConfig = collect(config('akademik.dosen_infor', []))->flatten();
-        $dosenDb     = JadwalTetap::select('dosen_pengampu')
+        $dosenDb = JadwalTetap::select('dosen_pengampu')
             ->whereNotNull('dosen_pengampu')
             ->distinct()
             ->pluck('dosen_pengampu');
@@ -41,8 +41,8 @@ class JadwalTetapController extends Controller
             ->unique()
             ->sort()
             ->values();
-        
-        $labs   = Lab::select('id', 'kode_lab', 'nama_lab')->get();
+
+        $labs = Lab::select('id', 'kode_lab', 'nama_lab')->get();
         $jadwal = JadwalTetap::with('lab')
             ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')")
             ->orderBy('jam_mulai')
@@ -51,27 +51,27 @@ class JadwalTetapController extends Controller
     }
 
     public function import(Request $request)
-{
-    $request->validate([
-        'file' => 'required|mimes:xlsx,xls,csv|max:2048',
-    ]);
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv|max:2048',
+        ]);
 
-    $import = new JadwalTetapImport;
+        $import = new JadwalTetapImport;
 
-    DB::transaction(function () use ($request, $import) {
-        if ($request->boolean('replace_all')) {
-            JadwalTetap::query()->delete();
+        DB::transaction(function () use ($request, $import) {
+            if ($request->boolean('replace_all')) {
+                JadwalTetap::query()->delete();
+            }
+            Excel::import($import, $request->file('file'));
+        });
+
+        $pesan = "{$import->berhasil} jadwal berhasil ditambahkan.";
+        if ($import->dilewati > 0) {
+            $pesan .= " {$import->dilewati} jadwal ditolak karena bertabrakan.";
         }
-        Excel::import($import, $request->file('file'));
-    });
 
-    $pesan = "{$import->berhasil} jadwal berhasil ditambahkan.";
-    if ($import->dilewati > 0) {
-        $pesan .= " {$import->dilewati} jadwal ditolak karena bertabrakan.";
+        return redirect()->back()->with('success', $pesan);
     }
-
-    return redirect()->back()->with('success', $pesan);
-}
 
     /**
      * Show the form for creating a new resource.
@@ -80,28 +80,28 @@ class JadwalTetapController extends Controller
     {
         //
     }
-
+    // after_or_equal:07:00|before_or_equal:18:00'
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
-            $request->validate([
-            'lab_id'         => 'required|exists:labs,id',
-            'hari'           => 'required|in:senin,selasa,rabu,kamis,jumat,sabtu,minggu',
+        $request->validate([
+            'lab_id' => 'required|exists:labs,id',
+            'hari' => 'required|in:senin,selasa,rabu,kamis,jumat,sabtu,minggu',
             // tes tanpa batas waktu
-            // 'jam_mulai'      => 'required|date_format:H:i|after_or_equal:06:00|before_or_equal:18:00',
-            // 'jam_selesai'    => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
-            'jam_mulai'   => 'required|date_format:H:i',
-            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',    
-            'mata_kuliah'    => 'required|string',
+            'jam_mulai' => 'required|date_format:H:i|after_or_equal:06:00|before_or_equal:18:00',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
+            // 'jam_mulai'   => 'required|date_format:H:i',
+            // 'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',    
+            'mata_kuliah' => 'required|string',
             'dosen_pengampu' => 'required|string',
-            'kelas_prodi'    => ['required', Rule::in(config('akademik.kelas'))],
-            'angkatan'       => ['required', Rule::in(config('akademik.angkatan'))],
+            'kelas_prodi' => ['required', Rule::in(config('akademik.kelas'))],
+            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
         ], [
-            'jam_mulai.after_or_equal'    => 'Jam mulai minimal pukul 07:00.',
-            'jam_mulai.before_or_equal'   => 'Jam mulai harus sebelum pukul 18:00.',
-            'jam_selesai.after'           => 'Jam selesai harus lebih dari jam mulai, bego!.',
+            'jam_mulai.after_or_equal' => 'Jam mulai minimal pukul 07:00.',
+            'jam_mulai.before_or_equal' => 'Jam mulai harus sebelum pukul 18:00.',
+            'jam_selesai.after' => 'Jam selesai harus lebih dari jam mulai, bego!.',
             'jam_selesai.before_or_equal' => 'Jam selesai maksimal pukul 18:00.',
         ]);
 
@@ -116,7 +116,7 @@ class JadwalTetapController extends Controller
                 ->withInput()
                 ->with('error', 'Jadwal Tabrakan! Sudah ada jadwal di lab, hari, dan jam tersebut.');
         }
-        
+
         JadwalTetap::create($request->all());
         return redirect()->back()->with('success', 'Jadwal berhasil ditambahkan!');
     }
@@ -144,14 +144,14 @@ class JadwalTetapController extends Controller
     {
         $jadwalTetap = JadwalTetap::findOrFail($id);
         $request->validate([
-        'lab_id'         => 'required|exists:labs,id',
-        'hari'           => 'required|in:senin,selasa,rabu,kamis,jumat,sabtu,minggu',
-        'jam_mulai'      => 'required',
-        'jam_selesai'    => 'required|after:jam_mulai',
-        'mata_kuliah'    => 'required|string',
-        'dosen_pengampu' => 'required|string',
-        'kelas_prodi'    => ['required', Rule::in(config('akademik.kelas'))],
-        'angkatan'       => ['required', Rule::in(config('akademik.angkatan'))],
+            'lab_id' => 'required|exists:labs,id',
+            'hari' => 'required|in:senin,selasa,rabu,kamis,jumat,sabtu,minggu',
+            'jam_mulai' => 'required',
+            'jam_selesai' => 'required|after:jam_mulai',
+            'mata_kuliah' => 'required|string',
+            'dosen_pengampu' => 'required|string',
+            'kelas_prodi' => ['required', Rule::in(config('akademik.kelas'))],
+            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
         ]);
 
         $jadwalTetap->update($request->all());

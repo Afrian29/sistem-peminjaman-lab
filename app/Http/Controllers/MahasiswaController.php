@@ -52,6 +52,9 @@ class MahasiswaController extends Controller
     public function beranda()
     {
         $mahasiswa = auth()->user();
+        $hariIni = $this->hariIni();
+        $tanggalIni = now()->toDateString();
+
         $labs = Lab::with([
             'peminjamans' => function ($query) {
                 $query->whereDate('tanggal_peminjaman', today())
@@ -59,6 +62,10 @@ class MahasiswaController extends Controller
                     ->orderBy('jam_mulai');
             },
             'peminjamans.user',
+            'jadwalTetaps' => function ($query) use ($hariIni) {
+                $query->where('hari', $hariIni)
+                    ->orderBy('jam_mulai');
+            },
         ])->get();
         $peminjamanAktifs = Peminjaman::with(['lab', 'logKunci'])
             ->where('user_id', auth()->id())
@@ -66,9 +73,6 @@ class MahasiswaController extends Controller
             ->orderBy('tanggal_peminjaman')
             ->orderBy('jam_mulai')
             ->get();
-
-        $hariIni = $this->hariIni();
-        $tanggalIni = now()->toDateString();
 
         $jadwalHariIni = JadwalTetap::with('lab')
             ->where('hari', $hariIni)
@@ -138,6 +142,7 @@ class MahasiswaController extends Controller
 
     public function konfirmasiJadwal(JadwalTetap $jadwal)
     {
+        abort_unless(auth()->user()->hasRole('Ketua Tingkat'), 403, 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal.');
         $this->pastikanJadwalMilikMahasiswa($jadwal);
 
         if ($jadwal->lab->status === LabStatus::Maintenance) {
@@ -189,6 +194,8 @@ class MahasiswaController extends Controller
 
     public function batalkanJadwal(JadwalTetap $jadwal)
     {
+        abort_unless(auth()->user()->hasRole('Ketua Tingkat'), 403, 'Hanya Ketua Tingkat yang dapat membatalkan jadwal.');
+
         $this->pastikanJadwalMilikMahasiswa($jadwal);
 
         // Cek baris milik mahasiswa yang menekan tombol

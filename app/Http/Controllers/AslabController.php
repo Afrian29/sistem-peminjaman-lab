@@ -153,45 +153,56 @@ class AslabController extends Controller
         return back()->with('success', 'Password berhasil diubah.');
     }
 
-    public function edit($nim_nip)
+    //Logic menampilkan user yang terdaftar (belum dihapus)
+    public function daftarAkun()
     {
-        $editUser = User::where('nim_nip', $nim_nip)
-            ->whereHas('roles', function ($query) {
-                $query->where('nama_role', 'Mahasiswa');
-            })
-            ->firstOrFail();
-
-        return view('aslab.edit-akun', compact('editUser'));
+        $akun = User::select('*')->get();
+        $akundeleted = User::onlyTrashed()->get();
+        return view('aslab.daftar-akun', compact('akun', 'akundeleted'));
     }
-    public function update(Request $request, $nim_nip)
+    public function updateDaftarAkun(Request $request, $nim_nip)
     {
-        $user = User::where('nim_nip', $nim_nip)
-            ->whereHas('roles', function ($query) {
-                $query->where('nama_role', 'Mahasiswa');
-            })
-            ->firstOrFail();
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'kelas_jurusan' => 'nullable|string|max:255',
+            'whatsapp' => 'nullable|string|max:20',
+        ]);
 
-        $data = ['keting' => $request->boolean('keting')];
-            if ($data['keting']) {
+        $user = User::where('nim_nip', $nim_nip)->firstOrFail();
 
-        // User::where('kelas_jurusan', $user->kelas_jurusan)
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'kelas_jurusan' => $request->kelas_jurusan,
+            'no_wa' => $request->whatsapp,
+        ]);
 
-        //     ->where('angkatan', $user->angkatan)
-
-        //     ->whereKeyNot($user->id)
-
-        //     ->where('keting', true)
-
-        //     ->update(['keting' => false]);
-
-}
-        $user->update($data);
-
-        return redirect()->route('aslab.daftar-akun')->with('success', "Status keting {$user->name} berhasil diperbarui.");
+        // Update roles (pivot table)
+        $selectedRoles = $request->input('roles', []);
+        foreach (['Asisten Lab', 'Ketua Tingkat'] as $roleName) {
+            $role = Role::where('nama_role', $roleName)->first();
+            if ($role !== null) {
+                if (in_array($roleName, $selectedRoles)) {
+                    $user->roles()->syncWithoutDetaching([$role->id]);
+                } else {
+                    $user->roles()->detach($role->id);
+                }
+            }
+        }
+        return redirect()->route('aslab.daftar-akun')->with('success', 'Data akun berhasil diperbarui.');
     }
-    public function semuaAkun()
+
+    public function destroyDaftarAkun($nim_nip)
     {
-        $akun = User::whereHas('roles', fn($q) => $q->where('nama_role', 'Mahasiswa'))->get();
-        return view('aslab.semua-akun', compact('akun'));
+        $user = User::where('nim_nip', $nim_nip)->firstOrFail();
+
+        if ($user->id === auth()->id()) {
+            return redirect()->route('aslab.daftar-akun')->with('error', 'Tidak bisa menghapus akun yang sedang digunakan.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('aslab.daftar-akun')->with('success', "Akun {$user->name} berhasil dihapus.");
     }
 }

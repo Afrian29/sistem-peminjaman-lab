@@ -217,6 +217,9 @@
                         <h5 class="card-title mb-0">Jadwal tetap kelas Anda hari ini</h5>
                     </div>
                     <div class="card-body">
+                        @php
+                            $isKeting = auth()->user()->hasRole('Ketua Tingkat');
+                        @endphp
                         @forelse ($jadwalHariIni as $jadwal)
                             <div class="d-flex justify-content-between align-items-center gap-2 py-2">
                                 <div>
@@ -227,29 +230,27 @@
                                     @if ($jadwal->lab->status === \App\Enums\LabStatus::Maintenance)
                                         <small class="text-danger d-block">Lab sedang maintenance — jadwal tidak dapat dikonfirmasi.</small>
                                     @endif
+                                    @if (!$isKeting)
+                                        <small class="text-danger d-block">Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal.</small>
+                                    @endif
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                                    @if ($mahasiswa->keting)
-                                        <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn red-bg btn-sm"
-                                                {{ $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}>
-                                                Konfirmasi Jadwal
-                                            </button>
-                                        </form>
-                                        <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn red-outline btn-sm">
-                                                Batalkan
-                                            </button>
-                                        </form>
-                                    @elseif (($statusSlotJadwal[$jadwal->id] ?? null) === 'disetujui')
-                                        <span class="badge bg-success">Sudah dikonfirmasi ketua tingkat</span>
-                                    @elseif (($statusSlotJadwal[$jadwal->id] ?? null) === 'selesai')
-                                        <span class="badge bg-secondary">Jadwal sudah selesai</span>
-                                    @else
-                                        <small class="text-secondary">Menunggu konfirmasi ketua tingkat.</small>
-                                    @endif
+                                    <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn red-bg btn-sm"
+                                            {{ !$isKeting || $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}
+                                            title="{{ !$isKeting ? 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal' : '' }}">
+                                            Konfirmasi Jadwal
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('mahasiswa.jadwal.batalkan', $jadwal) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn red-outline btn-sm"
+                                            {{ !$isKeting ? 'disabled' : '' }}
+                                            title="{{ !$isKeting ? 'Hanya Ketua Tingkat yang dapat membatalkan jadwal' : '' }}">
+                                            Batalkan
+                                        </button>
+                                    </form>
                                 </div>
                             </div>
                             @if (!$loop->last)
@@ -392,6 +393,11 @@
         @foreach ($labs as $lab)
             @php
                 $jadwalTerbooking = $lab->peminjamans->sortBy('jam_mulai');
+                $slotTerbooking = $jadwalTerbooking
+                    ->map(fn($p) => $p->jam_mulai . '|' . $p->jam_selesai)
+                    ->all();
+                $jadwalTetapLab = $lab->jadwalTetaps
+                    ->filter(fn($j) => !in_array($j->jam_mulai . '|' . $j->jam_selesai, $slotTerbooking, true));
             @endphp
             <div class="modal fade" id="modalJadwal{{ $lab->id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -403,14 +409,14 @@
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body p-4">
-                            @if ($jadwalTerbooking->isEmpty())
+                            @if ($jadwalTerbooking->isEmpty() && $jadwalTetapLab->isEmpty())
                                 <div class="text-center py-4 text-secondary">
                                     <b>Belum ada jadwal yang dibooking hari ini.</b>
                                     <p class="small mb-0">Ruangan lab ini tersedia sepanjang hari.</p>
                                 </div>
                             @else
                                 <p class="small text-secondary mb-3">
-                                    Berikut adalah daftar jam yang sudah dipesan (status <b>Disetujui</b> maupun <b>Dalam Pengajuan</b>)
+                                    Berikut adalah daftar jam yang sudah terjadwal maupun dipesan
                                     agar tidak terjadi bentrok jadwal:
                                 </p>
                                 <div class="border rounded-2 overflow-auto">
@@ -437,6 +443,18 @@
                                                         @else
                                                             <span class="badge bg-info text-dark px-3 py-2">Dalam Pengajuan</span>
                                                         @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                            @foreach ($jadwalTetapLab as $jadwal)
+                                                <tr>
+                                                    <td class="fw-bold">
+                                                        {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}
+                                                    </td>
+                                                    <td>{{ trim(($jadwal->kelas_prodi ?? '') . ' ' . ($jadwal->angkatan ?? '')) ?: '-' }}</td>
+                                                    <td>{{ $jadwal->mata_kuliah ?? '-' }}</td>
+                                                    <td>
+                                                        <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">Terjadwal</span>
                                                     </td>
                                                 </tr>
                                             @endforeach

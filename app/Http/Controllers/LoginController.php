@@ -31,14 +31,18 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        //mengecek role pertama user
-        $roleAwal = $request->user()->roles->first()?->nama_role;
+        // Pilih role awal yang memiliki dashboard (prioritas: Admin -> Asisten Lab -> Mahasiswa)
+        $userRoles = $request->user()->roles->pluck('nama_role');
+        $roleAwal = collect(['Admin', 'Asisten Lab', 'Mahasiswa'])
+            ->first(fn($r) => $userRoles->contains($r));
 
         if (!$roleAwal) {
             return $this->logout($request)->withErrors(['credentials' => 'Anda Belum Punya Role']);
         }
+
         session(['active_role' => $roleAwal]);
-        return redirect()->intended($this->homeFor($roleAwal));
+
+        return redirect($this->homeFor($roleAwal));
     }
 
     //logout
