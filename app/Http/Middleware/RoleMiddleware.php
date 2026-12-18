@@ -15,11 +15,21 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        $roleAktif = session('active_role') ?? auth()->user()?->roles->first()?->nama_role;
-
-        if (!auth()->check() || $roleAktif !== $role) {
+        if (!auth()->check()) {
             abort(403, 'Akses ke Halaman ini hanya bisa diakses oleh ' . $role);
         }
+
+        $user = auth()->user();
+        $roleAktif = session('active_role') ?? $user->roles->first()?->nama_role;
+
+        if ($roleAktif !== $role) {
+            if ($user->hasRole($role)) {
+                session(['active_role' => $role]);
+            } else {
+                abort(403, 'Akses ke Halaman ini hanya bisa diakses oleh ' . $role);
+            }
+        }
+
         return $next($request);
     }
 }

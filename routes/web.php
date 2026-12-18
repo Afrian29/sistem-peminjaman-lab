@@ -45,9 +45,11 @@ Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')
 
     Route::post('/jadwal-tetap/import', [JadwalTetapController::class, 'import'])->name('jadwal-tetap.import');
 
-    Route::get('/akun', [AslabController::class, 'semuaAkun'])->name('akun');
-    Route::get('/akun/edit/{nim_nip}',[AslabController::class, 'edit'])->name('akun.edit');
-    Route::put('/akun/{nim_nip}',[AslabController::class, 'update'])->name('akun.update');
+    //SEPUTAR DAFTAR AKUN YANG GUE BUAT
+    Route::get('/daftar-akun', [AslabController::class, 'daftarAkun'])->name('daftar-akun');
+    Route::get('/daftar-akun/edit/{nim_nip}',[AslabController::class, 'editDaftarAkun'])->name('daftar-akun.edit');
+    Route::put('/daftar-akun/{nim_nip}',[AslabController::class, 'updateDaftarAkun'])->name('daftar-akun.update');
+    Route::delete('/daftar-akun/{nim_nip}', [AslabController::class, 'destroyDaftarAkun'])->name('daftar-akun.destroy');
 });
 
 

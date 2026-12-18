@@ -80,7 +80,7 @@ class JadwalTetapController extends Controller
     {
         //
     }
-
+// after_or_equal:07:00|before_or_equal:18:00'
     /**
      * Store a newly created resource in storage.
      */
@@ -89,8 +89,8 @@ class JadwalTetapController extends Controller
             $request->validate([
             'lab_id'         => 'required|exists:labs,id',
             'hari'           => 'required|in:senin,selasa,rabu,kamis,jumat,sabtu,minggu',
-            'jam_mulai'      => 'required|date_format:H:i|after_or_equal:07:00|before_or_equal:18:00',
-            'jam_selesai'    => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
+            'jam_mulai'      => 'required|date_format:H:i',
+            'jam_selesai'    => 'required|date_format:H:i|after:jam_mulai',
             'mata_kuliah'    => 'required|string',
             'dosen_pengampu' => 'required|string',
             'kelas_prodi'    => ['required', Rule::in(config('akademik.kelas'))],

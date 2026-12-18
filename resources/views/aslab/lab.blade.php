@@ -1,8 +1,5 @@
 @extends('layout.master')
 
-
-@section('title')
-
 @section('card-header')
     <div class="d-flex align-items-center justify-content-between w-100">
         <h5 class="mb-0 fw-bold">

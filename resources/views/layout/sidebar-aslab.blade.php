@@ -5,12 +5,12 @@
     </a>
 </li> --}}
 
-<li class="nav-item">
+<!-- <li class="nav-item">
     <a href="{{ route('aslab.akun') }}" class="nav-link {{ request()->routeIs('aslabs.akun') ? 'active' : '' }}">
         <i class="nav-icon bi bi-person"></i>
         <p>Akun</p>
     </a>
-</li>
+</li> -->
 <li class="nav-item">
     <a href="{{ route('aslab.jadwal-tetap.index') }}" class="nav-link {{ request()->routeIs('aslab.jadwal-tetap.index') ? 'active' : '' }}">
         <i class="nav-icon bi bi-calendar-check-fill"></i>
@@ -41,6 +41,15 @@
         <p>Riwayat</p>
     </a>
 </li>
+
+<li class="nav-item">
+    <a href="{{ route('aslab.daftar-akun') }}" class="nav-link {{ request()->routeIs('aslab.daftar-akun') ? 'active' : '' }}">
+        <i class="nav-icon bi bi-person-vcard"></i>
+        <p>Daftar Akun</p>
+    </a>
+    
+</li>
+
 <li class="nav-item">
     <a href="{{ route('aslab.akun') }}" class="nav-link {{ request()->routeIs('aslab.akun') ? 'active' : '' }}">
         <i class="nav-icon bi bi-person"></i>
