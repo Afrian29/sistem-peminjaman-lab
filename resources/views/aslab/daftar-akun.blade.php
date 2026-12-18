@@ -36,22 +36,24 @@
                             <small class="text-muted">{{ $user->nim_nip ?? '' }}</small>
                         </td>
                         <td>{{ $user->email }}</td>
-                        <td class="gap-2 d-flex justify-content-center">
-                            <div class="d-flex flex-column gap-2" style="width: 85px;">
-                                @php
-                                    $hasKeting = $user->roles->contains('nama_role', 'Ketua Tingkat');
-                                    $displayRoles = $hasKeting
-                                        ? $user->roles->reject(fn($r) => $r->nama_role === 'Mahasiswa')
-                                        : $user->roles;
-                                @endphp
-                                @foreach($displayRoles as $role)
+                        <td>
+                            <div class="d-flex justify-content-center">
+                                <div class="d-flex flex-column gap-2" style="width: 85px;">
                                     @php
-                                        $roleEnum = \App\Enums\RoleEnum::tryFrom($role->nama_role);
-                                        $badgeClass = $roleEnum?->badgeClass() ?? 'text-bg-secondary';
-                                        $label = $roleEnum?->label() ?? $role->nama_role;
+                                        $hasKeting = $user->roles->contains('nama_role', 'Ketua Tingkat');
+                                        $displayRoles = $hasKeting
+                                            ? $user->roles->reject(fn($r) => $r->nama_role === 'Mahasiswa')
+                                            : $user->roles;
                                     @endphp
-                                    <span class="badge {{ $badgeClass }}">{{ $label }}</span>
-                                @endforeach
+                                    @foreach($displayRoles as $role)
+                                        @php
+                                            $roleEnum = \App\Enums\RoleEnum::tryFrom($role->nama_role);
+                                            $badgeClass = $roleEnum?->badgeClass() ?? 'text-bg-secondary';
+                                            $label = $roleEnum?->label() ?? $role->nama_role;
+                                        @endphp
+                                        <span class="badge {{ $badgeClass }}">{{ $label }}</span>
+                                    @endforeach
+                                </div>
                             </div>
                         </td>
                         <td>{{ $user->kelas_jurusan }}</td>
@@ -177,7 +179,10 @@
                 document.getElementById('edit_whatsapp').value = button.getAttribute('data-whatsapp') ?? '';
 
                 const roles = JSON.parse(button.getAttribute('data-roles') || '[]');
-                document.getElementById('role_aslab').checked = roles.includes('Asisten Lab');
+                const roleAslab = document.getElementById('role_aslab');
+                if (roleAslab) {
+                    roleAslab.checked = roles.includes('Asisten Lab');
+                }
                 document.getElementById('role_ketua').checked = roles.includes('Ketua Tingkat');
             });
 

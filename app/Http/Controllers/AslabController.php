@@ -156,7 +156,7 @@ class AslabController extends Controller
     //Logic menampilkan user yang terdaftar (belum dihapus)
     public function daftarAkun()
     {
-        $akun = User::select('*')->get();
+        $akun = User::with('roles')->get();
         $akundeleted = User::onlyTrashed()->get();
         return view('aslab.daftar-akun', compact('akun', 'akundeleted'));
     }
@@ -178,16 +178,14 @@ class AslabController extends Controller
             'no_wa' => $request->whatsapp,
         ]);
 
-        // Update roles (pivot table)
+        // Update roles (pivot table) - Aslab hanya mengelola role Ketua Tingkat
         $selectedRoles = $request->input('roles', []);
-        foreach (['Asisten Lab', 'Ketua Tingkat'] as $roleName) {
-            $role = Role::where('nama_role', $roleName)->first();
-            if ($role !== null) {
-                if (in_array($roleName, $selectedRoles)) {
-                    $user->roles()->syncWithoutDetaching([$role->id]);
-                } else {
-                    $user->roles()->detach($role->id);
-                }
+        $role = Role::where('nama_role', 'Ketua Tingkat')->first();
+        if ($role !== null) {
+            if (in_array('Ketua Tingkat', $selectedRoles)) {
+                $user->roles()->syncWithoutDetaching([$role->id]);
+            } else {
+                $user->roles()->detach($role->id);
             }
         }
         return redirect()->route('aslab.daftar-akun')->with('success', 'Data akun berhasil diperbarui.');
