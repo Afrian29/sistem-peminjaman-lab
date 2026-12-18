@@ -6,10 +6,10 @@
             <i class="bi bi-people-fill me-2"></i>Daftar Akun
         </h5>
         <!-- <div>
-                                <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">
-                                    <i class="bi bi-plus-circle"></i> Tambah
-                                </a>
-                            </div> -->
+                                        <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">
+                                            <i class="bi bi-plus-circle"></i> Tambah
+                                        </a>
+                                    </div> -->
     </div>
 @endsection
 
@@ -95,7 +95,7 @@
                         <div class="modal-body">
                             <div class="mb-3">
                                 <label class="form-label">NIM / NIP</label>
-                                <input type="text" id="edit_nim" class="form-control" disabled>
+                                <input type="text" id="edit_nim" class="form-control" readonly>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Nama</label>
@@ -116,9 +116,9 @@
                             <div class="mb-3">
                                 <label class="form-label d-block">Role Tambahan</label>
                                 <!-- <div class="form-check form-check-inline">
-                                                    <input class="form-check-input" type="checkbox" name="roles[]" id="role_aslab" value="Asisten Lab">
-                                                    <label class="form-check-label" for="role_aslab">Asisten Lab</label>
-                                                </div> -->
+                                                            <input class="form-check-input" type="checkbox" name="roles[]" id="role_aslab" value="Asisten Lab">
+                                                            <label class="form-check-label" for="role_aslab">Asisten Lab</label>
+                                                        </div> -->
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="checkbox" name="roles[]" id="role_ketua"
                                         value="Ketua Tingkat">
