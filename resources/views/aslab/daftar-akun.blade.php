@@ -6,10 +6,10 @@
             <i class="bi bi-people-fill me-2"></i>Daftar Akun
         </h5>
         <!-- <div>
-                    <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">
-                        <i class="bi bi-plus-circle"></i> Tambah
-                    </a>
-                </div> -->
+                                <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">
+                                    <i class="bi bi-plus-circle"></i> Tambah
+                                </a>
+                            </div> -->
     </div>
 @endsection
 
@@ -99,26 +99,26 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Nama</label>
-                                <input type="text" name="name" id="edit_name" class="form-control" required disabled>
+                                <input type="text" name="name" id="edit_name" class="form-control" readonly>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Email</label>
-                                <input type="email" name="email" id="edit_email" class="form-control" required disabled>
+                                <input type="email" name="email" id="edit_email" class="form-control" readonly>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Kelas / Jurusan</label>
-                                <input type="text" name="kelas_jurusan" id="edit_kelas" class="form-control" disabled>
+                                <input type="text" name="kelas_jurusan" id="edit_kelas" class="form-control" readonly>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">WhatsApp</label>
-                                <input type="text" name="whatsapp" id="edit_whatsapp" class="form-control" disabled>
+                                <input type="text" name="whatsapp" id="edit_whatsapp" class="form-control" readonly>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label d-block">Role Tambahan</label>
                                 <!-- <div class="form-check form-check-inline">
-                                        <input class="form-check-input" type="checkbox" name="roles[]" id="role_aslab" value="Asisten Lab">
-                                        <label class="form-check-label" for="role_aslab">Asisten Lab</label>
-                                    </div> -->
+                                                    <input class="form-check-input" type="checkbox" name="roles[]" id="role_aslab" value="Asisten Lab">
+                                                    <label class="form-check-label" for="role_aslab">Asisten Lab</label>
+                                                </div> -->
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="checkbox" name="roles[]" id="role_ketua"
                                         value="Ketua Tingkat">
