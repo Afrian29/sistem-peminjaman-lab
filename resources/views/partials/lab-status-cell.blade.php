@@ -20,9 +20,11 @@
             data-status="{{ $infoStatus['status'] }}"
             data-nama="{{ $lab->nama_lab }}"
             data-kelas="{{ $infoStatus['kelas'] }}"
-            data-jam="{{ $infoStatus['jam'] }}">
+            data-jam="{{ $infoStatus['jam'] }}"
+            data-tipe="{{ $infoStatus['tipe'] ?? '' }}">
             {{ $infoStatus['label'] }}
         </button>
+        <small class="d-block text-secondary mt-1">{{ $infoStatus['tipe'] ?? '' }}</small>
     @else
         <form action="{{ route($toggleRoute, $lab) }}" method="POST" class="d-inline-block">
             @csrf

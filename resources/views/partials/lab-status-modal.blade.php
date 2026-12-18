@@ -33,17 +33,20 @@
             const nama = btn.dataset.nama;
             const kelas = btn.dataset.kelas;
             const jam = btn.dataset.jam;
+            const tipe = btn.dataset.tipe;
 
             const pesan = document.getElementById('labStatusModalPesan');
             const saran = document.getElementById('labStatusModalSaran');
 
             if (status === 'dipinjam') {
-                pesan.innerHTML = '<strong>' + nama + '</strong> sedang dipinjam oleh <strong>' + kelas +
+                pesan.innerHTML = '<strong>' + nama + '</strong> sedang dipinjam' +
+                    (tipe ? ' (' + tipe + ')' : '') + ' oleh <strong>' + kelas +
                     '</strong> pada jam <strong>' + jam +
                     '</strong>. Status tidak dapat diubah menjadi Maintenance selama peminjaman masih berlangsung.';
                 saran.textContent = 'Status dapat diubah setelah kunci dikembalikan dan peminjaman selesai.';
             } else {
-                pesan.innerHTML = '<strong>' + nama + '</strong> sedang dipakai untuk jadwal tetap kelas <strong>' + kelas +
+                pesan.innerHTML = '<strong>' + nama + '</strong> sedang terjadwal' +
+                    (tipe ? ' untuk peminjaman ' + tipe : '') + ' kelas <strong>' + kelas +
                     '</strong> pada jam <strong>' + jam +
                     '</strong>. Status tidak dapat diubah menjadi Maintenance selama jadwal tersebut berlangsung.';
                 saran.textContent = 'Status dapat diubah setelah jadwal tersebut selesai.';

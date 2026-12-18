@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Role;
+use App\Services\LabAvailabilityService;
 
 class AslabController extends Controller
 {
@@ -36,6 +37,23 @@ class AslabController extends Controller
         $validated = $request->validate([
             'catatan_aslab' => 'nullable|string|max:500',
         ]);
+
+        // Penjaga terakhir: satu kelas dan angkatan hanya dapat memakai satu
+        // lab pada waktu yang sama. Yang pertama disetujui menang.
+        $bentrokKelas = app(LabAvailabilityService::class)->bentrokKelas(
+            $peminjaman->user->kelas_jurusan,
+            $peminjaman->user->angkatan,
+            $peminjaman->tanggal_peminjaman->toDateString(),
+            $peminjaman->jam_mulai,
+            $peminjaman->jam_selesai,
+            ['disetujui'],
+            $peminjaman->id,
+        );
+
+        if ($bentrokKelas) {
+            return back()->with('error', 'Pengajuan tidak dapat disetujui. ' . $bentrokKelas);
+        }
+
         $peminjaman->update([
             'status' => 'disetujui',
             'verified_by' => auth()->id(),
@@ -154,7 +172,19 @@ class AslabController extends Controller
             ->firstOrFail();
 
         $data = ['keting' => $request->boolean('keting')];
+            if ($data['keting']) {
 
+        // User::where('kelas_jurusan', $user->kelas_jurusan)
+
+        //     ->where('angkatan', $user->angkatan)
+
+        //     ->whereKeyNot($user->id)
+
+        //     ->where('keting', true)
+
+        //     ->update(['keting' => false]);
+
+}
         $user->update($data);
 
         return redirect()->route('aslab.daftar-akun')->with('success', "Status keting {$user->name} berhasil diperbarui.");
