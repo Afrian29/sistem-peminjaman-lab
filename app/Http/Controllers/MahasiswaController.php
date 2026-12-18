@@ -326,6 +326,11 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Kunci hanya dapat diambil pada tanggal peminjaman.');
         }
 
+        $waktuMulai = Carbon::parse($peminjaman->tanggal_peminjaman->toDateString() . ' ' . $peminjaman->jam_mulai);
+        if (now()->lt($waktuMulai)) {
+            return back()->with('error', 'Kunci belum dapat diambil sebelum waktu peminjaman dimulai.');
+        }
+
         if (Carbon::parse($peminjaman->jam_selesai)->lte(now())) {
             return back()->with('error', 'Waktu peminjaman sudah berakhir. Kunci tidak dapat diambil lagi.');
         }
