@@ -43,9 +43,9 @@
     }
 
     .heading-table-red {
-      --bs-table-bg: black;
+      --bs-table-bg: #D31F28;
       --bs-table-color: white;
-      background-color: black !important;
+      background-color: #D31F28 !important;
       color: white;
     }
 

@@ -91,7 +91,7 @@
                 </div><br>
 
                 <!-- Card 2 Untuk Yang menampilkan akun yang sudah dihapus-->
-                <div class="card" style="background-color: #541920; !important">
+                <div class="card" style="background-color: #D31F28; !important">
                     <!-- Card Header -->
                     <div class="card-header">
                         <h1 style="color: white; !important;">Akun yang sudah dihapus</h1>
@@ -102,7 +102,7 @@
                     <div class="card-body">
                         <div class="border rounded-1 overflow-auto">
                             <table class="table table-bordered text-center align-middle mb-0">
-                                <thead class="table-dark heading-table-red" style="font-weight: bold;">
+                                <thead class="table" style="font-weight: bold;">
                                     <tr>
                                         <th scope="row">Nama</th>
                                         <th scope="row">Email</th>
@@ -114,7 +114,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach ($akundeleted as $user)
+                                    @forelse ($akundeleted as $user)
                                         <tr>
                                             <td>{{$user->name }}</td>
                                             <td>{{$user->email}}</td>
@@ -148,7 +148,14 @@
                                                 </div>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="8" class="text-center text-muted py-4">
+                                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                                Belum ada akun non aktif.
+                                            </td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>
