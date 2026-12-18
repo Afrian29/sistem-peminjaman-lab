@@ -161,6 +161,27 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Jadwal ini sudah dibatalkan untuk kelas Anda hari ini.');
         }
 
+        // Jadwal tetap melibatkan seluruh kelas, tetapi peminjaman non-jadwal
+        // terikat ke pengajunya. Jadi yang menghalangi konfirmasi hanya
+        // peminjaman disetujui milik keting sendiri, karena keting yang harus
+        // mengonfirmasi dan mengambil kunci. Peminjaman mahasiswa sekelas
+        // lain tidak menghalangi kelasnya, dan yang masih pending juga tidak.
+        $bentrokKelas = app(LabAvailabilityService::class)->bentrokKelas(
+            $jadwal->kelas_prodi,
+            $jadwal->angkatan,
+            now()->toDateString(),
+            $jadwal->jam_mulai,
+            $jadwal->jam_selesai,
+            ['disetujui'],
+            null,
+            $jadwal,
+            auth()->id(),
+        );
+
+        if ($bentrokKelas) {
+            return back()->with('error', $bentrokKelas . ' Batalkan peminjaman tersebut terlebih dahulu, atau batalkan jadwal tetap ini.');
+        }
+
         $this->simpanStatusJadwal($jadwal, 'disetujui');
 
         return redirect()->route('mahasiswa.beranda');
@@ -558,15 +579,20 @@ class MahasiswaController extends Controller
             ->get();
 
         foreach ($jadwalBentrokList as $jadwalBentrok) {
-            $sudahDibatalkan = Peminjaman::where('lab_id', $validated['lab_id'])
+            $barisSlot = Peminjaman::with('logKunci')
+                ->where('lab_id', $validated['lab_id'])
                 ->where('tipe_peminjaman', 'jadwal_tetap')
                 ->whereDate('tanggal_peminjaman', $validated['tanggal_peminjaman'])
                 ->where('jam_mulai', $jadwalBentrok->jam_mulai)
                 ->where('jam_selesai', $jadwalBentrok->jam_selesai)
-                ->where('status', 'dibatalkan')
-                ->exists();
+                ->get();
 
-            if (!$sudahDibatalkan) {
+            $slotBebas = ($barisSlot->where('status', 'dibatalkan')->isNotEmpty()
+                    || $barisSlot->contains(fn ($baris) => $baris->status === 'selesai'
+                        || $baris->logKunci?->status_kunci === 'sudah_dikembalikan'))
+                && $barisSlot->whereIn('status', ['pending', 'disetujui'])->isEmpty();
+
+            if (!$slotBebas) {
                 $rentang = substr($jadwalBentrok->jam_mulai, 0, 5) . '-' . substr($jadwalBentrok->jam_selesai, 0, 5);
                 return back()->withErrors([
                     'jam_mulai' => "Lab ini sedang terjadwal pada jam {$rentang} dan tidak dapat dipinjam.",
@@ -585,6 +611,28 @@ class MahasiswaController extends Controller
             $rentang = substr($peminjamanBentrok->jam_mulai, 0, 5) . '-' . substr($peminjamanBentrok->jam_selesai, 0, 5);
             return back()->withErrors([
                 'jam_mulai' => "Lab ini sudah memiliki pengajuan pada jam {$rentang} dan tidak dapat diajukan.",
+            ])->withInput();
+        }
+
+        // Peminjaman non-jadwal terikat ke pengajunya, jadi bentrok peminjaman
+        // hanya dihitung dari peminjaman mahasiswa itu sendiri. Jadwal tetap
+        // tetap dihitung per kelas dan angkatan karena melibatkan seluruh
+        // mahasiswa di kelas tersebut, termasuk pengaju ini.
+        $bentrokKelas = app(LabAvailabilityService::class)->bentrokKelas(
+            auth()->user()->kelas_jurusan,
+            auth()->user()->angkatan,
+            $validated['tanggal_peminjaman'],
+            $jamMulai,
+            $jamSelesai,
+            ['pending', 'disetujui'],
+            null,
+            null,
+            auth()->id(),
+        );
+
+        if ($bentrokKelas) {
+            return back()->withErrors([
+                'jam_mulai' => $bentrokKelas,
             ])->withInput();
         }
 

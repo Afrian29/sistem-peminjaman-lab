@@ -226,6 +226,96 @@ class LabAvailabilityService
     }
 
     /**
+     * Bentrok pemakaian lab untuk satu kelas dan angkatan pada tanggal dan jam
+     * tertentu, di lab mana pun. Mengembalikan pesan alasan bentrok, atau null
+     * bila kelas itu bebas pada rentang tersebut.
+     *
+     * Yang dihitung: peminjaman berstatus $statusPeminjaman, serta slot jadwal
+     * tetap kelas itu sendiri yang belum dibatalkan dan belum selesai.
+     * Peminjaman non-jadwal terikat ke mahasiswa pengajunya, jadi bila
+     * $userId diberikan, peminjaman yang dihitung hanya milik mahasiswa itu;
+     * tanpa $userId, peminjaman sekelas dan seangkatan yang dihitung.
+     * Jadwal tetap selalu dihitung per kelas dan angkatan karena melibatkan
+     * seluruh mahasiswa di kelas tersebut. Jam yang bersentuhan persis
+     * (selesai 11:00, mulai 11:00) tidak dianggap bentrok.
+     */
+    public function bentrokKelas(
+        string $kelas,
+        string $angkatan,
+        string $tanggal,
+        string $jamMulai,
+        string $jamSelesai,
+        array $statusPeminjaman = ['pending', 'disetujui'],
+        ?int $abaikanPeminjamanId = null,
+        ?JadwalTetap $abaikanJadwal = null,
+        ?int $userId = null,
+    ): ?string {
+        $jamMulai = strlen($jamMulai) === 5 ? $jamMulai . ':00' : $jamMulai;
+        $jamSelesai = strlen($jamSelesai) === 5 ? $jamSelesai . ':00' : $jamSelesai;
+
+        $peminjamanBentrok = Peminjaman::with(['user', 'lab'])
+            ->whereDate('tanggal_peminjaman', $tanggal)
+            ->whereIn('status', $statusPeminjaman)
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->when($userId, fn ($q) => $q->where('user_id', $userId))
+            ->when(!$userId, fn ($q) => $q->whereHas('user', fn ($q2) => $q2->where('kelas_jurusan', $kelas)->where('angkatan', $angkatan)))
+            ->when($abaikanPeminjamanId, fn ($q) => $q->whereKeyNot($abaikanPeminjamanId))
+            ->when($abaikanJadwal, fn ($q) => $q->whereNot(fn ($q2) => $q2
+                ->where('tipe_peminjaman', 'jadwal_tetap')
+                ->where('lab_id', $abaikanJadwal->lab_id)
+                ->where('jam_mulai', $abaikanJadwal->jam_mulai)
+                ->where('jam_selesai', $abaikanJadwal->jam_selesai)))
+            ->orderBy('jam_mulai')
+            ->first();
+
+        if ($peminjamanBentrok) {
+            $tipe = $peminjamanBentrok->tipe_peminjaman === 'jadwal_tetap' ? 'Jadwal Tetap' : 'Non-Jadwal';
+            $rentang = substr($peminjamanBentrok->jam_mulai, 0, 5) . '-' . substr($peminjamanBentrok->jam_selesai, 0, 5);
+            $status = $peminjamanBentrok->status === 'pending' ? 'dalam pengajuan' : 'disetujui';
+
+            if ($userId) {
+                return "Anda sudah memiliki peminjaman {$tipe} di {$peminjamanBentrok->lab->nama_lab} pada jam {$rentang} (status {$status}). Satu mahasiswa hanya dapat memakai satu lab pada waktu yang sama.";
+            }
+
+            return "Kelas Anda sudah memiliki peminjaman {$tipe} di {$peminjamanBentrok->lab->nama_lab} pada jam {$rentang} oleh {$peminjamanBentrok->user->name} (status {$status}). Satu kelas hanya dapat memakai satu lab pada waktu yang sama.";
+        }
+
+        $hariMap = [1 => 'senin', 2 => 'selasa', 3 => 'rabu', 4 => 'kamis', 5 => 'jumat', 6 => 'sabtu', 7 => 'minggu'];
+        $hari = $hariMap[\Carbon\Carbon::parse($tanggal)->dayOfWeekIso];
+
+        $jadwalBentrokList = JadwalTetap::with('lab')
+            ->where('hari', $hari)
+            ->where('kelas_prodi', $kelas)
+            ->where('angkatan', $angkatan)
+            ->where('jam_mulai', '<', $jamSelesai)
+            ->where('jam_selesai', '>', $jamMulai)
+            ->when($abaikanJadwal, fn ($q) => $q->whereKeyNot($abaikanJadwal->id))
+            ->orderBy('jam_mulai')
+            ->get();
+
+        if ($jadwalBentrokList->isNotEmpty()) {
+            $barisJadwal = Peminjaman::with('logKunci')
+                ->where('tipe_peminjaman', 'jadwal_tetap')
+                ->whereDate('tanggal_peminjaman', $tanggal)
+                ->get();
+
+            foreach ($jadwalBentrokList as $jadwalBentrok) {
+                if ($this->slotJadwalDibatalkan($barisJadwal, $jadwalBentrok)
+                    || $this->slotJadwalSelesai($barisJadwal, $jadwalBentrok)) {
+                    continue;
+                }
+
+                $rentang = substr($jadwalBentrok->jam_mulai, 0, 5) . '-' . substr($jadwalBentrok->jam_selesai, 0, 5);
+
+                return "Kelas Anda sudah memiliki jadwal tetap {$jadwalBentrok->mata_kuliah} di {$jadwalBentrok->lab->nama_lab} pada jam {$rentang}. Satu kelas hanya dapat memakai satu lab pada waktu yang sama.";
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Alasan sebuah lab tidak boleh diubah menjadi maintenance saat ini.
      */
     public function alasanTidakBisaMaintenance(Lab $lab): ?string
