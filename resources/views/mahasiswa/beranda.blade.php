@@ -142,6 +142,11 @@
                                             <span class="badge bg-success-subtle text-success-emphasis px-3 py-2 rounded-2">
                                                 Disetujui
                                             </span>
+                                            @if ($peminjamanAktif->tanggal_peminjaman->isTomorrow())
+                                                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-2">
+                                                    Besok
+                                                </span>
+                                            @endif
                                         @elseif ($peminjamanAktif->status === 'pending')
                                             <span class="badge bg-warning text-dark px-3 py-2 rounded-2">
                                                 Pending
@@ -160,10 +165,24 @@
                                         </div>
                                     @elseif ($peminjamanAktif->tanggal_peminjaman->isToday()
                                         && \Carbon\Carbon::parse($peminjamanAktif->jam_selesai)->isFuture())
+                                        @php
+                                            $menitLebihAwal = $peminjamanAktif->tipe_peminjaman === 'jadwal_tetap'
+                                                ? $menitAmbilKunciSebelumJadwalTetap
+                                                : 0;
+                                            $waktuBolehAmbilKunci = \Carbon\Carbon::parse($peminjamanAktif->jam_mulai)
+                                                ->subMinutes($menitLebihAwal);
+                                            $belumMulai = now()->lt($waktuBolehAmbilKunci);
+                                        @endphp
+                                        @if ($belumMulai)
+                                            <small class="text-secondary d-block mb-2">
+                                                Kunci dapat diambil mulai pukul {{ $waktuBolehAmbilKunci->format('H:i') }}@if ($menitLebihAwal > 0) ({{ $menitLebihAwal }} menit sebelum jadwal)@endif.
+                                            </small>
+                                        @endif
                                         <div class="row g-2">
                                             <div class="col-md-6">
                                                 <button type="button" class="btn red-bg w-100 py-2 fw-medium"
-                                                    data-bs-toggle="modal" data-bs-target="#ambilKunciModal-{{ $peminjamanAktif->id }}">
+                                                    data-bs-toggle="modal" data-bs-target="#ambilKunciModal-{{ $peminjamanAktif->id }}"
+                                                    {{ $belumMulai ? 'disabled' : '' }}>
                                                     Ambil Kunci
                                                 </button>
                                             </div>
@@ -214,13 +233,31 @@
 
                 <div class="card mb-4">
                     <div class="card-header">
-                        <h5 class="card-title mb-0">Jadwal tetap kelas Anda hari ini</h5>
+                        <h5 class="card-title mb-0">Jadwal tetap kelas Anda</h5>
                     </div>
                     <div class="card-body">
                         @php
                             $isKeting = auth()->user()->hasRole('Ketua Tingkat');
+                            $kelompokJadwal = [
+                                'Hari ini' => $jadwalHariIni,
+                                'Besok' => $jadwalBesok,
+                            ];
                         @endphp
-                        @forelse ($jadwalHariIni as $jadwal)
+                        @foreach ($kelompokJadwal as $labelHari => $daftarJadwal)
+                            <h6 class="fw-bold text-secondary mt-2 mb-1">{{ $labelHari }}</h6>
+                            @forelse ($daftarJadwal as $jadwal)
+                                @php
+                                    $sudahMulai = $labelHari === 'Hari ini'
+                                        && $jadwal->jam_mulai <= now()->format('H:i:s');
+                                    $tanggalSlot = $labelHari === 'Hari ini'
+                                        ? now()->toDateString()
+                                        : now()->addDay()->toDateString();
+                                    $sudahDikonfirmasi = in_array(
+                                        $tanggalSlot . '|' . $jadwal->lab_id . '|' . $jadwal->jam_mulai . '|' . $jadwal->jam_selesai,
+                                        $slotSudahDikonfirmasi,
+                                        true
+                                    );
+                                @endphp
                             <div class="d-flex justify-content-between align-items-center gap-2 py-2">
                                 <div>
                                     <div class="fw-bold text-dark">{{ $jadwal->mata_kuliah }}</div>
@@ -230,16 +267,21 @@
                                     @if ($jadwal->lab->status === \App\Enums\LabStatus::Maintenance)
                                         <small class="text-danger d-block">Lab sedang maintenance — jadwal tidak dapat dikonfirmasi.</small>
                                     @endif
-                                    @if (!$isKeting)
+                                    @if ($sudahDikonfirmasi)
+                                        <small class="text-success d-block">Sudah dikonfirmasi Ketua Tingkat.</small>
+                                    @elseif (!$isKeting)
                                         <small class="text-danger d-block">Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal.</small>
+                                    @endif
+                                    @if ($sudahMulai && !$sudahDikonfirmasi)
+                                        <small class="text-danger d-block">Jadwal sudah mulai, konfirmasi ditutup.</small>
                                     @endif
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                     <form action="{{ route('mahasiswa.jadwal.konfirmasi', $jadwal) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="btn red-bg btn-sm"
-                                            {{ !$isKeting || $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}
-                                            title="{{ !$isKeting ? 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal' : '' }}">
+                                            {{ !$isKeting || $sudahMulai || $sudahDikonfirmasi || $jadwal->lab->status === \App\Enums\LabStatus::Maintenance ? 'disabled' : '' }}
+                                            title="{{ $sudahMulai ? 'Jadwal sudah mulai, konfirmasi ditutup' : (!$isKeting ? 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal' : '') }}">
                                             Konfirmasi Jadwal
                                         </button>
                                     </form>
@@ -258,9 +300,10 @@
                             @else
                                 <div class="mb-3"></div>
                             @endif
-                        @empty
-                            <p class="text-muted text-center my-3">Belum ada jadwal tetap untuk hari ini.</p>
-                        @endforelse
+                            @empty
+                                <p class="text-muted text-center my-3">Belum ada jadwal tetap untuk {{ strtolower($labelHari) }}.</p>
+                            @endforelse
+                        @endforeach
 
                         <a href="{{ route('mahasiswa.ajukan') }}" class="btn red-bg w-100 fw-medium">
                             Ajukan Baru

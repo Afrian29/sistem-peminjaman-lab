@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
 
 class MahasiswaController extends Controller
 {
+    private const MENIT_AMBIL_KUNCI_SEBELUM_JADWAL_TETAP = 0;
+
     private function hariDariTanggal(CarbonInterface $tanggal): string
     {
         $hariMap = [
@@ -47,13 +49,20 @@ class MahasiswaController extends Controller
     return $batas->isToday() ? $batas->format('H:i') : null;
 }
 
+    private function menitAmbilKunciSebelumJadwalTetap(): int
+    {
+        return max(0, self::MENIT_AMBIL_KUNCI_SEBELUM_JADWAL_TETAP);
+    }
+
     // ==================== HALAMAN BERANDA (mahasiswa/beranda) ====================
 
     public function beranda()
     {
         $mahasiswa = auth()->user();
         $hariIni = $this->hariIni();
+        $hariBesok = $this->hariDariTanggal(now()->addDay());
         $tanggalIni = now()->toDateString();
+        $tanggalBesok = now()->addDay()->toDateString();
 
         $labs = Lab::with([
             'peminjamans' => function ($query) {
@@ -74,37 +83,40 @@ class MahasiswaController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
-        $jadwalHariIni = JadwalTetap::with('lab')
-            ->where('hari', $hariIni)
+        $jadwalTetapKelas = JadwalTetap::with('lab')
+            ->whereIn('hari', [$hariIni, $hariBesok])
             ->where('kelas_prodi', $mahasiswa->kelas_jurusan)
             ->where('angkatan', $mahasiswa->angkatan)
             ->orderBy('jam_mulai')
             ->get();
+        $jadwalHariIni = $jadwalTetapKelas->where('hari', $hariIni)->values();
+        $jadwalBesok = $jadwalTetapKelas->where('hari', $hariBesok)->values();
 
-        $peminjamanJadwalHariIni = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
-            ->whereDate('tanggal_peminjaman', $tanggalIni)
+        $peminjamanJadwal = Peminjaman::where('tipe_peminjaman', 'jadwal_tetap')
+            ->whereIn('tanggal_peminjaman', [$tanggalIni, $tanggalBesok])
             ->get();
 
         $statusJadwalSaya = [];
-        $statusSlotJadwal = [];
-        foreach ($jadwalHariIni as $jadwal) {
-            $match = $peminjamanJadwalHariIni
+        foreach ($jadwalTetapKelas as $jadwal) {
+            $tanggalJadwal = $jadwal->hari === $hariIni ? $tanggalIni : $tanggalBesok;
+            $peminjamanTanggalIni = $peminjamanJadwal->filter(
+                fn($p) => substr((string) $p->tanggal_peminjaman, 0, 10) === $tanggalJadwal
+            );
+            $match = $peminjamanTanggalIni
                 ->where('user_id', $mahasiswa->id)
                 ->where('lab_id', $jadwal->lab_id)
                 ->where('jam_mulai', $jadwal->jam_mulai)
                 ->where('jam_selesai', $jadwal->jam_selesai)
                 ->first();
             $statusJadwalSaya[$jadwal->id] = $match?->status;
-
-            // Status slot untuk seluruh kelas, agar mahasiswa bukan keting
-            // tahu jadwalnya sudah dikonfirmasi keting atau belum.
-            $slotMatches = $peminjamanJadwalHariIni
-                ->where('lab_id', $jadwal->lab_id)
-                ->where('jam_mulai', $jadwal->jam_mulai)
-                ->where('jam_selesai', $jadwal->jam_selesai);
-            $statusSlotJadwal[$jadwal->id] = $slotMatches->firstWhere('status', 'disetujui')?->status
-                ?? $slotMatches->first()?->status;
         }
+
+        // Slot yang sudah dikonfirmasi keting, agar teman sekelas tahu
+        // jadwalnya sudah dikonfirmasi walaupun barisnya atas nama keting.
+        $slotSudahDikonfirmasi = $peminjamanJadwal
+            ->where('status', 'disetujui')
+            ->map(fn($p) => substr((string) $p->tanggal_peminjaman, 0, 10) . '|' . $p->lab_id . '|' . $p->jam_mulai . '|' . $p->jam_selesai)
+            ->all();
 
         $jamSekarang = now()->format('H:i:s');
         $availability = app(LabAvailabilityService::class);
@@ -112,58 +124,78 @@ class MahasiswaController extends Controller
         $labDipinjam = $availability->dipinjam();
 
         // Slot yang sudah dibatalkan tidak ditawarkan lagi untuk dikonfirmasi.
-        $slotDibatalkan = $peminjamanJadwalHariIni
+        // Kuncinya memakai tanggal, agar pembatalan hari ini tidak ikut
+        // menyembunyikan slot yang sama pada jadwal besok, dan sebaliknya.
+        $slotDibatalkan = $peminjamanJadwal
             ->where('status', 'dibatalkan')
-            ->map(fn($p) => $p->lab_id . '|' . $p->jam_mulai . '|' . $p->jam_selesai)
+            ->map(fn($p) => substr((string) $p->tanggal_peminjaman, 0, 10) . '|' . $p->lab_id . '|' . $p->jam_mulai . '|' . $p->jam_selesai)
             ->all();
 
-        // Hanya tampilkan jadwal tetap yang masih bisa dikonfirmasi hari ini dan jamnya belum lewat
+        $belumDibatalkan = fn($jadwal, string $tanggal) => !in_array(
+            $tanggal . '|' . $jadwal->lab_id . '|' . $jadwal->jam_mulai . '|' . $jadwal->jam_selesai,
+            $slotDibatalkan,
+            true
+        );
+
+        // Jadwal hari ini tetap ditampilkan selama jamnya berjalan, agar
+        // tidak hilang tiba-tiba saat jam mulai tiba. Tombol konfirmasinya
+        // yang dinonaktifkan di Blade mulai jam mulai, dan server tetap
+        // menolak konfirmasi setelah jam mulai.
         $jadwalHariIni = $jadwalHariIni->filter(
             fn($jadwal) => ($statusJadwalSaya[$jadwal->id] ?? null) === null
                 && $jadwal->jam_selesai > $jamSekarang
-                && !in_array(
-                    $jadwal->lab_id . '|' . $jadwal->jam_mulai . '|' . $jadwal->jam_selesai,
-                    $slotDibatalkan,
-                    true
-                )
+                && $belumDibatalkan($jadwal, $tanggalIni)
         )->values();
+
+        // Jadwal besok boleh dikonfirmasi sejak hari ini, jadi tidak ada
+        // saringan jam sekarang untuk kelompok ini.
+        $jadwalBesok = $jadwalBesok->filter(
+            fn($jadwal) => ($statusJadwalSaya[$jadwal->id] ?? null) === null
+                && $belumDibatalkan($jadwal, $tanggalBesok)
+        )->values();
+
+        $menitAmbilKunciSebelumJadwalTetap = $this->menitAmbilKunciSebelumJadwalTetap();
 
         return view('mahasiswa.beranda', compact(
             'mahasiswa',
             'labs',
             'peminjamanAktifs',
             'jadwalHariIni',
-            'statusJadwalSaya',
-            'statusSlotJadwal',
+            'jadwalBesok',
+            'slotSudahDikonfirmasi',
             'labTerjadwal',
-            'labDipinjam'
+            'labDipinjam',
+            'menitAmbilKunciSebelumJadwalTetap'
         ));
     }
 
     public function konfirmasiJadwal(JadwalTetap $jadwal)
     {
         abort_unless(auth()->user()->hasRole('Ketua Tingkat'), 403, 'Hanya Ketua Tingkat yang dapat mengonfirmasi jadwal.');
-        $this->pastikanJadwalMilikMahasiswa($jadwal);
+        $tanggalJadwal = $this->pastikanJadwalMilikMahasiswa($jadwal);
 
         if ($jadwal->lab->status === LabStatus::Maintenance) {
             return back()->with('error', 'Laboratorium sedang dalam masa maintenance dan tidak bisa dikonfirmasi.');
         }
 
-        if (Carbon::parse($jadwal->jam_selesai)->lte(now())) {
-            return back()->with('error', 'Jadwal ini sudah berakhir dan tidak dapat dikonfirmasi lagi.');
+        // Konfirmasi tutup tepat saat jam mulai tiba. Jadwal besok yang
+        // dikonfirmasi sejak hari ini selalu lolos pemeriksaan ini karena
+        // tanggalnya masih di masa depan.
+        if (Carbon::parse($tanggalJadwal . ' ' . $jadwal->jam_mulai)->lte(now())) {
+            return back()->with('error', 'Jadwal ini sudah mulai dan tidak dapat dikonfirmasi lagi.');
         }
 
         // Tolak konfirmasi jika slot jadwal sudah dibatalkan
         $sudahDibatalkan = Peminjaman::where('lab_id', $jadwal->lab_id)
             ->where('tipe_peminjaman', 'jadwal_tetap')
-            ->whereDate('tanggal_peminjaman', now()->toDateString())
+            ->whereDate('tanggal_peminjaman', $tanggalJadwal)
             ->where('jam_mulai', $jadwal->jam_mulai)
             ->where('jam_selesai', $jadwal->jam_selesai)
             ->where('status', 'dibatalkan')
             ->exists();
 
         if ($sudahDibatalkan) {
-            return back()->with('error', 'Jadwal ini sudah dibatalkan untuk kelas Anda hari ini.');
+            return back()->with('error', 'Jadwal ini sudah dibatalkan untuk kelas Anda pada tanggal tersebut.');
         }
 
         // Jadwal tetap melibatkan seluruh kelas, tetapi peminjaman non-jadwal
@@ -174,7 +206,7 @@ class MahasiswaController extends Controller
         $bentrokKelas = app(LabAvailabilityService::class)->bentrokKelas(
             $jadwal->kelas_prodi,
             $jadwal->angkatan,
-            now()->toDateString(),
+            $tanggalJadwal,
             $jadwal->jam_mulai,
             $jadwal->jam_selesai,
             ['disetujui'],
@@ -187,7 +219,7 @@ class MahasiswaController extends Controller
             return back()->with('error', $bentrokKelas . ' Batalkan peminjaman tersebut terlebih dahulu, atau batalkan jadwal tetap ini.');
         }
 
-        $this->simpanStatusJadwal($jadwal, 'disetujui');
+        $this->simpanStatusJadwal($jadwal, 'disetujui', $tanggalJadwal);
 
         return redirect()->route('mahasiswa.beranda');
     }
@@ -196,14 +228,14 @@ class MahasiswaController extends Controller
     {
         abort_unless(auth()->user()->hasRole('Ketua Tingkat'), 403, 'Hanya Ketua Tingkat yang dapat membatalkan jadwal.');
 
-        $this->pastikanJadwalMilikMahasiswa($jadwal);
+        $tanggalJadwal = $this->pastikanJadwalMilikMahasiswa($jadwal);
 
         // Cek baris milik mahasiswa yang menekan tombol
         $barisSaya = Peminjaman::with('logKunci')
             ->where('user_id', auth()->id())
             ->where('lab_id', $jadwal->lab_id)
             ->where('tipe_peminjaman', 'jadwal_tetap')
-            ->whereDate('tanggal_peminjaman', now()->toDateString())
+            ->whereDate('tanggal_peminjaman', $tanggalJadwal)
             ->where('jam_mulai', $jadwal->jam_mulai)
             ->where('jam_selesai', $jadwal->jam_selesai)
             ->first();
@@ -217,11 +249,11 @@ class MahasiswaController extends Controller
             return back()->with('error', 'Peminjaman Anda pada jadwal ini sudah selesai dan tidak dapat dibatalkan.');
         }
 
-        DB::transaction(function () use ($jadwal) {
+        DB::transaction(function () use ($jadwal, $tanggalJadwal) {
             // Batalkan seluruh konfirmasi pada slot ini kecuali yang kuncinya masih dipinjam
             Peminjaman::where('lab_id', $jadwal->lab_id)
                 ->where('tipe_peminjaman', 'jadwal_tetap')
-                ->whereDate('tanggal_peminjaman', now()->toDateString())
+                ->whereDate('tanggal_peminjaman', $tanggalJadwal)
                 ->where('jam_mulai', $jadwal->jam_mulai)
                 ->where('jam_selesai', $jadwal->jam_selesai)
                 ->whereIn('status', ['pending', 'disetujui'])
@@ -229,12 +261,12 @@ class MahasiswaController extends Controller
                 ->update(['status' => 'dibatalkan']);
 
             // Catat penanda batal untuk mahasiswa yang menekan tombol
-            $this->simpanStatusJadwal($jadwal, 'dibatalkan');
+            $this->simpanStatusJadwal($jadwal, 'dibatalkan', $tanggalJadwal);
         });
 
         $masihAdaKunciDiLuar = Peminjaman::where('lab_id', $jadwal->lab_id)
             ->where('tipe_peminjaman', 'jadwal_tetap')
-            ->whereDate('tanggal_peminjaman', now()->toDateString())
+            ->whereDate('tanggal_peminjaman', $tanggalJadwal)
             ->where('jam_mulai', $jadwal->jam_mulai)
             ->where('jam_selesai', $jadwal->jam_selesai)
             ->whereHas('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
@@ -254,7 +286,7 @@ class MahasiswaController extends Controller
         }
 
         // Pembatalan jadwal tetap hanya wewenang ketua tingkat.
-        if ($peminjaman->tipe_peminjaman === 'jadwal_tetap' && !auth()->user()->keting) {
+        if ($peminjaman->tipe_peminjaman === 'jadwal_tetap' && !auth()->user()->hasRole('Ketua Tingkat')) {
             abort(403, 'Hanya ketua tingkat yang dapat membatalkan jadwal tetap.');
         }
 
@@ -334,6 +366,9 @@ class MahasiswaController extends Controller
         }
 
         $waktuMulai = Carbon::parse($peminjaman->tanggal_peminjaman->toDateString() . ' ' . $peminjaman->jam_mulai);
+        if ($peminjaman->tipe_peminjaman === 'jadwal_tetap') {
+            $waktuMulai->subMinutes($this->menitAmbilKunciSebelumJadwalTetap());
+        }
         if (now()->lt($waktuMulai)) {
             return back()->with('error', 'Kunci belum dapat diambil sebelum waktu peminjaman dimulai.');
         }
@@ -441,31 +476,45 @@ class MahasiswaController extends Controller
         return redirect()->route('mahasiswa.beranda')->with('success', 'Kunci berhasil dikembalikan. Peminjaman telah selesai.');
     }
 
-    private function pastikanJadwalMilikMahasiswa(JadwalTetap $jadwal): void
+    /**
+     * Memastikan jadwal tetap milik kelas mahasiswa dan jatuh pada hari ini
+     * atau besok, lalu mengembalikan tanggal jadwal tersebut. Jadwal besok
+     * boleh dikonfirmasi sejak hari ini, sehingga tanggalnya besok.
+     */
+    private function pastikanJadwalMilikMahasiswa(JadwalTetap $jadwal): string
     {
         $mahasiswa = auth()->user();
+        $tanggalJadwal = match ($jadwal->hari) {
+            $this->hariIni() => now()->toDateString(),
+            $this->hariDariTanggal(now()->addDay()) => now()->addDay()->toDateString(),
+            default => null,
+        };
+
         if (
             $jadwal->kelas_prodi !== $mahasiswa->kelas_jurusan ||
             $jadwal->angkatan !== $mahasiswa->angkatan ||
-            $jadwal->hari !== $this->hariIni()
+            $tanggalJadwal === null
         ) {
-            abort(403, 'Jadwal tetap ini bukan milik kelas Anda hari ini.');
+            abort(403, 'Jadwal tetap ini bukan milik kelas Anda hari ini atau besok.');
         }
 
-        // Konfirmasi dan pembatalan jadwal tetap hanya wewenang ketua tingkat.
-        if (!$mahasiswa->keting) {
+        // Konfirmasi dan pembatalan jadwal tetap hanya wewenang ketua
+        // tingkat, ditentukan lewat role Ketua Tingkat.
+        if (!$mahasiswa->hasRole('Ketua Tingkat')) {
             abort(403, 'Hanya ketua tingkat yang dapat mengonfirmasi atau membatalkan jadwal tetap.');
         }
+
+        return $tanggalJadwal;
     }
 
-    private function simpanStatusJadwal(JadwalTetap $jadwal, string $status): void
+    private function simpanStatusJadwal(JadwalTetap $jadwal, string $status, string $tanggalJadwal): void
     {
         Peminjaman::updateOrCreate(
             [
                 'user_id' => auth()->id(),
                 'lab_id' => $jadwal->lab_id,
                 'tipe_peminjaman' => 'jadwal_tetap',
-                'tanggal_peminjaman' => now()->toDateString(),
+                'tanggal_peminjaman' => $tanggalJadwal,
                 'jam_mulai' => $jadwal->jam_mulai,
                 'jam_selesai' => $jadwal->jam_selesai,
             ],
