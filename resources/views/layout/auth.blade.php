@@ -37,6 +37,10 @@
             </div>
 
             <p class="brand-foot">Sistem Informasi Peminjaman Lab Komputer</p>
+            <a href="{{route('welcome')}}" style="text-decoration: none!important;"><button type="button"
+                    class="btn btn-primary"
+                    style="text-decoration: none !important; background-color: white !important; color:#D31F28"><i
+                        class="bi bi-house-fill"></i>Home</button></a>
             <p class="brand-tagline">Sistem Informasi Peminjaman Lab Komputer, Kampus 4 Universitas Negeri Gorontalo.
             </p>
         </div>

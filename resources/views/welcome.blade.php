@@ -233,7 +233,7 @@
                 </tr>
               </thead>
               <tbody>
-                @foreach ($lab as $i)
+                @forelse ($lab as $i)
                   @php
                     $peminjaman = null;
                     $jamSekarang = now()->format('H:i');
@@ -277,22 +277,22 @@
                         </div>
                       @endif
                       <!-- @if ($i->status->value === 'maintenance')
-                          <div class="btn btn-warning">
-                            Maintenance
-                          </div>
-                        @elseif ($peminjaman?->status === 'disetujui')
-                          <div class="btn btn-primary">
-                            Terjadwal
-                          </div>
-                        @elseif($peminjaman?->status === 'pending')
-                          <div class="btn btn-primary">
-                            Terjadwal
-                          </div>
-                        @else
-                          <div class="btn btn-success">
-                            Tersedia
-                          </div>
-                        @endif -->
+                                    <div class="btn btn-warning">
+                                      Maintenance
+                                    </div>
+                                  @elseif ($peminjaman?->status === 'disetujui')
+                                    <div class="btn btn-primary">
+                                      Terjadwal
+                                    </div>
+                                  @elseif($peminjaman?->status === 'pending')
+                                    <div class="btn btn-primary">
+                                      Terjadwal
+                                    </div>
+                                  @else
+                                    <div class="btn btn-success">
+                                      Tersedia
+                                    </div>
+                                  @endif -->
                     </td>
                     <!-- kolom 3 -->
                     <td>
@@ -342,7 +342,14 @@
                       </button>
                     </td>
                   </tr>
-                @endforeach
+                @empty
+                  <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                      <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                      Belum ada Laboratorium yang di Inputkan.
+                    </td>
+                  </tr>
+                @endforelse
               </tbody>
             </table>
           </div>
@@ -379,23 +386,31 @@
                     <table class="table table-bordered text-center align-middle mb-0">
                       <thead>
                         <tr>
+                          <!-- kolom 1 -->
                           <th>Waktu</th>
+                          <!-- kolom 2 -->
                           <th>Kelas</th>
+                          <!-- kolom 3 -->
                           <th>Mata Kuliah</th>
+                          <!-- kolom 4 -->
                           <th>Status</th>
                         </tr>
                       </thead>
                       <tbody>
                         @foreach ($jadwalHariIni as $jadwal)
                           <tr>
+                            <!-- kolom waktu -->
                             <td class="fw-bold">
                               {{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}
                             </td>
+                            <!-- kolom kelas -->
                             <td>{{ $jadwal->user?->kelas_jurusan ?? '-' }}</td>
+                            <!-- kolom mata kuliah -->
                             <td>{{ $jadwal->mata_kuliah ?? '-' }}</td>
+                            <!-- kolom status -->
                             <td>
                               @if ($jadwal->status === 'disetujui')
-                                <span class="badge bg-primary px-3 py-2">Disetujui</span>
+                                <span class="badge bg-primary px-3 py-2">Terjadwal</span>
                               @else
                                 <span class="badge bg-info text-dark px-3 py-2">Dalam Pengajuan</span>
                               @endif

@@ -519,13 +519,15 @@ class MahasiswaController extends Controller
                 'jam_selesai' => $jadwal->jam_selesai,
             ],
             [
+                'peminjaman' => $jadwal->mata_kuliah,
                 'mata_kuliah' => $jadwal->mata_kuliah,
                 'keperluan'   => $jadwal->mata_kuliah,
                 'status'      => $status,
             ]
         );
-    }
 
+    }
+        
     // ==================== HALAMAN AJUKAN PEMINJAMAN (mahasiswa/ajukan) ====================
 
     private function semesterMahasiswa($user): int
@@ -702,6 +704,7 @@ class MahasiswaController extends Controller
             'lab_id' => $validated['lab_id'],
             'tipe_peminjaman' => 'non_jadwal',
             'tanggal_peminjaman' => $validated['tanggal_peminjaman'],
+            'peminjaman' => $validated['mata_kuliah'],
             'jam_mulai' => $validated['jam_mulai'],
             'jam_selesai' => $validated['jam_selesai'],
             'mata_kuliah' => $validated['mata_kuliah'],

@@ -78,8 +78,8 @@ Route::middleware(['auth', 'role:Mahasiswa'])->prefix("mahasiswa")->name('mahasi
     Route::post('/peminjaman/{peminjaman}/kembalikan-kunci', [MahasiswaController::class, 'kembalikanKunci'])->name('peminjaman.kembalikan-kunci');
 });
 // Global //
-Route::get('/laboratorium', [PublicLabController::class, 'homepage'])->name('homepage');
-Route::get('/', [PublicLabController::class, 'homepage'])->name('homepage');
+Route::get('/laboratorium', [PublicLabController::class, 'homepage'])->name('welcome');
+Route::get('/', [PublicLabController::class, 'homepage'])->name('welcome');
 
 //AUTH
 // Register

@@ -1,6 +1,6 @@
 <aside class="app-sidebar bg-body shadow">
   <div class="sidebar-brand">
-    <a href="{{route('homepage')}}"><img src="{{ asset('img/jtifmerah.png')}}" alt="Laboratoritum" class="sidebar-logo">
+    <a href="{{route('welcome')}}"><img src="{{ asset('img/jtifmerah.png')}}" alt="Laboratoritum" class="sidebar-logo">
     </a>
   </div>
   <div class="sidebar-wrapper d-flex flex-column h-100">
@@ -18,7 +18,7 @@
     <div class="mt-auto">
       <ul class="nav sidebar-menu flex-column">
         <li class="nav-item">
-          <form action="{{ route('homepage') }}" method="POST">
+          <form action="{{ route('welcome') }}" method="POST">
             @csrf
             <button type="submit" class="nav-link w-100 text-start border-0 red-tx">
               <i class="nav-icon bi bi-box-arrow-right"></i>
