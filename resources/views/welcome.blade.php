@@ -254,45 +254,45 @@
                     <!-- kolom 2 -->
                     <td>
                       @if ($i->status->value === 'maintenance')
-                          <div class="btn btn-warning">
-                              Maintenance
-                          </div>
-                      @elseif (($statusLab[$i->id]['status'] ?? null) === 'dipinjam')
-                          <div class="btn btn-primary">
-                              Dipinjam
-                          </div>
-                          <small class="d-block text-secondary mt-1">
-                              {{ $statusLab[$i->id]['tipe'] }}
-                          </small>
-                      @elseif (($statusLab[$i->id]['status'] ?? null) === 'terjadwal')
-                          <div class="btn btn-info">
-                              Terjadwal
-                          </div>
-                          <small class="d-block text-secondary mt-1">
-                              {{ $statusLab[$i->id]['tipe'] }}
-                          </small>
-                      @else
-                          <div class="btn btn-success">
-                              Tersedia
-                          </div>
-                      @endif
-                      <!-- @if ($i->status->value === 'maintenance')
                         <div class="btn btn-warning">
                           Maintenance
                         </div>
-                      @elseif ($peminjaman?->status === 'disetujui')
+                      @elseif (($statusLabHomepage[$i->id]['status'] ?? null) === 'dipinjam')
                         <div class="btn btn-primary">
+                          Dipinjam
+                        </div>
+                        <small class="d-block text-secondary mt-1">
+                          {{ $statusLabHomepage[$i->id]['tipe'] }}
+                        </small>
+                      @elseif (($statusLabHomepage[$i->id]['status'] ?? null) === 'terjadwal')
+                        <div class="btn btn-info">
                           Terjadwal
                         </div>
-                      @elseif($peminjaman?->status === 'pending')
-                        <div class="btn btn-primary">
-                          Terjadwal
-                        </div>
+                        <small class="d-block text-secondary mt-1">
+                          {{ $statusLabHomepage[$i->id]['tipe'] }}
+                        </small>
                       @else
                         <div class="btn btn-success">
                           Tersedia
                         </div>
-                      @endif -->
+                      @endif
+                      <!-- @if ($i->status->value === 'maintenance')
+                          <div class="btn btn-warning">
+                            Maintenance
+                          </div>
+                        @elseif ($peminjaman?->status === 'disetujui')
+                          <div class="btn btn-primary">
+                            Terjadwal
+                          </div>
+                        @elseif($peminjaman?->status === 'pending')
+                          <div class="btn btn-primary">
+                            Terjadwal
+                          </div>
+                        @else
+                          <div class="btn btn-success">
+                            Tersedia
+                          </div>
+                        @endif -->
                     </td>
                     <!-- kolom 3 -->
                     <td>
@@ -300,8 +300,8 @@
                         <p>-</p>
                       @elseif ($peminjaman?->status === 'disetujui')
                         {{$peminjaman?->user?->kelas_jurusan}}
-                      @elseif (!empty($statusLab[$i->id]))
-                        {{$statusLab[$i->id]['kelas']}}
+                      @elseif (!empty($statusLabHomepage[$i->id]))
+                        {{$statusLabHomepage[$i->id]['kelas']}}
                       @else
                         <p>-</p>
                       @endif
@@ -312,8 +312,8 @@
                         <p>-</p>
                       @elseif ($peminjaman?->status === 'disetujui')
                         {{$peminjaman?->mata_kuliah}}
-                      @elseif (!empty($statusLab[$i->id]))
-                        {{$statusLab[$i->id]['mata_kuliah'] ?? '-'}}
+                      @elseif (!empty($statusLabHomepage[$i->id]))
+                        {{$statusLabHomepage[$i->id]['mata_kuliah'] ?? '-'}}
                       @else
                         <p>-</p>
                       @endif
@@ -324,9 +324,9 @@
                         <p>-</p>
                       @elseif ($peminjaman?->status === 'disetujui')
                         {{substr($peminjaman?->jam_mulai, 0, 5)}} - {{substr($peminjaman?->jam_selesai, 0, 5)}}
-                      @elseif (!empty($statusLab[$i->id]))
-                        {{str_replace('-', ' - ', $statusLab[$i->id]['jam'])}}
-                      @elseif($peminjaman?->status === 'pending') 
+                      @elseif (!empty($statusLabHomepage[$i->id]))
+                        {{str_replace('-', ' - ', $statusLabHomepage[$i->id]['jam'])}}
+                      @elseif($peminjaman?->status === 'pending')
                         {{substr($peminjaman?->jam_mulai, 0, 5)}} - {{substr($peminjaman?->jam_selesai, 0, 5)}}
                       @else
                         <p>-</p>
