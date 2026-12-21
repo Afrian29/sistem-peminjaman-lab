@@ -18,7 +18,7 @@
     <div class="mt-auto">
       <ul class="nav sidebar-menu flex-column">
         <li class="nav-item">
-          <form action="{{ route('welcome') }}" method="POST">
+          <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit" class="nav-link w-100 text-start border-0 red-tx">
               <i class="nav-icon bi bi-box-arrow-right"></i>
