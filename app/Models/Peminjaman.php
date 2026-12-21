@@ -16,7 +16,7 @@ class Peminjaman extends Model
         'lab_id',
         'lab_alternatif_id',
         'verified_by',
-        'peminjaman',
+        // 'peminjaman',
         'tipe_peminjaman',
         'tanggal_peminjaman',
         'jam_mulai',

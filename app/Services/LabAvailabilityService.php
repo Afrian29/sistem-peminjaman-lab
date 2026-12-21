@@ -242,8 +242,8 @@ class LabAvailabilityService
      * (selesai 11:00, mulai 11:00) tidak dianggap bentrok.
      */
     public function bentrokKelas(
-        string $kelas,
-        string $angkatan,
+        ?string $kelas,
+        ?string $angkatan,
         string $tanggal,
         string $jamMulai,
         string $jamSelesai,

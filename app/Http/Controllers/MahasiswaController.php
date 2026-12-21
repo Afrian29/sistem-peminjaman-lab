@@ -706,7 +706,7 @@ class MahasiswaController extends Controller
             'lab_id' => $validated['lab_id'],
             'tipe_peminjaman' => 'non_jadwal',
             'tanggal_peminjaman' => $validated['tanggal_peminjaman'],
-            'peminjaman' => $validated['mata_kuliah'],
+            // 'peminjaman' => $validated['mata_kuliah'],
             'jam_mulai' => $validated['jam_mulai'],
             'jam_selesai' => $validated['jam_selesai'],
             'mata_kuliah' => $validated['mata_kuliah'],
