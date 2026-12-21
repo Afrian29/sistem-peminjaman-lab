@@ -40,14 +40,14 @@ class MahasiswaController extends Controller
         return $this->hariDariTanggal(now());
     }
 
-    
-    private function batasJamMulai(): ?string
-{
-    $batas = now()->addMinute();
 
-   
-    return $batas->isToday() ? $batas->format('H:i') : null;
-}
+    private function batasJamMulai(): ?string
+    {
+        $batas = now()->addMinute();
+
+
+        return $batas->isToday() ? $batas->format('H:i') : null;
+    }
 
     private function menitAmbilKunciSebelumJadwalTetap(): int
     {
@@ -521,13 +521,13 @@ class MahasiswaController extends Controller
             [
                 'peminjaman' => $jadwal->mata_kuliah,
                 'mata_kuliah' => $jadwal->mata_kuliah,
-                'keperluan'   => $jadwal->mata_kuliah,
-                'status'      => $status,
+                'keperluan' => $jadwal->mata_kuliah,
+                'status' => $status,
             ]
         );
 
     }
-        
+
     // ==================== HALAMAN AJUKAN PEMINJAMAN (mahasiswa/ajukan) ====================
 
     private function semesterMahasiswa($user): int
@@ -576,10 +576,10 @@ class MahasiswaController extends Controller
                 "before_or_equal:{$batasMaksimal}",
             ],
             //untuk tes pengajuan peminjaman tanpa batas waktu
-            // 'jam_mulai' => 'required|date_format:H:i|after_or_equal:06:00|before:18:00',
-            // 'jam_selesai' => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
-            'jam_mulai' => 'required|date_format:H:i',
-            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
+            'jam_mulai' => 'required|date_format:H:i|after_or_equal:06:00|before:18:00',
+            'jam_selesai' => 'required|date_format:H:i|after:jam_mulai|before_or_equal:18:00',
+            // 'jam_mulai' => 'required|date_format:H:i',
+            // 'jam_selesai' => 'required|date_format:H:i|after:jam_mulai',
             'keperluan' => 'required|string|max:200',
         ], [
             'tanggal_peminjaman.after_or_equal' => 'Tanggal peminjaman tidak boleh sebelum hari ini.',
@@ -594,8 +594,10 @@ class MahasiswaController extends Controller
             ->setTimeFromTimeString($validated['jam_mulai']);
 
         $batasStr = $this->batasJamMulai();
-        if (Carbon::parse($validated['tanggal_peminjaman'])->isToday()
-            && ($batasStr === null || $mulaiPeminjaman->lt(Carbon::parse($batasStr)))) {
+        if (
+            Carbon::parse($validated['tanggal_peminjaman'])->isToday()
+            && ($batasStr === null || $mulaiPeminjaman->lt(Carbon::parse($batasStr)))
+        ) {
             $pesan = $batasStr
                 ? 'Jam mulai sudah terlewat. Untuk hari ini, pilih jam mulai setelah ' . $batasStr . '.'
                 : 'Untuk hari ini sudah tidak ada jam yang bisa diajukan, silakan pilih tanggal lain.';
@@ -651,8 +653,8 @@ class MahasiswaController extends Controller
                 ->get();
 
             $slotBebas = ($barisSlot->where('status', 'dibatalkan')->isNotEmpty()
-                    || $barisSlot->contains(fn ($baris) => $baris->status === 'selesai'
-                        || $baris->logKunci?->status_kunci === 'sudah_dikembalikan'))
+                || $barisSlot->contains(fn($baris) => $baris->status === 'selesai'
+                    || $baris->logKunci?->status_kunci === 'sudah_dikembalikan'))
                 && $barisSlot->whereIn('status', ['pending', 'disetujui'])->isEmpty();
 
             if (!$slotBebas) {
