@@ -41,7 +41,7 @@ class LabAvailabilityService
 
         // Lab yang kuncinya sedang di luar statusnya Dipinjam, bukan Terjadwal.
         $labKunciKeluar = array_flip(
-            Peminjaman::whereHas('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+            Peminjaman::whereHas('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
                 ->pluck('lab_id')
                 ->all()
         );
@@ -58,8 +58,10 @@ class LabAvailabilityService
                 continue;
             }
 
-            if ($this->slotJadwalDibatalkan($peminjamanJadwalHariIni, $jadwal)
-                || $this->slotJadwalSelesai($peminjamanJadwalHariIni, $jadwal)) {
+            if (
+                $this->slotJadwalDibatalkan($peminjamanJadwalHariIni, $jadwal)
+                || $this->slotJadwalSelesai($peminjamanJadwalHariIni, $jadwal)
+            ) {
                 continue;
             }
 
@@ -78,7 +80,7 @@ class LabAvailabilityService
             ->whereDate('tanggal_peminjaman', $tanggalIni)
             ->where('jam_mulai', '<=', $jamSekarang)
             ->where('jam_selesai', '>', $jamSekarang)
-            ->whereDoesntHave('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+            ->whereDoesntHave('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
             ->get();
 
         foreach ($nonJadwalBerlangsung as $pinjam) {
@@ -111,7 +113,7 @@ class LabAvailabilityService
         // status peminjamannya. Ini juga menahan data lama yang terlanjur dibatalkan
         // saat kunci masih di luar agar lab tidak tampil Tersedia.
         $peminjamanAktif = Peminjaman::with('user')
-            ->whereHas('logKunci', fn ($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+            ->whereHas('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
             ->get();
 
         $hasil = [];
@@ -217,7 +219,7 @@ class LabAvailabilityService
             ->where('jam_selesai', $jadwal->jam_selesai);
 
         $sudahSelesai = $barisSlot->contains(
-            fn ($baris) => $baris->status === 'selesai'
+            fn($baris) => $baris->status === 'selesai'
                 || $baris->logKunci?->status_kunci === 'sudah_dikembalikan'
         );
 
@@ -258,10 +260,10 @@ class LabAvailabilityService
             ->whereIn('status', $statusPeminjaman)
             ->where('jam_mulai', '<', $jamSelesai)
             ->where('jam_selesai', '>', $jamMulai)
-            ->when($userId, fn ($q) => $q->where('user_id', $userId))
-            ->when(!$userId, fn ($q) => $q->whereHas('user', fn ($q2) => $q2->where('kelas_jurusan', $kelas)->where('angkatan', $angkatan)))
-            ->when($abaikanPeminjamanId, fn ($q) => $q->whereKeyNot($abaikanPeminjamanId))
-            ->when($abaikanJadwal, fn ($q) => $q->whereNot(fn ($q2) => $q2
+            ->when($userId, fn($q) => $q->where('user_id', $userId))
+            ->when(!$userId, fn($q) => $q->whereHas('user', fn($q2) => $q2->where('kelas_jurusan', $kelas)->where('angkatan', $angkatan)))
+            ->when($abaikanPeminjamanId, fn($q) => $q->whereKeyNot($abaikanPeminjamanId))
+            ->when($abaikanJadwal, fn($q) => $q->whereNot(fn($q2) => $q2
                 ->where('tipe_peminjaman', 'jadwal_tetap')
                 ->where('lab_id', $abaikanJadwal->lab_id)
                 ->where('jam_mulai', $abaikanJadwal->jam_mulai)
@@ -290,7 +292,7 @@ class LabAvailabilityService
             ->where('angkatan', $angkatan)
             ->where('jam_mulai', '<', $jamSelesai)
             ->where('jam_selesai', '>', $jamMulai)
-            ->when($abaikanJadwal, fn ($q) => $q->whereKeyNot($abaikanJadwal->id))
+            ->when($abaikanJadwal, fn($q) => $q->whereKeyNot($abaikanJadwal->id))
             ->orderBy('jam_mulai')
             ->get();
 
@@ -301,8 +303,10 @@ class LabAvailabilityService
                 ->get();
 
             foreach ($jadwalBentrokList as $jadwalBentrok) {
-                if ($this->slotJadwalDibatalkan($barisJadwal, $jadwalBentrok)
-                    || $this->slotJadwalSelesai($barisJadwal, $jadwalBentrok)) {
+                if (
+                    $this->slotJadwalDibatalkan($barisJadwal, $jadwalBentrok)
+                    || $this->slotJadwalSelesai($barisJadwal, $jadwalBentrok)
+                ) {
                     continue;
                 }
 
