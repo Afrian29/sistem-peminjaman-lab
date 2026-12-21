@@ -805,7 +805,6 @@ class MahasiswaController extends Controller
         if (!Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'Password saat ini tidak sesuai.']);
         }
-
         $user->update([
             'password' => $request->password,
         ]);
