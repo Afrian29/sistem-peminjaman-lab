@@ -64,6 +64,19 @@
       margin: 0;
       padding-top: 50px !important;
       position: relative;
+      overflow-x: clip;
+    }
+
+    #lab {
+      overflow-x: clip;
+    }
+
+    #lab .container {
+      margin-inline: auto;
+    }
+
+    #lab .row {
+      margin-inline: 0;
     }
 
     h1 {
@@ -134,19 +147,123 @@
     }
 
     .card-pak-azhar {
-      width: 80%;
-      margin-right: 60px;
+      width: 100%;
+      margin-right: 0;
     }
 
     @media (max-width: 991.98px) {
-      .card-pak-azhar {
-        width: 80 %;
-        margin-right: 0;
+      .card-pak-azhar .border-end {
+        border-right: 0 !important;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+      }
+    }
+
+    .tombol-utama {
+      min-width: 200px;
+    }
+
+    @media (max-width: 575.98px) {
+      .tombol-utama {
+        width: min(100%, 320px);
+        min-width: 0;
       }
     }
 
     section {
       scroll-margin-top: 85px !important;
+    }
+
+    .card-lab {
+      width: 100%;
+      max-width: 380px;
+      margin-inline: auto !important;
+    }
+
+    .foto-lab {
+      height: 190px;
+      object-fit: cover;
+    }
+
+    .denah-map {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      padding: 8px;
+      overflow-x: auto;
+    }
+
+    .denah-map svg {
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      display: block;
+    }
+
+    .denah-room {
+      cursor: pointer;
+    }
+
+    .denah-room rect {
+      fill: #ffffff;
+      stroke: #dee2e6;
+      stroke-width: 2;
+    }
+
+    .denah-room text {
+      fill: #212529;
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .denah-lab rect {
+      fill: #D31F28;
+      stroke: #a8121a;
+    }
+
+    .denah-lab text {
+      fill: #ffffff;
+    }
+
+    .denah-server rect {
+      fill: #111827;
+      stroke: #111827;
+    }
+
+    .denah-server text {
+      fill: #ffffff;
+    }
+
+    .denah-room.terpilih rect {
+      stroke: #111111;
+      stroke-width: 4;
+    }
+
+    .denah-small {
+      font-size: 11px;
+      font-weight: 700;
+      fill: #6c757d;
+      text-anchor: middle;
+    }
+
+    @media (max-width: 575.98px) {
+      .card-lab {
+        max-width: 350px;
+      }
+
+      .foto-lab {
+        height: 145px;
+      }
+
+      .card-lab .card-body {
+        padding: 1rem;
+      }
+
+      .card-lab .card-title {
+        font-size: 1.05rem;
+      }
     }
   </style>
   <title>Laboratorium Komputer</title>
@@ -175,6 +292,9 @@
           <li class="nav-item">
             <a class="nav-link pink-hover" href="#profil" aria-current="page">Profil</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link pink-hover" href="#" data-bs-toggle="modal" data-bs-target="#modalDenah">Denah Lab</a>
+          </li>
           <li class="nav-item d-flex align-items-center">
             @if (!session('active_role'))
               <a class="btn red-bg px-3 py-1" href="{{route('login')}}">Login</a>
@@ -194,166 +314,143 @@
   <!-- main content -->
   <!-- content 1-->
   <section id="lab" class="py-5 bg-body">
-    <div class="container">
+    <div class="container px-3 px-md-4">
       <div class="app-content-header">
-        <div class="container mb-4">
+        <div class="mb-4 px-0">
           <h1 class="mb-0 flex text-center">
             Kesediaan Lab
           </h1>
-          <div class="d-flex flex-sm-row gap-2 py-4 justify-content-center">
-            <a class="btn red-bg px-3 py-2 rounded-4" style="min-width: 200px;" href="{{route('login')}}">
+          <div class="d-flex flex-column flex-sm-row align-items-center gap-2 py-4 justify-content-center">
+            <a class="btn red-bg px-3 py-2 rounded-4 tombol-utama" href="{{route('login')}}">
               Ajukan Peminjaman
             </a>
-            <a class="btn red-border hoverbtn px-3 py-2 rounded-4" style="min-width: 200px;" href="#alur">
+            <a class="btn red-border hoverbtn px-3 py-2 rounded-4 tombol-utama" href="#alur">
               Alur Peminjaman
             </a>
           </div>
         </div>
       </div>
-      <div class="card shadow">
-        <div class="card-body">
-          <div class="border rounded-2 overflow-auto">
-            <table border="0" class="table table-bordered text-center align-middle mb-0">
-              <thead>
-                <tr>
-                  <!-- kolom 1 -->
-                  <th>Lab</th>
-                  <!-- kolom 2 -->
-                  <th>Status</th>
-                  <!-- kolom 3 -->
-                  <th>Kelas</th>
-                  <!-- kolom 4 -->
-                  <th>Mata Kuliah</th>
-                  <!-- kolom 5 -->
-                  <th>Waktu</th>
-                  <!-- kolom 6 -->
-                  <th>Lokasi</th>
-                  <!-- kolom 7 -->
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                @forelse ($lab as $i)
-                  @php
-                    $peminjaman = null;
-                    $jamSekarang = now()->format('H:i');
-                    foreach ($i->peminjamans as $p) {
-                      if (
-                        $p->status == 'disetujui' &&
-                        substr($p->jam_mulai, 0, 5) <= $jamSekarang &&
-                        substr($p->jam_selesai, 0, 5) > $jamSekarang
-                      ) {
-                        $peminjaman = $p;
-                        break;
-                      }
-                    }
-                  @endphp
-                  <tr>
-                    <!-- kolom 1 -->
-                    <td>{{$i?->nama_lab}}</td>
-                    <!-- kolom 2 -->
-                    <td>
-                      @if ($i->status->value === 'maintenance')
-                        <div class="btn btn-warning">
-                          Maintenance
-                        </div>
-                      @elseif (($statusLabHomepage[$i->id]['status'] ?? null) === 'dipinjam')
-                        <div class="btn btn-primary">
-                          Dipinjam
-                        </div>
-                        <small class="d-block text-secondary mt-1">
-                          {{ $statusLabHomepage[$i->id]['tipe'] }}
-                        </small>
-                      @elseif (($statusLabHomepage[$i->id]['status'] ?? null) === 'terjadwal')
-                        <div class="btn btn-info">
-                          Terjadwal
-                        </div>
-                        <small class="d-block text-secondary mt-1">
-                          {{ $statusLabHomepage[$i->id]['tipe'] }}
-                        </small>
-                      @else
-                        <div class="btn btn-success">
-                          Tersedia
-                        </div>
-                      @endif
-                      <!-- @if ($i->status->value === 'maintenance')
-                                    <div class="btn btn-warning">
-                                      Maintenance
-                                    </div>
-                                  @elseif ($peminjaman?->status === 'disetujui')
-                                    <div class="btn btn-primary">
-                                      Terjadwal
-                                    </div>
-                                  @elseif($peminjaman?->status === 'pending')
-                                    <div class="btn btn-primary">
-                                      Terjadwal
-                                    </div>
-                                  @else
-                                    <div class="btn btn-success">
-                                      Tersedia
-                                    </div>
-                                  @endif -->
-                    </td>
-                    <!-- kolom 3 -->
-                    <td>
-                      @if ($i->status->value === 'maintenance')
-                        <p>-</p>
-                      @elseif ($peminjaman?->status === 'disetujui')
-                        {{$peminjaman?->user?->kelas_jurusan}}
-                      @elseif (!empty($statusLabHomepage[$i->id]))
-                        {{$statusLabHomepage[$i->id]['kelas']}}
-                      @else
-                        <p>-</p>
-                      @endif
-                    </td>
-                    <!-- kolom 4 -->
-                    <td>
-                      @if ($i->status->value === 'maintenance')
-                        <p>-</p>
-                      @elseif ($peminjaman?->status === 'disetujui')
-                        {{$peminjaman?->mata_kuliah}}
-                      @elseif (!empty($statusLabHomepage[$i->id]))
-                        {{$statusLabHomepage[$i->id]['mata_kuliah'] ?? '-'}}
-                      @else
-                        <p>-</p>
-                      @endif
-                    </td>
-                    <!-- kolom 5 -->
-                    <td>
-                      @if ($i->status->value === 'maintenance')
-                        <p>-</p>
-                      @elseif ($peminjaman?->status === 'disetujui')
-                        {{substr($peminjaman?->jam_mulai, 0, 5)}} - {{substr($peminjaman?->jam_selesai, 0, 5)}}
-                      @elseif (!empty($statusLabHomepage[$i->id]))
-                        {{str_replace('-', ' - ', $statusLabHomepage[$i->id]['jam'])}}
-                      @elseif($peminjaman?->status === 'pending')
-                        {{substr($peminjaman?->jam_mulai, 0, 5)}} - {{substr($peminjaman?->jam_selesai, 0, 5)}}
-                      @else
-                        <p>-</p>
-                      @endif
-                    </td>
-                    <!-- kolom 6 -->
-                    <td>{{$i?->lokasi}}</td>
-                    <!-- kolom 7 -->
-                    <td>
-                      <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#modalJadwal{{ $i->id }}" title="Lihat Jadwal Terbooking"> <i
-                          class="bi bi-eye"></i>
-                      </button>
-                    </td>
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="8" class="text-center text-muted py-4">
-                      <i class="bi bi-inbox fs-4 d-block mb-1"></i>
-                      Belum ada Laboratorium yang di Inputkan.
-                    </td>
-                  </tr>
-                @endforelse
-              </tbody>
-            </table>
+      <!-- card per lab -->
+      <div class="row g-3 g-lg-4 justify-content-center mx-0">
+        @forelse ($lab as $i)
+          @php
+            $peminjaman = null;
+            $jamSekarang = now()->format('H:i');
+            foreach ($i->peminjamans as $p) {
+              if (
+                $p->status == 'disetujui' &&
+                substr($p->jam_mulai, 0, 5) <= $jamSekarang &&
+                substr($p->jam_selesai, 0, 5) > $jamSekarang
+              ) {
+                $peminjaman = $p;
+                break;
+              }
+            }
+            $fotoLab = $i->foto_lab ?? $i->foto ?? null;
+          @endphp
+          <div class="col-12 col-sm-8 col-md-6 col-lg-4 d-flex justify-content-center mx-auto px-0 px-md-2">
+            <div class="card shadow h-100 w-100 mx-auto rounded-4 overflow-hidden card-lab">
+              <!-- foto lab -->
+              <div class="position-relative">
+                <img src="{{ $fotoLab ? asset('storage/' . $fotoLab) : asset('img/gambarlab.jpeg') }}"
+                  onerror="this.onerror=null;this.src='{{ asset('img/gambarlab.jpeg') }}';" alt="Foto {{ $i?->nama_lab }}"
+                  class="card-img-top foto-lab">
+                <!-- status kotak panjang -->
+                @if ($i->status->value === 'maintenance')
+                  <div class="position-absolute bottom-0 start-0 end-0 bg-warning text-dark fw-bold text-center py-2">
+                    Maintenance
+                  </div>
+                @elseif (($statusLabHomepage[$i->id]['status'] ?? null) === 'dipinjam')
+                  <div class="position-absolute bottom-0 start-0 end-0 bg-primary text-white fw-bold text-center py-2">
+                    Dipinjam
+                    <small class="fw-normal">({{ $statusLabHomepage[$i->id]['tipe'] }})</small>
+                  </div>
+                @elseif (($statusLabHomepage[$i->id]['status'] ?? null) === 'terjadwal')
+                  <div class="position-absolute bottom-0 start-0 end-0 bg-info text-dark fw-bold text-center py-2">
+                    Terjadwal
+                    <small class="fw-normal">({{ $statusLabHomepage[$i->id]['tipe'] }})</small>
+                  </div>
+                @else
+                  <div class="position-absolute bottom-0 start-0 end-0 bg-success text-white fw-bold text-center py-2">
+                    Tersedia
+                  </div>
+                @endif
+              </div>
+              <div class="card-body d-flex flex-column">
+                <!-- nama lab -->
+                <h5 class="card-title fw-bold mb-1">{{$i?->nama_lab}}</h5>
+                <!-- lokasi dan kapasitas -->
+                <p class="text-secondary mb-3">
+                  <i class="bi bi-geo-alt me-1"></i>{{$i?->lokasi}}
+                  @if (!empty($i->kapasitas))
+                    · {{$i->kapasitas}} kursi
+                  @endif
+                </p>
+                <!-- kelas -->
+                <div class="d-flex justify-content-between border-top py-2">
+                  <span class="text-secondary">Kelas</span>
+                  <span class="fw-semibold text-end">
+                    @if ($i->status->value === 'maintenance')
+                      -
+                    @elseif ($peminjaman?->status === 'disetujui')
+                      {{$peminjaman?->user?->kelas_jurusan}}
+                    @elseif (!empty($statusLabHomepage[$i->id]))
+                      {{$statusLabHomepage[$i->id]['kelas']}}
+                    @else
+                      -
+                    @endif
+                  </span>
+                </div>
+                <!-- mata kuliah -->
+                <div class="d-flex justify-content-between border-top py-2">
+                  <span class="text-secondary">Mata Kuliah</span>
+                  <span class="fw-semibold text-end">
+                    @if ($i->status->value === 'maintenance')
+                      -
+                    @elseif ($peminjaman?->status === 'disetujui')
+                      {{$peminjaman?->mata_kuliah}}
+                    @elseif (!empty($statusLabHomepage[$i->id]))
+                      {{$statusLabHomepage[$i->id]['mata_kuliah'] ?? '-'}}
+                    @else
+                      -
+                    @endif
+                  </span>
+                </div>
+                <!-- waktu -->
+                <div class="d-flex justify-content-between border-top border-bottom py-2 mb-3">
+                  <span class="text-secondary">Waktu</span>
+                  <span class="fw-semibold text-end">
+                    @if ($i->status->value === 'maintenance')
+                      -
+                    @elseif ($peminjaman?->status === 'disetujui')
+                      {{substr($peminjaman?->jam_mulai, 0, 5)}} - {{substr($peminjaman?->jam_selesai, 0, 5)}}
+                    @elseif (!empty($statusLabHomepage[$i->id]))
+                      {{str_replace('-', ' - ', $statusLabHomepage[$i->id]['jam'])}}
+                    @elseif($peminjaman?->status === 'pending')
+                      {{substr($peminjaman?->jam_mulai, 0, 5)}} - {{substr($peminjaman?->jam_selesai, 0, 5)}}
+                    @else
+                      -
+                    @endif
+                  </span>
+                </div>
+                <!-- aksi -->
+                <button type="button" class="btn btn-outline-danger w-100 rounded-3 mt-auto" data-bs-toggle="modal"
+                  data-bs-target="#modalJadwal{{ $i->id }}" title="Lihat Jadwal Terbooking">
+                  <i class="bi bi-eye me-1"></i> Lihat Jadwal
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        @empty
+          <div class="col-12">
+            <div class="card shadow rounded-4">
+              <div class="card-body text-center text-muted py-4">
+                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                Belum ada Laboratorium yang di Inputkan.
+              </div>
+            </div>
+          </div>
+        @endforelse
       </div>
       <!-- modalnya nih -->
       @foreach ($lab as $i)
@@ -531,74 +628,86 @@
     </div>
   </section>
   <!-- content 3 -->
-  <section id="profil" class="py-2 my-5 bg-body">
+  <section id="profil" class="py-5 my-5 bg-body">
     <div class="container">
-      <div class="row g-0 align-items-center">
-        <div class="col-lg-7">
-          <div class="">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+          <div class="text-center text-lg-start">
             <h1 class="red-tx">Peminjaman Lab Komputer</h1>
             <h1>Tanpa antre di Ruangan Server</h1>
             <p>Sistem Informasi Peminjaman Lab Komputer, Kampus 4 Universitas Negeri Gorontalo.</p>
-          </div>
-          <div class="d-flex justify-content-center">
-            <!-- Card pak azhar -->
-            <div class="card rounded-4 shadow d-flex justify-content-center card-pak-azhar">
-              <div class="card-body row">
-                <div class="col-12 col-lg-5 border-end">
-                  <div class="text-center mb-3 mb-lg-3" style="color:gray!important; font-weight:900 !important;">
-                    KEPALA LABORATORIUM
-                  </div>
-                  <div class="d-flex justify-content-center">
-                    <img src="{{asset('img/kalab-ti.png')}}" alt="Kepala Lab"
-                      class="rounded-circle border border-3 border-gray p-1"
-                      style="width: 120px !important; height: 120px !important; object-fit:cover">
-                  </div>
-                  <div class="text-center mt-2" style="font-weight:900 !important;">
-                    Ahmad Azhar Kadim, S.Kom., M.Kom
-                  </div>
-                </div>
-                <div class="col-12 col-lg-7">
-                  <div class="mb-2">
-                    <span class="head-tag">
-                      NIP / NIDN
-                    </span><br>
-                    <span class="body-tag">
-                      199409052020121012 / 0005099402
-                    </span>
-                  </div>
-                  <div class="mb-2">
-                    <span class="head-tag">
-                      Email Akademik
-                    </span class="body-tag"><br>
-                    <a href="mailto:azharkadim@ung.ac.id"
-                      style="color: #0A3BB8 !important; text-decoration: none !important;">
-                      azharkadim@ung.ac.id
-                    </a>
-                  </div>
-                  <div class="mb-2">
-                    <span class="head-tag">
-                      Riwayat Pendidikan
-                    </span><br>
-                    <span class="body-tag">
-                      S1 Komputer, S2 Komputer/Teknologi Informasi
-                    </span>
-                  </div>
-                  <div class="mb-2">
-                    <span class="head-tag">
-                      Bidang Minat / Keahlian
-                    </span><br>
-                    <span class="body-tag">
-                      Internet of Things, Rekayasa Perangkat Lunak, Jaringan Komputer </span>
-                  </div>
+            <div class="row g-2 mt-4 text-start">
+              <div class="col-sm-6">
+                <a href="https://maps.app.goo.gl/FbtDmL2L1TDLGeRw6" target="_blank" rel="noopener"
+                  class="border rounded-3 p-3 h-100 pink-hover d-block text-decoration-none text-dark">
+                  <i class="bi bi-geo-alt red-tx me-2"></i>
+                  <b>Kampus 4 UNG</b>
+                  <p class="mb-0 small text-secondary">Laboratorium Komputer Universitas Negeri Gorontalo.</p>
+                </a>
+              </div>
+              <div class="col-sm-6">
+                <div class="border rounded-3 p-3 h-100 pink-hover">
+                  <i class="bi bi-globe red-tx me-2"></i>
+                  <b>Peminjaman Online</b>
+                  <p class="mb-0 small text-secondary">Ajukan peminjaman lab secara online, tanpa antre.</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="col-lg-5">
-          <!-- Gambar Lab-->
-          <img src="{{asset('img/gambarlab.jpeg')}}" alt="Laboratorium Komputer" class="img-fluid rounded-3"
-            style="height: 430px !important; width: 449px!important;">
+        <div class="col-lg-6">
+          <!-- Card pak azhar -->
+          <div class="card rounded-4 shadow d-flex justify-content-center card-pak-azhar">
+            <div class="card-body row">
+              <div class="col-12 col-lg-5 border-end">
+                <div class="text-center mb-3 mb-lg-3" style="color:gray!important; font-weight:900 !important;">
+                  KEPALA LABORATORIUM
+                </div>
+                <div class="d-flex justify-content-center">
+                  <img src="{{asset('img/kalab-ti.png')}}" alt="Kepala Lab"
+                    class="rounded-circle border border-3 border-gray p-1"
+                    style="width: 120px !important; height: 120px !important; object-fit:cover">
+                </div>
+                <div class="text-center mt-2" style="font-weight:900 !important;">
+                  Ahmad Azhar Kadim, S.Kom., M.Kom
+                </div>
+              </div>
+              <div class="col-12 col-lg-7">
+                <div class="mb-2">
+                  <span class="head-tag">
+                    NIP / NIDN
+                  </span><br>
+                  <span class="body-tag">
+                    199409052020121012 / 0005099402
+                  </span>
+                </div>
+                <div class="mb-2">
+                  <span class="head-tag">
+                    Email Akademik
+                  </span class="body-tag"><br>
+                  <a href="mailto:azharkadim@ung.ac.id"
+                    style="color: #0A3BB8 !important; text-decoration: none !important;">
+                    azharkadim@ung.ac.id
+                  </a>
+                </div>
+                <div class="mb-2">
+                  <span class="head-tag">
+                    Riwayat Pendidikan
+                  </span><br>
+                  <span class="body-tag">
+                    S1 Komputer, S2 Komputer/Teknologi Informasi
+                  </span>
+                </div>
+                <div class="mb-2">
+                  <span class="head-tag">
+                    Bidang Minat / Keahlian
+                  </span><br>
+                  <span class="body-tag">
+                    Internet of Things, Rekayasa Perangkat Lunak, Jaringan Komputer </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div><br>
@@ -650,7 +759,174 @@
       </p>
     </div>
   </footer>
+  <!-- modal denah lab -->
+  <div class="modal fade" id="modalDenah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-sm-down">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <div class="modal-header red-bg">
+          <h5 class="modal-title fw-bold"><i class="bi bi-map me-2"></i>Denah Lab</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3 p-md-4">
+          <div class="d-flex gap-2 mb-3">
+            <button type="button" id="btnLantai2" class="btn red-bg flex-fill fw-bold" onclick="tampilDenah(2)">Lantai
+              2</button>
+            <button type="button" id="btnLantai3" class="btn btn-outline-danger flex-fill fw-bold"
+              onclick="tampilDenah(3)">Lantai 3</button>
+          </div>
+
+          <!-- denah lantai 2 -->
+          <div id="denahLantai2" class="denah-map">
+            <svg viewBox="0 0 700 390" role="img" aria-label="Denah lab lantai 2">
+              <rect x="15" y="70" width="125" height="285" rx="16" fill="none" stroke="#dee2e6" stroke-width="3" />
+              <g stroke="#664d03" stroke-width="5" fill="none">
+                <path d="M28 310 h21 v-21 h21 v-21 h21 v-21 h21" />
+              </g>
+              <text x="77" y="340" text-anchor="middle" font-size="12" font-weight="800" fill="#664d03">Tangga
+                naik</text>
+              <g class="denah-room" data-nama="Mading"
+                data-info="Pertama terlihat setelah naik tangga, sebelum belok kanan.">
+                <rect x="42" y="92" width="86" height="48" rx="8" /><text x="85" y="121">Mading</text>
+              </g>
+              <circle cx="94" cy="195" r="23" fill="none" stroke="#D31F28" stroke-width="3" stroke-dasharray="5 5" />
+              <polygon points="81,179 81,211 114,195" fill="#ffffff" stroke="#111111" stroke-width="5"
+                stroke-linejoin="round" />
+              <text class="denah-small" x="94" y="234">kamu di sini</text>
+              <text class="denah-small" x="94" y="158">belok kanan</text>
+              <rect x="135" y="170" width="11" height="42" fill="#111111" /><text class="denah-small" x="140"
+                y="230">Pintu</text>
+              <rect x="146" y="172" width="52" height="38" fill="#d7dde5" stroke="#dee2e6" />
+              <path d="M150 191 H194" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 7" />
+              <text class="denah-small" x="172" y="162">penghubung</text>
+              <rect x="198" y="170" width="11" height="40" fill="#111111" /><text class="denah-small" x="203"
+                y="230">Pintu</text>
+              <rect x="209" y="25" width="476" height="340" rx="16" fill="none" stroke="#dee2e6" stroke-width="3" />
+              <g class="denah-room denah-lab" data-nama="Lab Praktik Mandiri"
+                data-info="Lab pertama di sebelah kiri lorong lantai 2.">
+                <rect x="225" y="45" width="124" height="105" rx="10" /><text x="287" y="92">Lab Praktik</text><text
+                  x="287" y="114">Mandiri</text>
+              </g>
+              <g class="denah-room denah-lab" data-nama="Lab Pemrograman Dasar 1"
+                data-info="Lab kedua di sebelah kiri lorong lantai 2.">
+                <rect x="352" y="45" width="124" height="105" rx="10" /><text x="414" y="92">Lab Pemrograman</text><text
+                  x="414" y="114">Dasar 1</text>
+              </g>
+              <g class="denah-room denah-lab" data-nama="Lab Pemrograman Dasar 2"
+                data-info="Lab ketiga di sebelah kiri lorong lantai 2.">
+                <rect x="479" y="45" width="124" height="105" rx="10" /><text x="541" y="92">Lab Pemrograman</text><text
+                  x="541" y="114">Dasar 2</text>
+              </g>
+              <rect x="225" y="168" width="449" height="46" rx="8" fill="none" stroke="#6c757d" stroke-dasharray="7 7"
+                stroke-width="2" />
+              <text x="450" y="196" text-anchor="middle" fill="#6c757d" font-size="12" font-weight="800">LORONG</text>
+              <g class="denah-room" data-nama="Ruangan" data-info="Nama ruangan belum dicek.">
+                <rect x="225" y="235" width="124" height="95" rx="10" />
+              </g>
+              <g class="denah-room" data-nama="Ruangan" data-info="Nama ruangan belum dicek.">
+                <rect x="352" y="235" width="124" height="95" rx="10" />
+              </g>
+              <g class="denah-room" data-nama="Mushola" data-info="Di seberang Lab Pemrograman Dasar 2.">
+                <rect x="479" y="235" width="95" height="95" rx="10" /><text x="526" y="287">Mushola</text>
+              </g>
+              <g stroke="#664d03" stroke-width="5" fill="none">
+                <path d="M585 315 h20 v-20 h20 v-20 h20 v-20 h20" />
+              </g>
+              <text x="625" y="345" text-anchor="middle" font-size="12" font-weight="800" fill="#664d03">ke Lantai
+                3</text>
+            </svg>
+          </div>
+
+          <!-- denah lantai 3 -->
+          <div id="denahLantai3" class="denah-map d-none">
+            <svg viewBox="0 0 700 390" role="img" aria-label="Denah lab lantai 3">
+              <rect x="15" y="70" width="125" height="285" rx="16" fill="none" stroke="#dee2e6" stroke-width="3" />
+              <g stroke="#664d03" stroke-width="5" fill="none">
+                <path d="M28 310 h21 v-21 h21 v-21 h21 v-21 h21" />
+              </g>
+              <text x="77" y="340" text-anchor="middle" font-size="12" font-weight="800" fill="#664d03">Tangga dari
+                Lantai 2</text>
+              <circle cx="94" cy="195" r="23" fill="none" stroke="#D31F28" stroke-width="3" stroke-dasharray="5 5" />
+              <polygon points="81,179 81,211 114,195" fill="#ffffff" stroke="#111111" stroke-width="5"
+                stroke-linejoin="round" />
+              <text class="denah-small" x="94" y="234">kamu di sini</text>
+              <text class="denah-small" x="94" y="158">belok kanan</text>
+              <rect x="135" y="170" width="11" height="42" fill="#111111" /><text class="denah-small" x="140"
+                y="230">Pintu</text>
+              <rect x="146" y="172" width="52" height="38" fill="#d7dde5" stroke="#dee2e6" />
+              <path d="M150 191 H194" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 7" />
+              <text class="denah-small" x="172" y="162">penghubung</text>
+              <rect x="198" y="170" width="11" height="40" fill="#111111" /><text class="denah-small" x="203"
+                y="230">Pintu</text>
+              <rect x="209" y="25" width="476" height="340" rx="16" fill="none" stroke="#dee2e6" stroke-width="3" />
+              <g class="denah-room denah-lab" data-nama="Lab Jaringan"
+                data-info="Berseberangan dengan Lab Pemrograman Lanjutan.">
+                <rect x="285" y="45" width="124" height="105" rx="10" /><text x="347" y="102">Lab Jaringan</text>
+              </g>
+              <g class="denah-room denah-lab" data-nama="Lab Multimedia"
+                data-info="Berseberangan dengan ruangan tanpa nama.">
+                <rect x="412" y="45" width="124" height="105" rx="10" /><text x="474" y="102">Lab Multimedia</text>
+              </g>
+              <g class="denah-room denah-server" data-nama="Ruang Server"
+                data-info="Di sebelah Lab Multimedia, berseberangan dengan tangga.">
+                <rect x="539" y="45" width="135" height="105" rx="10" /><text x="606" y="102">Ruang Server</text>
+              </g>
+              <rect x="225" y="168" width="449" height="46" rx="8" fill="none" stroke="#6c757d" stroke-dasharray="7 7"
+                stroke-width="2" />
+              <text x="450" y="196" text-anchor="middle" fill="#6c757d" font-size="12" font-weight="800">LORONG</text>
+              <g class="denah-room" data-nama="Kamar Mandi"
+                data-info="Ditemui lebih dulu sebelum Lab Pemrograman Lanjutan.">
+                <rect x="225" y="235" width="57" height="95" rx="10" /><text x="253" y="275">Kamar</text><text x="253"
+                  y="297">Mandi</text>
+              </g>
+              <g class="denah-room denah-lab" data-nama="Lab Pemrograman Lanjutan"
+                data-info="Berseberangan dengan Lab Jaringan.">
+                <rect x="285" y="235" width="124" height="95" rx="10" /><text x="347" y="275">Lab
+                  Pemrograman</text><text x="347" y="297">Lanjutan</text>
+              </g>
+              <g class="denah-room" data-nama="Ruangan" data-info="Nama ruangan belum dicek.">
+                <rect x="412" y="235" width="124" height="95" rx="10" />
+              </g>
+              <g stroke="#664d03" stroke-width="5" fill="none">
+                <path d="M552 315 h22 v-20 h22 v-20 h22 v-20 h22" />
+              </g>
+              <text x="606" y="345" text-anchor="middle" font-size="12" font-weight="800" fill="#664d03">Tangga</text>
+            </svg>
+          </div>
+
+          <div class="border rounded-3 p-3 mt-3">
+            <b id="infoDenahNama">Lab Praktik Mandiri · Lantai 2</b>
+            <div id="infoDenahIsi" class="text-secondary small">Lab pertama di sebelah kiri lorong lantai 2.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function tampilDenah(lantai) {
+      document.getElementById('denahLantai2').classList.toggle('d-none', lantai !== 2);
+      document.getElementById('denahLantai3').classList.toggle('d-none', lantai !== 3);
+      document.getElementById('btnLantai2').className = lantai === 2
+        ? 'btn red-bg flex-fill fw-bold'
+        : 'btn btn-outline-danger flex-fill fw-bold';
+      document.getElementById('btnLantai3').className = lantai === 3
+        ? 'btn red-bg flex-fill fw-bold'
+        : 'btn btn-outline-danger flex-fill fw-bold';
+    }
+
+    document.querySelectorAll('.denah-room').forEach(function (ruangan) {
+      ruangan.addEventListener('click', function () {
+        document.querySelectorAll('.denah-room').forEach(function (r) {
+          r.classList.remove('terpilih');
+        });
+        ruangan.classList.add('terpilih');
+        const lantai = ruangan.closest('#denahLantai3') ? 3 : 2;
+        document.getElementById('infoDenahNama').textContent =
+          ruangan.dataset.nama + ' · Lantai ' + lantai;
+        document.getElementById('infoDenahIsi').textContent = ruangan.dataset.info;
+      });
+    });
+  </script>
 </body>
 
 </html>
