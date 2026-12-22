@@ -13,6 +13,14 @@
     </a>
 </li> -->
 <li class="nav-item">
+    <a href="{{ route('aslab.dashboard') }}"
+        class="nav-link {{ request()->routeIs('aslab.dashboard', 'aslab.dashboard.alias') ? 'active' : '' }}">
+        <i class="nav-icon bi bi-grid-1x2-fill"></i>
+        <p>Dashboard</p>
+    </a>
+</li>
+
+<li class="nav-item">
     <a href="{{ route('aslab.jadwal-tetap.index') }}"
         class="nav-link {{ request()->routeIs('aslab.jadwal-tetap.index') ? 'active' : '' }}">
         <i class="nav-icon bi bi-calendar-check-fill"></i>

@@ -3,7 +3,7 @@
 @section('card-header')
     <div class="d-flex align-items-center justify-content-between w-100">
         <h5 class="mb-0 fw-bold">
-            <i class="bi bi-pc-display me-2"></i>Daftar Laboratorium Komputer
+            <i class="bi bi-pc-display me-2 red-tx"></i>Daftar Laboratorium Komputer
         </h5>
         <div>
             <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">
@@ -31,7 +31,7 @@
                 @foreach ($labs as $lab)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
-                        <td>{{ $lab->nama_lab }}</td>
+                        <td class="text-start">{{ $lab->nama_lab }}</td>
                         <td>{{ $lab->lokasi }}</td>
                         <td>{{ $lab->kapasitas }}</td>
                         <td>
@@ -261,6 +261,18 @@
                 editModal.querySelectorAll('input[name="fasilitas[]"]').forEach(checkbox => {
                     checkbox.checked = fasilitasTerpilih.has(checkbox.value);
                 });
+            });
+        }
+
+        const deleteModal = document.getElementById('DeleteModal');
+
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const btn = event.relatedTarget;
+                if (!btn) return;
+
+                document.getElementById('deleteForm').action = btn.dataset.action || '';
+                document.getElementById('deleteNama').textContent = btn.dataset.nama || '';
             });
         }
     </script>

@@ -3,7 +3,7 @@
 @section('card-header')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
         <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1">
-            <i class="bi bi-list-task me-2"></i>Daftar Pengajuan Masuk
+            <i class="bi bi-list-task me-2 red-tx"></i>Daftar Pengajuan Masuk
         </h5>
         <h5 class="card-title mb-0 fw-bold p-2 flex-grow-2">
             <span class="badge bg-primary">

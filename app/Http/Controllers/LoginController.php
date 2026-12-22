@@ -87,7 +87,7 @@ class LoginController extends Controller
     private function homeFor(?string $role): string
     {
         return match ($role) {
-            'Asisten Lab' => route('aslab.pengajuan'),
+            'Asisten Lab' => route('aslab.dashboard'),
             'Admin' => route('admin.akun'),
             'Mahasiswa' => route('mahasiswa.beranda'),
             default => route('login'),

@@ -28,31 +28,31 @@ class UserSeeder extends Seeder
         );
         $ikhsan->roles()->sync([$adminRole->id, $aslabRole->id, $mahasiswaRole->id]);
 
-        // $saif = User::updateOrCreate(
-        //     ['email' => 'saif@gmail.com'],
-        //     [
-        //         'nim_nip'       => '531424011',
-        //         'name'          => 'Saif',
-        //         'password'      => Hash::make('password'),
-        //         'no_wa'         => '081234567892',
-        //         'kelas_jurusan' => 'SI-A',
-        //         'angkatan'      => '2024',
-        //     ]
-        // );
-        // $saif->roles()->sync([$aslabRole->id, $mahasiswaRole->id]);
+        $saif = User::updateOrCreate(
+            ['email' => 'saif@gmail.com'],
+            [
+                'nim_nip'       => '531424011',
+                'name'          => 'Saif',
+                'password'      => Hash::make('password'),
+                'no_wa'         => '081234567892',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
+            ]
+        );
+        $saif->roles()->sync([$aslabRole->id, $mahasiswaRole->id]);
 
      
-        // $rian = User::updateOrCreate(
-        //     ['email' => 'rian@gmail.com'],
-        //     [
-        //         'nim_nip'       => '531424069',
-        //         'name'          => 'Rian',
-        //         'password'      => Hash::make('password'),
-        //         'no_wa'         => '081234567893',
-        //         'kelas_jurusan' => 'SI-A',
-        //         'angkatan'      => '2024',
-        //     ]
-        // );
-        // $rian->roles()->sync([$mahasiswaRole->id]);
+        $rian = User::updateOrCreate(
+            ['email' => 'rian@gmail.com'],
+            [
+                'nim_nip'       => '531424069',
+                'name'          => 'Rian',
+                'password'      => Hash::make('password'),
+                'no_wa'         => '081234567893',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
+            ]
+        );
+        $rian->roles()->sync([$mahasiswaRole->id]);
     }
 }

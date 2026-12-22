@@ -3,7 +3,7 @@
 @section('card-header')
     <div class="d-flex align-items-center justify-content-between w-100">
         <h5 class="mb-0 fw-bold">
-            <i class="bi bi-people-fill me-2"></i>Daftar Akun
+            <i class="bi bi-people-fill me-2 red-tx"></i>Daftar Akun
         </h5>
         <!-- <div>
                                         <a href="#" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#TambahModal">

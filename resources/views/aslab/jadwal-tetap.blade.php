@@ -3,7 +3,7 @@
 @section('card-header')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
         <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1 mb-0">
-            <i class="bi bi-calendar-week me-2"></i>Jadwal Tetap Lab
+            <i class="bi bi-calendar-week me-2 red-tx"></i>Jadwal Tetap Lab
         </h5>
 
         <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#importModal">
@@ -347,8 +347,8 @@
                             </label>
                             <!-- <div class="small text-danger-emphasis mt-1">
                                 Perhatian: seluruh data jadwal tetap saat ini akan dihapus permanen sebelum import dijalankan.
-                            </div>
-                        </div> -->
+                            </div> -->
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">

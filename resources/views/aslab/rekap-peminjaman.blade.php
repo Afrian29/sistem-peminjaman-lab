@@ -9,7 +9,7 @@
 @section('card-header')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
         <h5 class="mb-0 fw-bold">
-            <i class="bi bi-clock-history me-2"></i>Riwayat Peminjaman Lab
+            <i class="bi bi-clock-history me-2 red-tx"></i>Riwayat Peminjaman Lab
         </h5>
 
         <ul class="nav nav-pills sm">
