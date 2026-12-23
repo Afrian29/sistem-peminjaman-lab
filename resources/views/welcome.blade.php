@@ -45,10 +45,17 @@
         margin: 0 !important;
       }
 
-      .navbar-collapse {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        width: 100%;
+      .offcanvas {
+        width: min(68vw, 240px) !important;
+      }
+
+      .offcanvas .navbar-nav {
+        gap: 0.25rem;
+      }
+
+      .offcanvas .nav-link {
+        padding: 0.65rem 0.5rem;
+        border-radius: 0.5rem;
       }
 
       .logo-lab {
@@ -287,36 +294,42 @@
         <img src="{{asset('img/jtifmerah.png')}}" alt="Logo UNG" class="logo-lab">
       </a>
       <button class="navbar-toggler red-bg" style="border-color: white !important;" type="button"
-        data-bs-toggle="collapse" data-bs-target="#navbarmenu" aria-controls="navbarmenu" aria-expanded="false"
+        data-bs-toggle="offcanvas" data-bs-target="#navbarmenu" aria-controls="navbarmenu" aria-expanded="false"
         aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
-      <div class="collapse navbar-collapse" id="navbarmenu">
-        <ul class="navbar-nav ms-auto gap-lg-3 fw-semibold">
-          <li class="nav-item">
-            <a class="nav-link pink-hover" href="#lab" aria-current="page">Lab</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link pink-hover" href="#alur" aria-current="page">Alur</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link pink-hover" href="#profil" aria-current="page">Profil</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link pink-hover" href="#" data-bs-toggle="modal" data-bs-target="#modalDenah">Denah Lab</a>
-          </li>
-          <li class="nav-item d-flex align-items-center">
-            @if (!session('active_role'))
-              <a class="btn red-bg px-3 py-1" href="{{route('login')}}">Login</a>
-            @elseif (session('active_role') === 'Mahasiswa')
-              <a class="btn red-bg px-3 py-1" href="{{route('mahasiswa.beranda')}}">Masuk</a>
-            @elseif (session('active_role') === 'Asisten Lab')
-              <a class="btn red-bg px-3 py-1" href="{{route('aslab.pengajuan')}}">Masuk</a>
-            @elseif (session('active_role') === 'Admin')
-              <a class="btn red-bg px-3 py-1" href="{{route('admin.akun')}}">Masuk</a>
-            @endif
-          </li>
-        </ul>
+      <div class="offcanvas offcanvas-start" tabindex="-1" id="navbarmenu" aria-labelledby="navbarmenuLabel">
+        <div class="offcanvas-header d-lg-none">
+          <h5 class="offcanvas-title fw-bold" id="navbarmenuLabel">Menu</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
+        </div>
+        <div class="offcanvas-body">
+          <ul class="navbar-nav ms-auto gap-lg-3 fw-semibold">
+            <li class="nav-item">
+              <a class="nav-link pink-hover" href="#lab" aria-current="page">Lab</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pink-hover" href="#alur" aria-current="page">Alur</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pink-hover" href="#profil" aria-current="page">Profil</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link pink-hover" href="#" data-bs-toggle="modal" data-bs-target="#modalDenah">Denah Lab</a>
+            </li>
+            <li class="nav-item d-flex align-items-center">
+              @if (!session('active_role'))
+                <a class="btn red-bg px-3 py-1" href="{{route('login')}}">Login</a>
+              @elseif (session('active_role') === 'Mahasiswa')
+                <a class="btn red-bg px-3 py-1" href="{{route('mahasiswa.beranda')}}">Masuk</a>
+              @elseif (session('active_role') === 'Asisten Lab')
+                <a class="btn red-bg px-3 py-1" href="{{route('aslab.pengajuan')}}">Masuk</a>
+              @elseif (session('active_role') === 'Admin')
+                <a class="btn red-bg px-3 py-1" href="{{route('admin.akun')}}">Masuk</a>
+              @endif
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </nav>
@@ -930,6 +943,14 @@
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.querySelectorAll('#navbarmenu .nav-link').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var menu = bootstrap.Offcanvas.getInstance(document.getElementById('navbarmenu'));
+        if (menu) menu.hide();
+      });
+    });
+  </script>
   <script>
     function tampilDenah(lantai) {
       document.getElementById('denahLantai2').classList.toggle('d-none', lantai !== 2);

@@ -14,7 +14,7 @@ class PublicLabController extends Controller
             'peminjamans'=> function ($query){
                 $query->whereDate('tanggal_peminjaman', today())->whereIn('status',['pending','disetujui'])->latest();
             },'peminjamans.user',
-        ])->orderBy('nama_lab')->get();
+        ])->orderBy('kode_lab')->get();
         // Sumber status yang sama dengan beranda mahasiswa, agar homepage dan
         // beranda tidak pernah berbeda pendapat soal status lab.
 

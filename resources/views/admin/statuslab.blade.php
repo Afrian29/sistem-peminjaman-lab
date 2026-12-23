@@ -271,4 +271,17 @@
             });
         }
     </script>
+    <script>
+        const deleteModal = document.getElementById('DeleteModal');
+
+        if (deleteModal) {
+            deleteModal.addEventListener('show.bs.modal', function (event) {
+                const btn = event.relatedTarget;
+                if (!btn) return;
+
+                document.getElementById('deleteForm').action = btn.dataset.action;
+                document.getElementById('deleteNama').textContent = btn.dataset.nama || '';
+            });
+        }
+    </script>
 @endsection
