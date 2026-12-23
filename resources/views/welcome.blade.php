@@ -79,6 +79,16 @@
       margin-inline: 0;
     }
 
+    footer {
+      width: 100%;
+    }
+
+    footer .container {
+      width: 100%;
+      max-width: none;
+      padding-inline: clamp(1rem, 4vw, 4rem);
+    }
+
     h1 {
       font-weight: 900 !important;
     }
@@ -740,11 +750,11 @@
         </div>
         <div class="col-12 col-lg-7">
           <div class="d-flex fw-semibold">
-            <a class="nav-link pink-hover px-3 py-1 ms-auto" href="tel:+628114333963">
-              <i class="bi bi-telephone me-2"></i>+(62) 85242971471
+            <a class="nav-link pink-hover px-3 py-1 ms-auto" href="tel:(0435) 821012">
+              <i class="bi bi-telephone me-2"></i>(0435) 821012
             </a>
-            <a class="nav-link pink-hover px-3 py-1" href="mailto:rrianafriansyah@gmail.com">
-              <i class="bi bi-envelope me-2"></i>rrianafriansyah@gmail.com
+            <a class="nav-link pink-hover px-3 py-1" href="mailto:ti@ung.ac.id">
+              <i class="bi bi-envelope me-2"></i>informatika@ung.ac.id
             </a>
             <a class="nav-link pink-hover px-3 py-1" href="https://ung.ac.id">
               <i class="bi bi-globe me-2"></i>ung.ac.id
@@ -755,7 +765,7 @@
 
       <!-- copyright -->
       <p class="text-center text-secondary small mb-0 py-4">
-        © Kelompok 2 Angkatan 2024 UNG
+        © 2026 Teknik Informatika, UNG. All rights reserved.
       </p>
     </div>
   </footer>
@@ -780,13 +790,17 @@
             <svg viewBox="0 0 700 390" role="img" aria-label="Denah lab lantai 2">
               <rect x="15" y="70" width="125" height="285" rx="16" fill="none" stroke="#dee2e6" stroke-width="3" />
               <g stroke="#664d03" stroke-width="5" fill="none">
-                <path d="M28 310 h21 v-21 h21 v-21 h21 v-21 h21" />
+                <path d="M22 315 h16 v-18 h16 v-18 h16 v-18 h16" />
               </g>
-              <text x="77" y="340" text-anchor="middle" font-size="12" font-weight="800" fill="#664d03">Tangga
+              <text x="54" y="340" text-anchor="middle" font-size="12" font-weight="800" fill="#664d03">Tangga
                 naik</text>
               <g class="denah-room" data-nama="Mading"
                 data-info="Pertama terlihat setelah naik tangga, sebelum belok kanan.">
                 <rect x="42" y="92" width="86" height="48" rx="8" /><text x="85" y="121">Mading</text>
+              </g>
+              <g class="denah-room" data-nama="Kamar Mandi" data-info="Di sebelah tangga pertama lantai 2.">
+                <rect x="94" y="252" width="38" height="68" rx="8" /><text x="113" y="282"
+                  font-size="11">Kamar</text><text x="113" y="300" font-size="11">Mandi</text>
               </g>
               <circle cx="94" cy="195" r="23" fill="none" stroke="#D31F28" stroke-width="3" stroke-dasharray="5 5" />
               <polygon points="81,179 81,211 114,195" fill="#ffffff" stroke="#111111" stroke-width="5"
@@ -806,27 +820,40 @@
                 <rect x="225" y="45" width="124" height="105" rx="10" /><text x="287" y="92">Lab Praktik</text><text
                   x="287" y="114">Mandiri</text>
               </g>
-              <g class="denah-room denah-lab" data-nama="Lab Pemrograman Dasar 1"
+              <g class="denah-room denah-lab" data-nama="Lab Basis Data"
                 data-info="Lab kedua di sebelah kiri lorong lantai 2.">
-                <rect x="352" y="45" width="124" height="105" rx="10" /><text x="414" y="92">Lab Pemrograman</text><text
-                  x="414" y="114">Dasar 1</text>
+                <rect x="352" y="45" width="124" height="105" rx="10" /><text x="414" y="92">Lab Basis</text><text
+                  x="414" y="114">Data</text>
               </g>
-              <g class="denah-room denah-lab" data-nama="Lab Pemrograman Dasar 2"
+              <g class="denah-room denah-lab" data-nama="Lab Pemrograman Dasar"
                 data-info="Lab ketiga di sebelah kiri lorong lantai 2.">
                 <rect x="479" y="45" width="124" height="105" rx="10" /><text x="541" y="92">Lab Pemrograman</text><text
-                  x="541" y="114">Dasar 2</text>
+                  x="541" y="114">Dasar</text>
               </g>
               <rect x="225" y="168" width="449" height="46" rx="8" fill="none" stroke="#6c757d" stroke-dasharray="7 7"
                 stroke-width="2" />
               <text x="450" y="196" text-anchor="middle" fill="#6c757d" font-size="12" font-weight="800">LORONG</text>
-              <g class="denah-room" data-nama="Ruangan" data-info="Nama ruangan belum dicek.">
-                <rect x="225" y="235" width="124" height="95" rx="10" />
+              <g class="denah-room" data-nama="Ruang Riset Pend. Tek. Informasi"
+                data-info="RRPTI, di seberang Lab Praktik Mandiri.">
+                <rect x="225" y="235" width="100" height="95" rx="10" /><text x="275" y="287">RRPTI</text>
               </g>
-              <g class="denah-room" data-nama="Ruangan" data-info="Nama ruangan belum dicek.">
-                <rect x="352" y="235" width="124" height="95" rx="10" />
+              <g class="denah-room" data-nama="Ruang Riset Sistem Informasi"
+                data-info="RRSI, di seberang Lab Basis Data.">
+                <rect x="328" y="235" width="100" height="95" rx="10" /><text x="378" y="287">RRSI</text>
               </g>
-              <g class="denah-room" data-nama="Mushola" data-info="Di seberang Lab Pemrograman Dasar 2.">
-                <rect x="479" y="235" width="95" height="95" rx="10" /><text x="526" y="287">Mushola</text>
+              <g class="denah-room" data-nama="Ruang Sidang Teknik Informatika"
+                data-info="RSTI, di seberang Lab Pemrograman Dasar.">
+                <rect x="431" y="235" width="80" height="95" rx="10" /><text x="471" y="287">RSTI</text>
+              </g>
+              <g class="denah-room" data-nama="Mushola"
+                data-info="Di ujung lorong lantai 2, di samping tangga ke lantai 3.">
+                <rect x="514" y="235" width="30" height="95" rx="10" /><text x="529" y="282" font-size="11"
+                  transform="rotate(-90 529 282)">Mushola</text>
+              </g>
+              <g class="denah-room" data-nama="Mushola"
+                data-info="Di ujung lorong lantai 2, di samping tangga ke lantai 3.">
+                <rect x="547" y="235" width="30" height="95" rx="10" /><text x="562" y="282" font-size="11"
+                  transform="rotate(-90 562 282)">Mushola</text>
               </g>
               <g stroke="#664d03" stroke-width="5" fill="none">
                 <path d="M585 315 h20 v-20 h20 v-20 h20 v-20 h20" />
@@ -863,7 +890,7 @@
                 <rect x="285" y="45" width="124" height="105" rx="10" /><text x="347" y="102">Lab Jaringan</text>
               </g>
               <g class="denah-room denah-lab" data-nama="Lab Multimedia"
-                data-info="Berseberangan dengan ruangan tanpa nama.">
+                data-info="Berseberangan dengan Studio Informatika.">
                 <rect x="412" y="45" width="124" height="105" rx="10" /><text x="474" y="102">Lab Multimedia</text>
               </g>
               <g class="denah-room denah-server" data-nama="Ruang Server"
@@ -883,8 +910,9 @@
                 <rect x="285" y="235" width="124" height="95" rx="10" /><text x="347" y="275">Lab
                   Pemrograman</text><text x="347" y="297">Lanjutan</text>
               </g>
-              <g class="denah-room" data-nama="Ruangan" data-info="Nama ruangan belum dicek.">
-                <rect x="412" y="235" width="124" height="95" rx="10" />
+              <g class="denah-room" data-nama="Studio Informatika" data-info="Di seberang Lab Multimedia.">
+                <rect x="412" y="235" width="124" height="95" rx="10" /><text x="474" y="275">Studio</text><text x="474"
+                  y="297">Informatika</text>
               </g>
               <g stroke="#664d03" stroke-width="5" fill="none">
                 <path d="M552 315 h22 v-20 h22 v-20 h22 v-20 h22" />
@@ -912,6 +940,18 @@
       document.getElementById('btnLantai3').className = lantai === 3
         ? 'btn red-bg flex-fill fw-bold'
         : 'btn btn-outline-danger flex-fill fw-bold';
+
+      document.querySelectorAll('.denah-room').forEach(function (r) {
+        r.classList.remove('terpilih');
+      });
+
+      if (lantai === 3) {
+        document.getElementById('infoDenahNama').textContent = 'Lab Jaringan · Lantai 3';
+        document.getElementById('infoDenahIsi').textContent = 'Berseberangan dengan Lab Pemrograman Lanjutan.';
+      } else {
+        document.getElementById('infoDenahNama').textContent = 'Lab Praktik Mandiri · Lantai 2';
+        document.getElementById('infoDenahIsi').textContent = 'Lab pertama di sebelah kiri lorong lantai 2.';
+      }
     }
 
     document.querySelectorAll('.denah-room').forEach(function (ruangan) {
