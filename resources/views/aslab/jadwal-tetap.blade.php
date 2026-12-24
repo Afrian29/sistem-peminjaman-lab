@@ -1,5 +1,9 @@
 @extends('layout.master')
 
+@section('header')
+    <h4 class="mb-0 fw-bold">Jadwal Tetap</h4>
+@endsection
+
 @section('card-header')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
         <h5 class="card-title mb-0 fw-bold p-1 flex-grow-1 mb-0">

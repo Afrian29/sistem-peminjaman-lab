@@ -1,5 +1,9 @@
 @extends('layout.master')
 
+@section('header')
+    <h4 class="mb-0 fw-bold">Dashboard</h4>
+@endsection
+
 @push('styles')
 <style>
     .lab-grid {

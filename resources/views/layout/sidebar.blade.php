@@ -18,6 +18,12 @@
     <div class="mt-auto">
       <ul class="nav sidebar-menu flex-column">
         <li class="nav-item">
+          <a href="{{ route('welcome') }}" class="nav-link">
+            <i class="nav-icon bi bi-globe"></i>
+            <p>Lihat Homepage</p>
+          </a>
+        </li>
+        <li class="nav-item">
           <form action="{{ route('logout') }}" method="POST">
             @csrf
             <button type="submit" class="nav-link w-100 text-start border-0 red-tx">

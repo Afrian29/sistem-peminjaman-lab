@@ -1,5 +1,9 @@
 @extends('layout.master')
 
+@section('header')
+    <h4 class="mb-0 fw-bold">Data Lab</h4>
+@endsection
+
 @section('card-header')
     <div class="d-flex align-items-center justify-content-between w-100">
         <h5 class="mb-0 fw-bold">

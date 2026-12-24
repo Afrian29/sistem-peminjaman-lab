@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h5 class="mb-0 fw-bold">Kelola Akun Aslab</h5>
+    <h4 class="mb-0 fw-bold">Akun</h4>
 @endsection
 
 @section('custom-content')

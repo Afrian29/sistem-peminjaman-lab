@@ -1,10 +1,8 @@
 @extends('layout.master')
 
 @section('header')
-
+    <h4 class="mb-0 fw-bold">Riwayat</h4>
 @endsection
-
-@section('title')
 
 @section('card-header')
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 w-100">
