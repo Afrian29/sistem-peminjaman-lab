@@ -5,6 +5,23 @@
 @endsection
 
 @section('custom-content')
+    <style>
+        .card-lab-mini .foto-lab {
+            height: 110px;
+            object-fit: cover;
+        }
+
+        .card-lab-mini .card-body {
+            padding: 0.75rem;
+        }
+
+        @media (max-width: 575.98px) {
+            .card-lab-mini .foto-lab {
+                height: 100px;
+            }
+        }
+    </style>
+
     <main class="app-main">
         <div class="app-content-header">
             <div class="container-fluid">
@@ -45,54 +62,98 @@
                 <h6 class="fw-bold text-secondary mb-3">Lab tersedia hari ini</h6>
                 <div class="row g-3 mb-4">
                     @forelse ($labs as $lab)
+                        @php
+                            $fotoLab = $lab->foto_lab ?? $lab->foto ?? null;
+                            $infoLab = $labDipinjam[$lab->id] ?? $labTerjadwal[$lab->id] ?? null;
+                        @endphp
                         <div class="col-12 col-md-6 col-xl">
-                            <div class="card h-100">
-                                <div class="card-body p-3 d-flex flex-column">
-                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                        <div>
-                                            <div class="fw-bold text-dark">{{ $lab->nama_lab }}</div>
-                                            <small class="text-secondary">{{ $lab->kapasitas }} kursi, {{ $lab->lokasi }}</small>
+                            <div class="card shadow-sm h-100 rounded-3 overflow-hidden card-lab-mini">
+                                <!-- foto lab -->
+                                <div class="position-relative">
+                                    <img src="{{ $fotoLab ? asset('storage/' . $fotoLab) : asset('img/gambarlab.jpeg') }}"
+                                        onerror="this.onerror=null;this.src='{{ asset('img/gambarlab.jpeg') }}';"
+                                        alt="Foto {{ $lab->nama_lab }}"
+                                        class="card-img-top foto-lab">
+                                    <!-- status kotak panjang -->
+                                    @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                        <div class="position-absolute bottom-0 start-0 end-0 bg-warning text-dark fw-semibold text-center py-1 small">
+                                            Maintenance
                                         </div>
-                                        @if ($lab->status === \App\Enums\LabStatus::Maintenance)
-                                            <span class="badge bg-warning text-dark px-3 py-2 flex-shrink-0">
-                                                {{ $lab->status->label() }}
-                                            </span>
-                                        @elseif (!empty($labDipinjam[$lab->id]))
-                                            <div class="text-end flex-shrink-0">
-                                                <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2">
-                                                    Dipinjam
-                                                </span>
-                                                <small class="d-block text-secondary mt-1">{{ $labDipinjam[$lab->id]['tipe'] ?? '' }}</small>
-                                            </div>
-                                        @elseif (!empty($labTerjadwal[$lab->id]))
-                                            <div class="text-end flex-shrink-0">
-                                                <span class="badge bg-info-subtle text-info-emphasis px-3 py-2">
-                                                    Terjadwal
-                                                </span>
-                                                <small class="d-block text-secondary mt-1">{{ $labTerjadwal[$lab->id]['tipe'] ?? '' }}</small>
-                                            </div>
-                                        @else
-                                            <span class="badge bg-success px-3 py-2 flex-shrink-0">
-                                                {{ $lab->status->label() }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                    @php
-                                        $infoLab = $labDipinjam[$lab->id] ?? $labTerjadwal[$lab->id] ?? null;
-                                    @endphp
-                                    @if ($infoLab && $lab->status !== \App\Enums\LabStatus::Maintenance)
-                                        <div class="border-top pt-2 mt-2 small text-secondary">
-                                            <i class="bi bi-people me-1"></i>
-                                            Kelas <strong class="text-dark">{{ $infoLab['kelas'] }}</strong> &middot; {{ $infoLab['jam'] }}
+                                    @elseif (!empty($labDipinjam[$lab->id]))
+                                        <div class="position-absolute bottom-0 start-0 end-0 bg-primary text-white fw-semibold text-center py-1 small">
+                                            Dipinjam
+                                            @if (!empty($labDipinjam[$lab->id]['tipe']))
+                                                <span class="fw-normal">({{ $labDipinjam[$lab->id]['tipe'] }})</span>
+                                            @endif
+                                        </div>
+                                    @elseif (!empty($labTerjadwal[$lab->id]))
+                                        <div class="position-absolute bottom-0 start-0 end-0 bg-info text-dark fw-semibold text-center py-1 small">
+                                            Terjadwal
+                                            @if (!empty($labTerjadwal[$lab->id]['tipe']))
+                                                <span class="fw-normal">({{ $labTerjadwal[$lab->id]['tipe'] }})</span>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <div class="position-absolute bottom-0 start-0 end-0 bg-success text-white fw-semibold text-center py-1 small">
+                                            Tersedia
                                         </div>
                                     @endif
-                                    <div class="mt-auto pt-2">
-                                        <button type="button" class="btn red-outline btn-sm w-100"
-                                            data-bs-toggle="modal" data-bs-target="#modalJadwal{{ $lab->id }}"
-                                            title="Lihat Jadwal Terbooking">
-                                            <i class="bi bi-eye me-1"></i> Lihat Jadwal
-                                        </button>
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <!-- nama lab -->
+                                    <h6 class="fw-bold text-dark mb-1">{{ $lab->nama_lab }}</h6>
+                                    <!-- lokasi dan kapasitas -->
+                                    <small class="text-secondary d-block mb-2">
+                                        <i class="bi bi-geo-alt me-1"></i>{{ $lab->lokasi }}
+                                        @if (!empty($lab->kapasitas))
+                                            · {{ $lab->kapasitas }} kursi
+                                        @endif
+                                    </small>
+                                    <!-- kelas -->
+                                    <div class="d-flex justify-content-between gap-2 border-top py-1 small">
+                                        <span class="text-secondary flex-shrink-0">Kelas</span>
+                                        <span class="fw-semibold text-end text-truncate">
+                                            @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                                -
+                                            @elseif ($infoLab)
+                                                {{ $infoLab['kelas'] ?? '-' }}
+                                            @else
+                                                -
+                                            @endif
+                                        </span>
                                     </div>
+                                    <!-- mata kuliah -->
+                                    <div class="d-flex justify-content-between gap-2 border-top py-1 small">
+                                        <span class="text-secondary flex-shrink-0">Mata Kuliah</span>
+                                        <span class="fw-semibold text-end text-truncate">
+                                            @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                                -
+                                            @elseif ($infoLab)
+                                                {{ $infoLab['mata_kuliah'] ?? '-' }}
+                                            @else
+                                                -
+                                            @endif
+                                        </span>
+                                    </div>
+                                    <!-- waktu -->
+                                    <div class="d-flex justify-content-between gap-2 border-top border-bottom py-1 mb-2 small">
+                                        <span class="text-secondary flex-shrink-0">Waktu</span>
+                                        <span class="fw-semibold text-end text-nowrap">
+                                            @if ($lab->status === \App\Enums\LabStatus::Maintenance)
+                                                -
+                                            @elseif ($infoLab)
+                                                {{ str_replace('-', ' - ', $infoLab['jam']) }}
+                                            @else
+                                                -
+                                            @endif
+                                        </span>
+                                    </div>
+                                    <!-- aksi -->
+                                    <button type="button" class="btn red-outline btn-sm w-100 mt-auto"
+                                        data-bs-toggle="modal" data-bs-target="#modalJadwal{{ $lab->id }}"
+                                        title="Lihat Jadwal Terbooking">
+                                        <i class="bi bi-eye me-1"></i> Lihat Jadwal
+                                    </button>
                                 </div>
                             </div>
                         </div>
