@@ -16,7 +16,7 @@ class JadwalTetapController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $matkulConfig = collect(config('akademik.mata_kuliah', []))->flatten();
         $matkulDb = JadwalTetap::select('mata_kuliah')
@@ -42,12 +42,17 @@ class JadwalTetapController extends Controller
             ->sort()
             ->values();
 
-        $labs = Lab::select('id', 'kode_lab', 'nama_lab')->get();
+        $labId = $request->query('lab_id');
+        $hari = $request->query('hari');
+        $daftarHari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+        $labs = Lab::select('id', 'kode_lab', 'nama_lab')->orderBy('nama_lab')->get();
         $jadwal = JadwalTetap::with('lab')
+            ->when($labId, fn($q) => $q->where('lab_id', $labId))
+            ->when($hari, fn($q) => $q->where('hari', $hari))
             ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu')")
             ->orderBy('jam_mulai')
             ->get();
-        return view('aslab.jadwal-tetap', compact('jadwal', 'labs', 'daftarMatkul', 'daftarDosen'));
+        return view('aslab.jadwal-tetap', compact('jadwal', 'labs', 'labId', 'hari', 'daftarHari', 'daftarMatkul', 'daftarDosen'));
     }
 
     public function import(Request $request)

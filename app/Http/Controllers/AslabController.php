@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\JadwalTetap;
+use App\Models\Lab;
 use App\Models\Peminjaman;
 use App\Models\User;
 use App\Enums\LabStatus;
@@ -13,6 +15,104 @@ use App\Services\LabAvailabilityService;
 
 class AslabController extends Controller
 {
+    public function dashboard(LabAvailabilityService $availability)
+    {
+        $labs = Lab::orderBy('id')->get();
+        $ringkasan = $availability->ringkasan();
+
+        $jamSekarang = now()->format('H:i:s');
+        $tanggalIni = now()->toDateString();
+
+        $peminjamanDipinjam = Peminjaman::with('user')
+            ->whereHas('logKunci', fn($q) => $q->where('status_kunci', 'sedang_dipinjam'))
+            ->get()
+            ->keyBy('lab_id');
+
+        $peminjamanBerlangsung = Peminjaman::with('user')
+            ->where('status', 'disetujui')
+            ->whereDate('tanggal_peminjaman', $tanggalIni)
+            ->where('jam_mulai', '<=', $jamSekarang)
+            ->where('jam_selesai', '>', $jamSekarang)
+            ->get()
+            ->keyBy('lab_id');
+
+        $jadwalBerlangsung = JadwalTetap::where('hari', $availability->hariIni())
+            ->where('jam_mulai', '<=', $jamSekarang)
+            ->where('jam_selesai', '>', $jamSekarang)
+            ->get()
+            ->keyBy('lab_id');
+
+        $ketingUsers = User::where('keting', true)->get();
+
+        $labCards = $labs->map(function (Lab $lab) use (
+            $ringkasan,
+            $peminjamanDipinjam,
+            $peminjamanBerlangsung,
+            $jadwalBerlangsung,
+            $ketingUsers
+        ) {
+            $statusLab = $lab->status?->value ?? 'tersedia';
+            $infoAktif = $ringkasan[$lab->id] ?? null;
+
+            $statusKey = $statusLab === 'maintenance'
+                ? 'maintenance'
+                : ($infoAktif['status'] ?? 'tersedia');
+
+            $statusLabel = match ($statusKey) {
+                'dipinjam' => 'Dipinjam',
+                'terjadwal' => 'Terjadwal',
+                'maintenance' => 'Maintenance',
+                default => 'Tersedia',
+            };
+
+            $pinjam = $peminjamanDipinjam->get($lab->id)
+                ?? $peminjamanBerlangsung->get($lab->id);
+            $jadwal = $jadwalBerlangsung->get($lab->id);
+
+            $peminjam = $pinjam?->user;
+            $kelasTarget = $peminjam?->kelas_jurusan ?? $jadwal?->kelas_prodi;
+            $angkatanTarget = $peminjam?->angkatan ?? $jadwal?->angkatan;
+
+            $keting = null;
+            if ($peminjam && $peminjam->keting) {
+                $keting = $peminjam;
+            } elseif ($kelasTarget || $angkatanTarget) {
+                $keting = $ketingUsers->first(function ($u) use ($kelasTarget, $angkatanTarget) {
+                    $matchKelas = !$kelasTarget || strcasecmp((string) $u->kelas_jurusan, (string) $kelasTarget) === 0;
+                    $matchAngkatan = !$angkatanTarget || (string) $u->angkatan === (string) $angkatanTarget;
+                    return $matchKelas && $matchAngkatan;
+                });
+            }
+
+            $identitas = $keting ?? $peminjam;
+
+            return [
+                'id' => $lab->id,
+                'kode_lab' => $lab->kode_lab,
+                'nama_lab' => $lab->nama_lab,
+                'kapasitas' => $lab->kapasitas,
+                'lokasi' => $lab->lokasi,
+                'fasilitas' => $lab->fasilitas,
+                'status_key' => $statusKey,
+                'status_label' => $statusLabel,
+                'kelas' => $infoAktif['kelas'] ?? null,
+                'jam' => $infoAktif['jam'] ?? null,
+                'tipe' => $infoAktif['tipe'] ?? null,
+                'mata_kuliah' => $infoAktif['mata_kuliah'] ?? ($pinjam?->mata_kuliah ?? $jadwal?->mata_kuliah),
+                'keperluan' => $pinjam?->keperluan,
+                'peminjam_nama' => $peminjam?->name,
+                'keting_nama' => $identitas?->name,
+                'keting_nim' => $identitas?->nim_nip,
+                'keting_kelas' => trim(($identitas?->kelas_jurusan ?? $kelasTarget ?? '') . ' ' . ($identitas?->angkatan ?? $angkatanTarget ?? '')),
+                'keting_no_wa' => $identitas?->no_wa,
+                'keting_email' => $identitas?->email,
+                'is_keting' => (bool) ($identitas?->keting ?? false),
+            ];
+        });
+
+        return view('aslab.dashboard', compact('labCards'));
+    }
+
     public function pengajuan()
     {
         $pengajuans = Peminjaman::with(['user', 'lab'])
@@ -97,8 +197,8 @@ class AslabController extends Controller
         $statusList = ['disetujui', 'ditolak', 'selesai', 'dibatalkan'];
         $all = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator', 'logKunci'])
             ->whereIn('status', $statusList)
-            ->orderByDesc('tanggal_peminjaman')
-            ->orderByDesc('jam_mulai')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->get();
         $counts = [
             'semua' => $all->count(),

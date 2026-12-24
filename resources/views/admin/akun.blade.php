@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h2><i class="bi bi-person-lines-fill me-2"></i> Kelola Akun</h2>
+    <h4 class="mb-0 fw-bold">Akun</h4>
 @endsection
 @section('custom-content')
     <main class="app-main">
@@ -17,8 +17,9 @@
                 <div class="card">
                     <!-- Card Header -->
                     <div class="card-header">
-                        <h1>Akun User Aktif</h1>
-                        <h5 class="card-title"></h5>
+                        <h5 class="mb-0 fw-bold">
+                            <i class="bi bi-people-fill me-2"></i>Akun User Aktif
+                        </h5>
                     </div>
 
                     <!-- Card Body -->
@@ -94,8 +95,9 @@
                 <div class="card" style="background-color: #D31F28; !important">
                     <!-- Card Header -->
                     <div class="card-header">
-                        <h1 style="color: white; !important;">Akun yang sudah dihapus</h1>
-                        <h5 class="card-title"></h5>
+                        <h5 class="mb-0 fw-bold">
+                            <i class="bi bi-person-x-fill me-2"></i>Akun yang Sudah Dihapus
+                        </h5>
                     </div>
 
                     <!-- Card Body -->

@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h5 class="mb-0 fw-bold">Kelola Akun Aslab</h5>
+    <h4 class="mb-0 fw-bold">Akun</h4>
 @endsection
 
 @section('custom-content')
@@ -19,7 +19,7 @@
                     <div class="card shadow-sm">
                         <div class="card-header">
                             <h5 class="card-title mb-0 fw-bold">
-                                <i class="bi bi-person-gear me-2"></i>Data Profil
+                                <i class="bi bi-person-gear me-2 red-tx"></i>Data Profil
                             </h5>
                         </div>
                         <form action="{{ route('aslab.akun.profil') }}" method="POST">
@@ -82,7 +82,7 @@
                     <div class="card shadow-sm">
                         <div class="card-header">
                             <h5 class="card-title mb-0 fw-bold">
-                                <i class="bi bi-shield-lock me-2"></i>Ganti Password
+                                <i class="bi bi-shield-lock me-2 red-tx"></i>Ganti Password
                             </h5>
                         </div>
                         <form action="{{ route('aslab.akun.password') }}" method="POST">

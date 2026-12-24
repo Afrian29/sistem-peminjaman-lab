@@ -54,44 +54,17 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label for="kelas_jurusan" class="form-label fw-medium">Kelas / Prodi</label>
-                                        <select id="kelas_jurusan" name="kelas_jurusan"
-                                            class="form-select @error('kelas_jurusan') is-invalid @enderror" required>
-                                            <option value="">-- Pilih Kelas / Prodi --</option>
-                                            @foreach (config('akademik.kelas') as $kelas)
-                                                <option value="{{ $kelas }}" {{ old('kelas_jurusan', $user->kelas_jurusan) === $kelas ? 'selected' : '' }}>
-                                                    {{ $kelas }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('kelas_jurusan')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
+                                        <input type="text" id="kelas_jurusan" class="form-control bg-light" value="{{ $user->kelas_jurusan }}" readonly>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label for="angkatan" class="form-label fw-medium">Angkatan</label>
-                                        <select id="angkatan" name="angkatan"
-                                            class="form-select @error('angkatan') is-invalid @enderror" required>
-                                            <option value="">-- Pilih Angkatan --</option>
-                                            @foreach (config('akademik.angkatan') as $angkatan)
-                                                <option value="{{ $angkatan }}" {{ old('angkatan', $user->angkatan) === $angkatan ? 'selected' : '' }}>
-                                                    {{ $angkatan }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('angkatan')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
+                                        <input type="text" id="angkatan" class="form-control bg-light" value="{{ $user->angkatan }}" readonly>
                                     </div>
                                 </div>
 
                                 <div class="mb-3">
                                     <label for="email" class="form-label fw-medium">Email</label>
-                                    <input type="email" id="email" name="email"
-                                        class="form-control @error('email') is-invalid @enderror"
-                                        value="{{ old('email', $user->email) }}" required>
-                                    @error('email')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                                    <input type="email" id="email" class="form-control bg-light" value="{{ $user->email }}" readonly>
                                 </div>
 
                                 <div class="mb-0">

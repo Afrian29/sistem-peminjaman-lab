@@ -30,9 +30,9 @@
       font-family: "Lato", sans-serif;
       font-weight: 400;
       font-style: normal;
-      height: 100%;
+      min-height: 100%;
       margin: 0;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     .app-sidebar {

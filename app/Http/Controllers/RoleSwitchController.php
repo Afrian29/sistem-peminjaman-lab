@@ -18,7 +18,7 @@ class RoleSwitchController extends Controller
         session(['active_role' => $targetRole]);
 
         return match ($targetRole) {
-            'Asisten Lab' => redirect()->route('aslab.pengajuan'),
+            'Asisten Lab' => redirect()->route('aslab.dashboard'),
             'Admin'       => redirect()->route('admin.akun'),
             'Mahasiswa'   => redirect()->route('mahasiswa.beranda'),
             default       => redirect()->back(),
