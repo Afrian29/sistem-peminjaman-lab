@@ -92,7 +92,7 @@
                 </div><br>
 
                 <!-- Card 2 Untuk Yang menampilkan akun yang sudah dihapus-->
-                <div class="card" style="background-color: #D31F28; !important">
+                <div class="card" style="background-color: #D31F28; !important; color: white!important;">
                     <!-- Card Header -->
                     <div class="card-header">
                         <h5 class="mb-0 fw-bold">
@@ -104,7 +104,7 @@
                     <div class="card-body">
                         <div class="border rounded-1 overflow-auto">
                             <table class="table table-bordered text-center align-middle mb-0">
-                                <thead class="table" style="font-weight: bold;">
+                                <thead class="table heading-table-red" style="font-weight: bold;">
                                     <tr>
                                         <th scope="row">Nama</th>
                                         <th scope="row">Email</th>

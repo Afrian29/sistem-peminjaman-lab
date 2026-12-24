@@ -20,7 +20,7 @@
 @section('card-body')
     <div class="border rounded-0 overflow-auto">
         <table class="table table-bordered text-center table-hover align-middle">
-            <thead>
+            <thead class="heading-table-red">
                 <tr>
                     <th>No</th>
                     <th>Nama Lab</th>

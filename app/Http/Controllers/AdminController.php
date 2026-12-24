@@ -28,33 +28,29 @@ class AdminController extends Controller
             return redirect()->route('admin.akun')->with('success',"Akun {$dataUser->name} berhasil dihapus");
         }
     }
-    public function riwayat(Request $request){
-        $riwayatPeminjaman = Peminjaman::with(['user', 'lab'])->where('created_at', '>=', today())->orderBy('created_at', 'desc')->limit(15)->get();
+    public function riwayatPeminjaman(Request $request)
+    {
+        $riwayatPeminjaman = Peminjaman::with(['user', 'lab', 'verifikator'])->where('created_at', '>=', today())->orderBy('created_at', 'desc')->limit(15)->get();
         $penggunaBaru = User::where('created_at', '>=', today())->orderBy('created_at','desc')->get();
-        // hitung jumlah per status
+
+        $status = $request->query('status');
+        $statusList = ['disetujui', 'ditolak', 'selesai', 'dibatalkan'];
+        $all = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator', 'logKunci'])
+            ->whereIn('status', $statusList)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->get();
         $counts = [
-            'semua'     => Peminjaman::whereIn('status', ['disetujui', 'ditolak', 'pending'])->count(),
-            'disetujui' => Peminjaman::where('status', 'disetujui')->count(),
-            'ditolak'   => Peminjaman::where('status', 'ditolak')->count(),
-            'pending'   => Peminjaman::where('status', 'pending')->count(),
+            'semua' => $all->count(),
+            'disetujui' => $all->where('status', 'disetujui')->count(),
+            'ditolak' => $all->where('status', 'ditolak')->count(),
+            'selesai' => $all->where('status', 'selesai')->count(),
+            'dibatalkan' => $all->where('status', 'dibatalkan')->count(),
         ];
-
-        // filter berdasarkan status
-        $status = $request->status;
-        $query = Peminjaman::with(['user', 'lab', 'labAlternatif', 'verifikator'])
-            ->whereIn('status', ['disetujui', 'ditolak', 'pending'])
-            ->orderBy('tanggal_peminjaman', 'desc')
-            ->orderBy('jam_mulai', 'desc');
-
-        if ($status === 'disetujui') {
-            $query->where('status', 'disetujui');
-        } elseif ($status === 'ditolak') {
-            $query->where('status', 'ditolak');
-        }   elseif($status === 'pending') {
-            $query->where('status', 'pending');
-        }
-        $riwayats = $query->get();
-        return view('admin.riwayat', compact('riwayats', 'status', 'counts','riwayatPeminjaman', 'penggunaBaru'));
+        $riwayats = in_array($status, $statusList)
+            ? $all->where('status', $status)
+            : $all;
+        return view('admin.riwayat', compact('riwayats', 'status', 'counts', 'riwayatPeminjaman', 'penggunaBaru'));
     }
 
     public function restore($nim_nip){
