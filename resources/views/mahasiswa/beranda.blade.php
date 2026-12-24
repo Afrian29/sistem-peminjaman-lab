@@ -440,7 +440,8 @@
                     ->map(fn($p) => $p->jam_mulai . '|' . $p->jam_selesai)
                     ->all();
                 $jadwalTetapLab = $lab->jadwalTetaps
-                    ->filter(fn($j) => !in_array($j->jam_mulai . '|' . $j->jam_selesai, $slotTerbooking, true));
+                    ->filter(fn($j) => !in_array($j->jam_mulai . '|' . $j->jam_selesai, $slotTerbooking, true))
+                    ->filter(fn($j) => !in_array($tanggalIni . '|' . $lab->id . '|' . $j->jam_mulai . '|' . $j->jam_selesai, $slotDibatalkan, true));
             @endphp
             <div class="modal fade" id="modalJadwal{{ $lab->id }}" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-lg">

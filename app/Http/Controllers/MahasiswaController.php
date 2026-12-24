@@ -165,7 +165,9 @@ class MahasiswaController extends Controller
             'slotSudahDikonfirmasi',
             'labTerjadwal',
             'labDipinjam',
-            'menitAmbilKunciSebelumJadwalTetap'
+            'menitAmbilKunciSebelumJadwalTetap',
+            'slotDibatalkan',
+            'tanggalIni'
         ));
     }
 
