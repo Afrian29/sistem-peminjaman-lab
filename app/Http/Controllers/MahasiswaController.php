@@ -785,9 +785,6 @@ class MahasiswaController extends Controller
         $user = auth()->user();
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'kelas_jurusan' => ['required', Rule::in(config('akademik.kelas'))],
-            'angkatan' => ['required', Rule::in(config('akademik.angkatan'))],
-            'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->ignore($user->id)],
             'no_wa' => 'required|numeric|digits_between:10,15',
         ]);
 

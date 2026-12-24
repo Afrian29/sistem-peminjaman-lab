@@ -1,7 +1,7 @@
 @extends('layout.master')
 
 @section('header')
-    <h2>Riwayat</h2>
+    <h4 class="mb-0 fw-bold">Riwayat</h4>
 @endsection
 
 @section('title')

@@ -26,6 +26,8 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
 
 //ASLAB
 Route::middleware(['auth', 'role:Asisten Lab'])->prefix('aslab')->name('aslab.')->group(function () {
+    Route::get('/', [AslabController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [AslabController::class, 'dashboard'])->name('dashboard.alias');
     Route::get('/pengajuan', [AslabController::class, 'pengajuan'])->name('pengajuan');
     Route::get('/status-lab', [AslabController::class, 'statuslab'])->name('status-lab');
     Route::get('/jadwal-tetap', [AslabController::class, 'jadwaltetap'])->name('jadwal-tetap');

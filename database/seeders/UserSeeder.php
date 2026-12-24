@@ -14,45 +14,62 @@ class UserSeeder extends Seeder
         $adminRole     = Role::where('nama_role', 'Admin')->first();
         $aslabRole     = Role::where('nama_role', 'Asisten Lab')->first();
         $mahasiswaRole = Role::where('nama_role', 'Mahasiswa')->first();
+        $ketingRole    = Role::where('nama_role', 'Ketua Tingkat')->first();
 
-        $ikhsan = User::updateOrCreate(
-            ['email' => 'admin@gmail.com'],
+        $mahasiswa = User::updateOrCreate(
+            ['email' => 'mahasiswa@gmail.com'],
             [
-                'nim_nip'       => '531424016',
-                'name'          => 'azhar',
+                'nim_nip'       => '531424001',
+                'name'          => 'Mahasiswa',
                 'password'      => Hash::make('password'),
                 'no_wa'         => '081234567891',
                 'kelas_jurusan' => 'SI-A',
                 'angkatan'      => '2024',
+                'keting'        => false,
             ]
         );
-        $ikhsan->roles()->sync([$adminRole->id, $aslabRole->id, $mahasiswaRole->id]);
+        $mahasiswa->roles()->sync([$mahasiswaRole->id]);
 
-        // $saif = User::updateOrCreate(
-        //     ['email' => 'saif@gmail.com'],
-        //     [
-        //         'nim_nip'       => '531424011',
-        //         'name'          => 'Saif',
-        //         'password'      => Hash::make('password'),
-        //         'no_wa'         => '081234567892',
-        //         'kelas_jurusan' => 'SI-A',
-        //         'angkatan'      => '2024',
-        //     ]
-        // );
-        // $saif->roles()->sync([$aslabRole->id, $mahasiswaRole->id]);
+        $keting = User::updateOrCreate(
+            ['email' => 'keting@gmail.com'],
+            [
+                'nim_nip'       => '531424002',
+                'name'          => 'Ketua Tingkat',
+                'password'      => Hash::make('password'),
+                'no_wa'         => '081234567892',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
+                'keting'        => true,
+            ]
+        );
+        $keting->roles()->sync([$mahasiswaRole->id, $ketingRole->id]);
 
-     
-        // $rian = User::updateOrCreate(
-        //     ['email' => 'rian@gmail.com'],
-        //     [
-        //         'nim_nip'       => '531424069',
-        //         'name'          => 'Rian',
-        //         'password'      => Hash::make('password'),
-        //         'no_wa'         => '081234567893',
-        //         'kelas_jurusan' => 'SI-A',
-        //         'angkatan'      => '2024',
-        //     ]
-        // );
-        // $rian->roles()->sync([$mahasiswaRole->id]);
+        $aslab = User::updateOrCreate(
+            ['email' => 'aslab@gmail.com'],
+            [
+                'nim_nip'       => '531424003',
+                'name'          => 'Asisten Lab',
+                'password'      => Hash::make('password'),
+                'no_wa'         => '081234567893',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
+                'keting'        => false,
+            ]
+        );
+        $aslab->roles()->sync([$aslabRole->id, $mahasiswaRole->id]);
+
+        $admin = User::updateOrCreate(
+            ['email' => 'admin@gmail.com'],
+            [
+                'nim_nip'       => '531424004',
+                'name'          => 'Admin',
+                'password'      => Hash::make('password'),
+                'no_wa'         => '081234567894',
+                'kelas_jurusan' => 'SI-A',
+                'angkatan'      => '2024',
+                'keting'        => false,
+            ]
+        );
+        $admin->roles()->sync([$adminRole->id, $aslabRole->id, $mahasiswaRole->id]);
     }
 }
