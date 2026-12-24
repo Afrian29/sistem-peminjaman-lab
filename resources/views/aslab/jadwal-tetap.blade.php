@@ -10,6 +10,27 @@
             <i class="bi bi-calendar-week me-2 red-tx"></i>Jadwal Tetap Lab
         </h5>
 
+        <form method="GET" action="{{ route('aslab.jadwal-tetap.index') }}" class="d-flex flex-wrap align-items-center gap-2">
+            <select name="lab_id" class="form-select form-select-sm" style="width: auto; min-width: 180px;"
+                onchange="this.form.submit()" aria-label="Filter berdasarkan lab">
+                <option value="">Semua Lab</option>
+                @foreach ($labs as $lab)
+                    <option value="{{ $lab->id }}" {{ (string) ($labId ?? '') === (string) $lab->id ? 'selected' : '' }}>
+                        {{ $lab->nama_lab }}
+                    </option>
+                @endforeach
+            </select>
+            <select name="hari" class="form-select form-select-sm" style="width: auto; min-width: 140px;"
+                onchange="this.form.submit()" aria-label="Filter berdasarkan hari">
+                <option value="">Semua Hari</option>
+                @foreach ($daftarHari as $h)
+                    <option value="{{ $h }}" {{ ($hari ?? '') === $h ? 'selected' : '' }}>
+                        {{ $h }}
+                    </option>
+                @endforeach
+            </select>
+        </form>
+
         <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#importModal">
             <i class="bi bi-file-earmark-spreadsheet"></i> Import Excel
         </button>
